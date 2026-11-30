@@ -4,6 +4,7 @@
 <!-- EXPORT-EXCEL-ESTRUTURA v2 (09/11/2026): botão Exportar Excel na aba SOP, SUBSOP e STH -->
 <!-- GESTOR+COATING v4 (11/11/2026): perfil Gestor e filtro Só Coating nos comprimentos -->
 <!-- SPOOLS-CSV+COAT-LEN v5 (12/11/2026): Exportar CSV de Linhas com os spools; barra Coating em Comprimento dos spools -->
+<!-- LEN-UNDO v8 (30/11/2026): restaurar alterações de comprimento (por lançamento, por data ou pela janela Detalhes) -->
 <!-- INC-BASE v7 (27/11/2026): incluir linha nova ou spools novos direto na base, sem subir a planilha inteira -->
 <!-- PREV-TODOS-MESES v6 (16/11/2026): tirar linhas/spools da previsão de qualquer mês ou de todos os meses -->
 <!-- PPT-FIX v7 (16/11/2026): apresentação sem vínculo externo nos gráficos (SUBSOP), gráfico SOP certo e tipos de arquivo conferidos -->
@@ -1028,7 +1029,7 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
         <div class="panel">
           <div class="panel-h">
             <div><h2>Comprimento dos spools por linha</h2><p>Um a um: abra a linha em ▸, digite o novo comprimento e clique em Salvar. Em pacote: Baixar planilha, preencher a coluna NOVO COMPRIMENTO e Importar planilha para revisar antes de aplicar. O valor salvo é o que vale: os outros spools não mudam e o metro da linha passa a ser a soma dos spools. Em Detalhes fica o histórico.</p></div>
-            <div class="tools"><button class="btn" id="lenTpl" title="Planilha com todas as linhas e spools filtrados e o comprimento atual">Baixar planilha</button><button class="btn primary" id="lenImpBtn">Importar planilha</button><button class="btn" id="lenCsv">CSV</button><input type="file" id="lenFile" accept=".xlsx,.csv" hidden></div>
+            <div class="tools"><button class="btn" id="lenUndoBtn" title="Desfazer alterações de comprimento: volta cada spool ao valor que tinha antes">Restaurar alterações</button><button class="btn" id="lenTpl" title="Planilha com todas as linhas e spools filtrados e o comprimento atual">Baixar planilha</button><button class="btn primary" id="lenImpBtn">Importar planilha</button><button class="btn" id="lenCsv">CSV</button><input type="file" id="lenFile" accept=".xlsx,.csv" hidden></div>
           </div>
           <div class="len-note" id="lenNote" hidden></div>
           <div class="len-imp" id="lenImp" hidden></div>
@@ -1457,6 +1458,21 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
   </div>
 </div>
 
+<div class="modal" id="luModal" role="dialog" aria-modal="true" aria-labelledby="luT">
+  <div class="box wide" style="width:min(940px,100%)">
+    <div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><div class="muted" style="font-size:12.5px">Comprimento dos spools</div><h3 id="luT">Restaurar alterações de comprimento</h3><p class="muted" style="margin:2px 0 10px">Marque os lançamentos que quer desfazer. Cada spool volta ao comprimento que tinha <b>antes</b> do primeiro lançamento marcado (ou ao valor original da base). A restauração também fica no histórico.</p></div><button class="btn ghost" id="luClose" aria-label="Fechar">✕</button></div>
+    <div class="filters" style="margin-bottom:8px">
+      <input class="input" id="luQ" type="search" placeholder="Filtrar por linha, spool ou responsável" style="flex:1;min-width:200px">
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px">Marcar a partir de <input class="input" id="luFrom" type="datetime-local"></label>
+      <button class="btn sm" id="luNone" type="button">Desmarcar tudo</button>
+    </div>
+    <div class="lm-b" id="luBody"><p class="muted">Carregando o histórico…</p></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px"><input type="checkbox" id="luForce"> Restaurar também os spools que foram alterados de novo depois (por padrão eles ficam como estão)</label>
+    <div class="err" id="luErr" style="margin-top:6px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px"><span class="muted" id="luSum" style="margin-right:auto;align-self:center;font-size:13px"></span><button class="btn" id="luCancel">Fechar</button><button class="btn primary" id="luGo">Restaurar selecionados</button></div>
+  </div>
+</div>
+
 <div class="modal" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwT">
   <div class="box">
     <h3 id="pwT">Alterar minha senha</h3>
@@ -1480,7 +1496,7 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
 /* ============ configuração ============ */
 const API_URL = 'https://bold-night-0842.talisonc-martins91.workers.dev'; // URL do Worker
 const TZ = 'America/Recife';
-const APP_BUILD = '27/11/2026 10:00'; // versão deste arquivo
+const APP_BUILD = '30/11/2026 08:00'; // versão deste arquivo
 const TOKEN_KEY = 'ti_isol_token';
 
 /* ============ base do escopo ============ */
@@ -2792,6 +2808,7 @@ function lenSubRow(x) {
 function renderLen() {
   if (!BASE) return;
   $('#navLen').hidden = !canEdit();
+  $('#lenUndoBtn').hidden = !(isAdmin() && lenApi === true);
   if ($('#lenSop').options.length === 1) $('#lenSop').insertAdjacentHTML('beforeend', BASE.sops.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''));
   const nEd = Object.keys(SPLEN).length; $('#nLenEd').textContent = nEd ? f0(nEd) : '';
   const note = $('#lenNote');
@@ -2846,7 +2863,7 @@ $('#lenBody').addEventListener('click', e => {
 });
 $('#lenBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-len]')) { e.preventDefault(); lenSaveOne(e.target.dataset.len); } });
 async function openLenDet(i) {
-  const x = R[i];
+  const x = R[i]; lmLine = x;
   $('#lmT').textContent = x.line;
   $('#lmSub').textContent = `${x.sop} · ${x.sps.length ? x.sps.length + ' spools' : 'sem spool'} · comprimento atual da linha ${f2(x.m)} m`;
   const cur = `<div class="h4" style="margin-top:0">Comprimentos atuais</div><div class="len-sp"><table><thead><tr><th>Spool</th><th class="num">Comprimento (m)</th><th>Alterado por</th></tr></thead><tbody>${
@@ -2857,8 +2874,9 @@ async function openLenDet(i) {
   try {
     const h = (await api('/spool-len/history?line=' + encodeURIComponent(x.line))).items || [];
     const v = (n, orig) => n == null ? `${f2(orig)} <small class="muted">(original)</small>` : f2(n);
-    $('#lmBody').innerHTML = cur + '<div class="h4">Histórico de alterações</div>' + (h.length ? `<div class="len-sp"><table><thead><tr><th>Data e hora</th><th>Spool</th><th class="num">De (m)</th><th class="num">Para (m)</th><th>Responsável</th></tr></thead><tbody>${
-      h.map(r => `<tr><td>${when(r.ts)}</td><td>${r.spool ? esc(r.spool) : '<i>linha inteira</i>'}</td><td class="num">${v(r.old_comp, r.mapa)}</td><td class="num"><b>${v(r.new_comp, r.mapa)}</b></td><td>${esc(r.user || '')}</td></tr>`).join('')
+    const adm = isAdmin() && lenApi === true;
+    $('#lmBody').innerHTML = cur + (adm && x.nEd ? '<div style="margin:8px 0"><button class="btn sm" data-lrall>Restaurar a linha toda ao comprimento original</button></div>' : '') + '<div class="h4">Histórico de alterações</div>' + (h.length ? `<div class="len-sp"><table><thead><tr><th>Data e hora</th><th>Spool</th><th class="num">De (m)</th><th class="num">Para (m)</th><th>Responsável</th>${adm ? '<th></th>' : ''}</tr></thead><tbody>${
+      h.map(r => `<tr><td>${when(r.ts)}</td><td>${r.spool ? esc(r.spool) : '<i>linha inteira</i>'}</td><td class="num">${v(r.old_comp, r.mapa)}</td><td class="num"><b>${v(r.new_comp, r.mapa)}</b></td><td>${esc(r.user || '')}</td>${adm ? `<td><button class="btn sm ghost" data-lrv="${esc(luKey(x.line, r.spool))}" data-val="${r.old_comp == null ? '' : esc(r.old_comp)}" title="Volta este spool ao valor da coluna De">Voltar ao "De"</button></td>` : ''}</tr>`).join('')
     }</tbody></table></div>` : '<p class="muted">Nenhuma alteração de comprimento registrada para esta linha.</p>');
   } catch (e) {
     $('#lmBody').innerHTML = cur + `<div class="h4">Histórico de alterações</div><p class="err">${esc(e.status === 404 ? 'O Worker ainda não tem a rota do histórico. Publique o worker.js novo.' : 'Não foi possível carregar o histórico: ' + e.message)}</p>`;
@@ -5263,6 +5281,104 @@ async function btFromXlsx(buf) {
   return out;
 }
 ['btTpl', 'btTpl2'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { try { btExport(); } catch (e) { console.error(e); toast('Não foi possível gerar a planilha: ' + e.message, true); } }));
+/* ============ restaurar alterações de comprimento (desfazer) ============ */
+// Usa o histórico do /spool-len: cada registro tem {ts, spool, old_comp, new_comp, mapa, user}.
+// old_comp/new_comp nulos = valor original da base. A restauração grava o valor anterior como um novo lançamento.
+const luKey = (line, spool) => spool ? line + '§' + spool : line;
+const luItem = k => SP.get(k) || byLine.get(k) || null;
+const luOrig = k => { const sp = SP.get(k); if (sp) return Math.round(sp.mBase * 100) / 100; const x = byLine.get(k); return x ? Math.round(x.mEsc * 100) / 100 : null; };
+const luCur = k => { const sp = SP.get(k); if (sp) return sp.m; const x = byLine.get(k); return x ? x.m : null; };
+let luHist = [], luBatches = [], luSel = new Set();
+async function luLoad() {
+  const lines = Object.keys(SPLAST || {}).filter(l => byLine.has(l));
+  const out = []; let k = 0, err = null;
+  const worker = async () => { while (k < lines.length) { const line = lines[k++]; try { const h = (await api('/spool-len/history?line=' + encodeURIComponent(line))).items || []; for (const r of h) out.push({ ...r, line: r.line || line, _t: Date.parse(r.ts) }); } catch (e) { err = e; } $('#luBody').innerHTML = `<p class="muted">Carregando o histórico… ${f0(k)} de ${f0(lines.length)} linhas</p>`; } };
+  await Promise.all(Array.from({ length: Math.min(6, lines.length) }, worker));
+  if (err && !out.length) throw err;
+  out.forEach((r, i) => { r._id = i; r._k = luKey(r.line, r.spool); });
+  out.sort((a, b) => a._t - b._t || a._id - b._id);
+  // lotes: mesmo responsável, lançamentos com menos de 2 minutos entre si
+  const bs = [];
+  for (const r of out) { const b = bs[bs.length - 1]; if (b && b.user === (r.user || '') && b.note === (r.note || '') && r._t - b.t1 < 120000) { b.rows.push(r); b.t1 = r._t; } else bs.push({ id: bs.length, user: r.user || '', note: r.note || '', t0: r._t, t1: r._t, rows: [r] }); }
+  luHist = out; luBatches = bs.reverse();
+}
+function luRender() {
+  const q = $('#luQ').value.trim().toLowerCase();
+  const list = luBatches.filter(b => !q || b.user.toLowerCase().includes(q) || b.note.toLowerCase().includes(q) || b.rows.some(r => (r.line + ' ' + (r.spool || '')).toLowerCase().includes(q)));
+  const v = (n, k) => n == null ? `${f2(luOrig(k) ?? 0)} <small class="muted">(original)</small>` : f2(n);
+  $('#luBody').innerHTML = list.length ? `<div class="tbl-wrap" style="max-height:52vh;overflow:auto"><table><thead><tr><th></th><th>Data e hora</th><th>Responsável</th><th class="num">Itens</th><th>Linhas</th></tr></thead><tbody>${list.map(b => {
+    const lines = [...new Set(b.rows.map(r => r.line))];
+    return `<tr${luSel.has(b.id) ? ' class="changed"' : ''}><td><input type="checkbox" data-lub="${b.id}" ${luSel.has(b.id) ? 'checked' : ''} aria-label="Selecionar lançamento"></td>
+      <td style="white-space:nowrap">${when(new Date(b.t0).toISOString())}</td><td>${esc(b.user)}${b.note ? `<br><small class="muted">${esc(b.note)}</small>` : ''}</td><td class="num">${f0(b.rows.length)}</td>
+      <td style="white-space:normal;min-width:260px"><details><summary style="cursor:pointer">${esc(lines.slice(0, 2).join(', '))}${lines.length > 2 ? ` e mais ${lines.length - 2}` : ''}</summary>
+      <div style="font-size:12px;margin-top:4px">${b.rows.slice(0, 300).map(r => `<div>${esc(r.line)}${r.spool ? ' · ' + esc(r.spool) : ''}: ${v(r.old_comp, r._k)} → <b>${v(r.new_comp, r._k)}</b></div>`).join('')}${b.rows.length > 300 ? `<div class="muted">… mais ${b.rows.length - 300}</div>` : ''}</div></details></td></tr>`;
+  }).join('')}</tbody></table></div>` : '<p class="muted">Nenhuma alteração de comprimento encontrada.</p>';
+  luPlan();
+}
+// o que será gravado: para cada spool, o valor anterior ao lançamento marcado mais antigo
+function luPlan() {
+  const rows = luBatches.filter(b => luSel.has(b.id)).flatMap(b => b.rows), force = $('#luForce').checked;
+  const by = new Map(); for (const r of rows) { const a = by.get(r._k); if (!a) by.set(r._k, { first: r, last: r }); else { if (r._t < a.first._t) a.first = r; if (r._t >= a.last._t) a.last = r; } }
+  const items = [], later = [], gone = [];
+  for (const [k, { first, last }] of by) {
+    const it = luItem(k); if (!it) { gone.push(k); continue; }
+    const after = luHist.some(h => h._k === k && h._t > last._t && !rows.includes(h));
+    if (after && !force) { later.push(k); continue; }
+    const target = first.old_comp == null ? luOrig(k) : Number(first.old_comp);
+    if (target == null || Math.abs(target - luCur(k)) < 0.005) continue;
+    items.push({ k, line: first.line, spool: first.spool || '', comp: Math.round(target * 100) / 100, cur: luCur(k), orig: first.old_comp == null });
+  }
+  $('#luSum').textContent = rows.length ? `${f0(items.length)} ${items.length === 1 ? 'spool será restaurado' : 'spools serão restaurados'}${later.length ? ` · ${f0(later.length)} alterados de novo depois (ficam como estão)` : ''}${gone.length ? ` · ${f0(gone.length)} não estão mais na base` : ''}` : 'Nenhum lançamento marcado.';
+  $('#luGo').disabled = !items.length;
+  return items;
+}
+async function luOpen() {
+  if (!isAdmin()) return toast('Só o administrador ou gestor pode restaurar comprimentos.', true);
+  if (lenApi !== true) return toast('A rota de comprimentos do Worker não está disponível.', true);
+  luSel = new Set(); $('#luErr').textContent = ''; $('#luQ').value = ''; $('#luFrom').value = ''; $('#luForce').checked = false;
+  $('#luModal').classList.add('on'); $('#luBody').innerHTML = '<p class="muted">Carregando o histórico…</p>'; $('#luGo').disabled = true;
+  try { await luLoad(); luRender(); } catch (e) { $('#luBody').innerHTML = `<p class="err">Não foi possível carregar o histórico: ${esc(e.message)}</p>`; }
+}
+$('#lenUndoBtn').onclick = luOpen;
+$('#luClose').onclick = $('#luCancel').onclick = () => $('#luModal').classList.remove('on');
+$('#luQ').addEventListener('input', luRender);
+$('#luForce').addEventListener('change', luPlan);
+$('#luNone').onclick = () => { luSel.clear(); $('#luFrom').value = ''; luRender(); };
+$('#luFrom').addEventListener('change', () => { const t = Date.parse($('#luFrom').value); if (!isFinite(t)) return; luSel = new Set(luBatches.filter(b => b.t1 >= t).map(b => b.id)); luRender(); });
+$('#luBody').addEventListener('change', e => { const c = e.target.closest('[data-lub]'); if (!c) return; c.checked ? luSel.add(+c.dataset.lub) : luSel.delete(+c.dataset.lub); c.closest('tr').classList.toggle('changed', c.checked); luPlan(); });
+async function luSend(items, note) {
+  for (let i = 0; i < items.length; i += 400) {
+    const part = items.slice(i, i + 400);
+    await api('/spool-len', { method: 'POST', body: { note: note.slice(0, 300), items: part.map(it => ({ key: it.k, line: it.line, spool: it.spool, comp: it.comp, mapa: luOrig(it.k) })) } });
+  }
+}
+$('#luGo').onclick = async () => {
+  const items = luPlan(); if (!items.length) return;
+  const nl = new Set(items.map(i => i.line)).size;
+  if (!confirm(`Restaurar ${f0(items.length)} ${items.length === 1 ? 'spool' : 'spools'} em ${f0(nl)} ${nl === 1 ? 'linha' : 'linhas'} para o comprimento anterior?`)) return;
+  const btn = $('#luGo'); btn.disabled = true; btn.textContent = 'Restaurando…'; $('#luErr').textContent = '';
+  try {
+    await luSend(items, `Restauração de ${luSel.size} ${luSel.size === 1 ? 'lançamento' : 'lançamentos'} de comprimento`);
+    const y = window.scrollY; await loadData(); renderAll(); setSync(); window.scrollTo(0, y);
+    toast(`${f0(items.length)} ${items.length === 1 ? 'spool restaurado' : 'spools restaurados'}.`);
+    $('#luModal').classList.remove('on');
+  } catch (e) { $('#luErr').textContent = 'Não foi possível restaurar: ' + e.message; }
+  btn.disabled = false; btn.textContent = 'Restaurar selecionados';
+};
+// na janela Detalhes de uma linha: voltar a um valor do histórico ou ao original
+let lmLine = null;
+document.getElementById('lmBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-lrv], [data-lrall]'); if (!b || !lmLine) return;
+  const x = lmLine; let items;
+  if (b.dataset.lrall != null) items = (x.sps.length ? x.sps : [x]).filter(it => it.isSp ? it.edited : x.lenEdited).map(it => { const k = it.isSp ? it.key : x.line; return { k, line: x.line, spool: it.isSp ? it.code : '', comp: luOrig(k), cur: luCur(k) }; }).filter(i => Math.abs(i.comp - i.cur) >= 0.005);
+  else { const k = b.dataset.lrv, sp = SP.get(k), val = b.dataset.val === '' ? luOrig(k) : Number(b.dataset.val); items = [{ k, line: x.line, spool: sp ? sp.code : '', comp: Math.round(val * 100) / 100, cur: luCur(k) }]; }
+  if (!items.length) return toast('Nada para restaurar: os comprimentos já estão no valor original.');
+  const txt = items.length === 1 ? `${items[0].spool ? 'o spool ' + items[0].spool : 'a linha'} de ${f2(items[0].cur)} para ${f2(items[0].comp)} m` : `${items.length} spools da linha ${x.line} ao comprimento original`;
+  if (!confirm(`Restaurar ${txt}?`)) return;
+  b.disabled = true;
+  try { await luSend(items, b.dataset.lrall != null ? 'Linha restaurada ao comprimento original' : 'Comprimento restaurado pelo histórico'); await loadData(); renderAll(); setSync(); toast('Comprimento restaurado.'); openLenDet(x.i); }
+  catch (err) { toast('Não foi possível restaurar: ' + err.message, true); b.disabled = false; }
+});
 /* ============ inclusão rápida na base (tubulação): nova linha ou spools novos, sem subir a base inteira ============ */
 // Grava a base atual do servidor + a inclusão (POST /base). Só o administrador, só na tubulação.
 // Spools novos numa linha com spools: por padrão o comprimento da linha soma os spools novos e os spools atuais
