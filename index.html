@@ -4,6 +4,7 @@
 <!-- EXPORT-EXCEL-ESTRUTURA v2 (09/11/2026): botão Exportar Excel na aba SOP, SUBSOP e STH -->
 <!-- GESTOR+COATING v4 (11/11/2026): perfil Gestor e filtro Só Coating nos comprimentos -->
 <!-- SPOOLS-CSV+COAT-LEN v5 (12/11/2026): Exportar CSV de Linhas com os spools; barra Coating em Comprimento dos spools -->
+<!-- XL-IMPORT v11 (30/11/2026): + Linha / spools > Importar Excel (ControlTUB ou modelo simples) -->
 <!-- MAPA-DIAM v10 (30/11/2026): diâmetro dos spools lido da planilha Situação Geral de Spools (ControlTUB) -->
 <!-- SPOOL-DIAM v9 (30/11/2026): diâmetro por spool (base, telas, exportações e inclusão rápida) -->
 <!-- LEN-UNDO v8 (30/11/2026): restaurar alterações de comprimento (por lançamento, por data ou pela janela Detalhes) -->
@@ -1443,7 +1444,7 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
 <div class="modal" id="incModal" role="dialog" aria-modal="true" aria-labelledby="incT">
   <div class="box" style="width:min(860px,100%)">
     <div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><div class="muted" style="font-size:12.5px">Base do escopo · inclusão rápida</div><h3 id="incT">Incluir linha ou spools</h3><p class="muted" style="margin:2px 0 12px">Grava direto na base atual, sem precisar subir a planilha inteira. Avanços, programação e medições das outras linhas não mudam.</p></div><button class="btn ghost" id="incClose" aria-label="Fechar">✕</button></div>
-    <div class="seg" id="incMode" role="group" aria-label="O que incluir" style="margin-bottom:14px"><button type="button" data-im="sp" aria-pressed="true">Adicionar spools a uma linha</button><button type="button" data-im="ln" aria-pressed="false">Nova linha</button></div>
+    <div class="seg" id="incMode" role="group" aria-label="O que incluir" style="margin-bottom:14px"><button type="button" data-im="sp" aria-pressed="true">Adicionar spools a uma linha</button><button type="button" data-im="ln" aria-pressed="false">Nova linha</button><button type="button" data-im="xl" aria-pressed="false">Importar Excel (ControlTUB)</button></div>
     <div id="incSpBox">
       <label class="fld"><span>Linha</span><input class="input" id="incLine" list="lineList" placeholder="Digite para buscar a linha" autocomplete="off"></label>
       <div id="incLineInfo"></div>
@@ -1452,11 +1453,23 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
       <label class="fld"><span>Copiar os dados de uma linha existente (opcional)</span><input class="input" id="incCopy" list="lineList" placeholder="Ex.: uma linha do mesmo SOP/STH, para não digitar tudo" autocomplete="off"></label>
       <div id="incFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px"></div>
     </div>
+    <div id="incXlBox" hidden>
+      <p class="muted" style="margin:0 0 10px;font-size:13px">Envie a planilha <b>Situação Geral de Spools</b> do ControlTUB (pode ser a exportação inteira ou filtrada) ou o <b>modelo simples</b> (LINHA, SPOOL, COMPRIMENTO, DIÂMETRO…). O painel compara com a base e mostra só o que falta: <b>spools novos em linhas que já existem</b> e <b>linhas novas</b>. Você escolhe o que gravar.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn primary sm" id="xlPick" type="button">Escolher planilha (.xlsx)</button><input type="file" id="xlFile" accept=".xlsx" hidden><button class="btn sm" id="xlTpl" type="button">Baixar modelo simples</button><span class="muted" id="xlFileInfo" style="font-size:12.5px"></span></div>
+      <div id="xlOpts" hidden style="display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px">
+        <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="xlOnlySp" checked> Só itens do tipo SPOOL (ignora suportes e válvulas)</label>
+        <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="xlNoNI" checked> Ignorar linhas sem isolamento (NI)</label>
+        <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="xlNewLines"> Incluir linhas novas</label>
+      </div>
+      <div id="xlBody"></div>
+    </div>
+    <div id="incManual">
     <div class="h4" style="margin-top:6px">Spools novos <span class="muted" id="incSpHint" style="font-weight:400"></span></div>
     <div class="tbl-wrap" style="max-height:260px;overflow:auto;border:1px solid var(--line2);border-radius:6px"><table><thead><tr><th>Spool</th><th class="num">Comprimento no Mapa (m)</th><th>Diâmetro (pol)</th><th></th></tr></thead><tbody id="incSpBody"></tbody></table></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="incSpAdd" type="button">+ Spool</button><button class="btn sm" id="incPasteBtn" type="button">Colar do Excel</button><span class="muted" id="incSpSum" style="font-size:12.5px;align-self:center"></span></div>
     <div id="incPasteW" hidden style="margin-top:8px"><textarea class="input" id="incPaste" rows="4" style="width:100%;font-family:monospace" placeholder="Cole do Excel: SPOOL, COMPRIMENTO e, se quiser, DIÂMETRO (uma linha por spool)"></textarea><button class="btn sm primary" id="incPasteGo" type="button" style="margin-top:6px">Adicionar os spools colados</button></div>
     <div id="incLenW" style="margin-top:12px"></div>
+    </div>
     <div class="err" id="incErr" style="margin-top:8px"></div>
     <div class="m-foot"><button class="btn" type="button" id="incCancel">Cancelar</button><button class="btn primary" id="incGo">Gravar na base</button></div>
   </div>
@@ -1500,7 +1513,7 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
 /* ============ configuração ============ */
 const API_URL = 'https://bold-night-0842.talisonc-martins91.workers.dev'; // URL do Worker
 const TZ = 'America/Recife';
-const APP_BUILD = '30/11/2026 11:00'; // versão deste arquivo
+const APP_BUILD = '30/11/2026 16:00'; // versão deste arquivo
 const TOKEN_KEY = 'ti_isol_token';
 
 /* ============ base do escopo ============ */
@@ -5296,6 +5309,194 @@ async function btFromXlsx(buf) {
   return out;
 }
 ['btTpl', 'btTpl2'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { try { btExport(); } catch (e) { console.error(e); toast('Não foi possível gerar a planilha: ' + e.message, true); } }));
+/* ============ importar spools/linhas de uma planilha (ControlTUB ou modelo simples) ============ */
+// Lê a planilha "Situação Geral de Spools" do ControlTUB (ou o modelo simples), compara com a base e grava
+// só o que falta: spools novos em linhas existentes (comprimento da linha soma os novos; spools atuais não mudam)
+// e, se marcado, linhas novas. Nada que já existe é alterado.
+let xlData = null;   // { file, rows: [{line, code, comp, diam, sop, sub, sth, tipo, isol, esp, pint, th, ppu, pyro}] }
+const xlSel = new Set(); let xlQ = '';
+async function ctReadRows(buf) {
+  const z = await readZip(buf), P = new DOMParser(), tags = (doc, t) => [...doc.getElementsByTagNameNS('*', t)];
+  let path = null;
+  const wb = await z.get('xl/workbook.xml'), rels = await z.get('xl/_rels/workbook.xml.rels');
+  if (wb && rels) {
+    const shs = tags(P.parseFromString(wb, 'application/xml'), 'sheet'), sh = shs.find(x => /mapa|spool/i.test(x.getAttribute('name') || '')) || shs[0];
+    const rid = sh && (sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+    const rel = tags(P.parseFromString(rels, 'application/xml'), 'Relationship').find(r => r.getAttribute('Id') === rid);
+    if (rel) path = 'xl/' + rel.getAttribute('Target').replace(/^\/?(xl\/)?/, '');
+  }
+  const sx = (path && await z.get(path)) || await z.get('xl/worksheets/sheet1.xml');
+  if (!sx) throw new Error('não encontrei a aba de dados');
+  const ssx = await z.get('xl/sharedStrings.xml'), ss = [];
+  if (ssx) { const reSi = /<si>([\s\S]*?)<\/si>/g, reT = /<t[^>]*>([^<]*)<\/t>/g; let m; while ((m = reSi.exec(ssx))) { let t = '', q; reT.lastIndex = 0; while ((q = reT.exec(m[1]))) t += q[1]; ss.push(t); } }
+  const unx = s => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const colN = L => [...L].reduce((t, ch) => t * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+  const reRow = /<row\b[^>]*>([\s\S]*?)<\/row>/g, reC = /<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  const val = (attrs, inner) => { if (!inner) return ''; const t = (attrs.match(/\bt="([^"]+)"/) || [])[1], v = (inner.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+    if (t === 's') return ss[+v] ?? ''; if (t === 'inlineStr') return unx((inner.match(/<t[^>]*>([\s\S]*?)<\/t>/) || [])[1] || ''); return v == null ? '' : unx(v); };
+  const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  const SYN = { line: ['LINHA'], spool: ['SPOOL'], tag: ['ISOMETRICO-SPOOL', 'TAG'], diam: ['Ø', 'O', 'DIAMETRO', 'DIAMETRO DO SPOOL', 'DIAM'],
+    comp: ['COMP (M)', 'COMPRIMENTO', 'COMPRIMENTO (M)', 'COMPRIMENTO NO MAPA (M)', 'METROS'], sop: ['SOP'], sub: ['SUBSOP'], sth: ['STH'],
+    tipo: ['TIPO DE SPOOL'], isol: ['TIPO_ISOL'], esp: ['ESP_ISOL_TERM', 'ESPESSURA', 'ESPESSURA (MM)'], pint: ['COND_PINT', 'PINTURA'], th: ['DATA_TH'],
+    ppu: ['ITEM PPU'], pyro: ['ESPESSURA PYROGEL (MM)', 'PYROGEL'] };
+  let cols = null, m, n = 0; const out = [];
+  while ((m = reRow.exec(sx))) {
+    n++;
+    if (!cols) {
+      const row = []; let c; reC.lastIndex = 0; while ((c = reC.exec(m[1]))) row[colN(c[1])] = norm(val(c[2], c[3]));
+      if (row.includes('LINHA') && (row.includes('SPOOL') || row.includes('ISOMETRICO-SPOOL'))) {
+        cols = {}; for (const [k, names] of Object.entries(SYN)) { const i = row.findIndex(h => names.includes(h)); if (i >= 0) cols[k] = i; }
+      }
+      if (n > 40 && !cols) break;
+      continue;
+    }
+    const byCol = {}; let c; reC.lastIndex = 0;
+    while ((c = reC.exec(m[1]))) byCol[colN(c[1])] = c;
+    const g = k => { const cc = cols[k] != null ? byCol[cols[k]] : null; return cc ? String(val(cc[2], cc[3])).trim() : ''; };
+    const line = g('line'), code = g('tag') || g('spool');
+    if (!line || !code) continue;
+    const comp = parseNum(g('comp')) ?? Number(g('comp'));
+    out.push({ line, code, comp: Number.isFinite(comp) ? comp : 0, diam: normDiam(g('diam')), sop: g('sop'), sub: g('sub'), sth: g('sth'), tipo: g('tipo').toUpperCase(), isol: g('isol').toUpperCase(),
+      esp: g('esp'), pint: g('pint'), th: g('th'), ppu: g('ppu'), pyro: g('pyro') });
+  }
+  if (!cols) throw new Error('não achei o cabeçalho com LINHA e SPOOL. Use a planilha Situação Geral de Spools do ControlTUB ou o modelo simples.');
+  if (cols.comp == null) throw new Error('a planilha não tem a coluna de comprimento (Comp (m) ou COMPRIMENTO).');
+  return out;
+}
+const xlK = s => String(s ?? '').trim().toUpperCase();
+// o spool já existe na linha? (igual, ou mesma terminação: 001 = U12-V6-01410-001)
+function xlHas(codes, code) { const c = xlK(code); return codes.some(e => { const k = xlK(e); return k === c || k.endsWith('-' + c) || c.endsWith('-' + k); }); }
+function xlPlan() {
+  if (!xlData) return null;
+  const onlySp = $('#xlOnlySp').checked, noNI = $('#xlNoNI').checked, newL = $('#xlNewLines').checked;
+  const by = new Map();
+  for (const r of xlData.rows) {
+    if (onlySp && r.tipo && r.tipo !== 'SPOOL') continue;
+    if (noNI && r.isol === 'NI') continue;
+    if (!by.has(r.line)) by.set(r.line, []); by.get(r.line).push(r);
+  }
+  const groups = [], byK = new Map(R.map(x => [xlK(x.line), x]));
+  for (const [line, rs] of by) {
+    const x = byLine.get(line) || byK.get(xlK(line));
+    const seen = new Set(), uniq = rs.filter(r => { const k = xlK(r.code); if (seen.has(k)) return false; seen.add(k); return true; });
+    if (x) {
+      const codes = x.sps.map(s => s.code), add = uniq.filter(r => !xlHas(codes, r.code));
+      if (!add.length) continue;
+      const block = !x.sps.length;   // linha sem spool na base: não mexe (só adiciona onde já há spools)
+      groups.push({ line: x.line, isNew: false, x, add, block, m: add.reduce((t, r) => t + r.comp, 0) });
+    } else if (newL) groups.push({ line, isNew: true, add: uniq, m: uniq.reduce((t, r) => t + r.comp, 0) });
+  }
+  groups.sort((a, b) => (a.isNew - b.isNew) || (!!a.block - !!b.block) || a.line.localeCompare(b.line));
+  return groups;
+}
+// sugestão de PPU / Pyrogel / pintura para linha nova: o valor mais comum na base para o mesmo diâmetro e espessura
+function xlGuess(diam, esp) {
+  const cnt = (k, f) => { const m = new Map(); for (const r of BASE.rows) if (f(r)) { const v = String(r[k] ?? '').trim(); if (v) m.set(v, (m.get(v) || 0) + 1); } return [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || ''; };
+  const same = r => normDiam(r[4]) === diam && String(r[2]) === String(esp), sameE = r => String(r[2]) === String(esp);
+  return { ppu: cnt(5, same) || '', pyro: cnt(3, same) || cnt(3, sameE), pint: cnt(9, () => true) };
+}
+const xlLineDiam = (line, rs) => { const m = String(line).match(/(?:^|[^\w.\/])(\d[\d.\/ ]*)\s*"/); return normDiam(m ? m[1] : (rs[0] && rs[0].diam) || ''); };
+function xlRender() {
+  const body = $('#xlBody'); $('#xlOpts').hidden = !xlData;
+  if (!xlData) { body.innerHTML = ''; return; }
+  const groups = xlPlan(), q = xlQ.toLowerCase();
+  const exist = groups.filter(g => !g.isNew), nw = groups.filter(g => g.isNew);
+  const nsp = gs => gs.reduce((t, g) => t + g.add.length, 0), mm = gs => gs.reduce((t, g) => t + g.m, 0);
+  const vis = groups.filter(g => !q || g.line.toLowerCase().includes(q) || g.add.some(r => r.code.toLowerCase().includes(q)));
+  const nSel = groups.filter(g => xlSel.has(g.line) && !g.block);
+  body.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0">
+      <div class="bm-k"><b>${f0(nsp(exist.filter(g => !g.block)))}</b>spools novos em ${f0(exist.filter(g => !g.block).length)} linhas existentes (${f2(mm(exist.filter(g => !g.block)))} m)</div>
+      ${exist.some(g => g.block) ? `<div class="bm-k"><b>${f0(exist.filter(g => g.block).length)}</b>linhas da base sem spool: ignoradas (${f0(nsp(exist.filter(g => g.block)))} spools do ControlTUB não entram)</div>` : ''}
+      <div class="bm-k"><b>${f0(nw.length)}</b>${$('#xlNewLines').checked ? `linhas novas · ${f0(nsp(nw))} spools (${f2(mm(nw))} m)` : 'linhas novas (marque "Incluir linhas novas")'}</div>
+      <div class="bm-k"><b>${f0(nSel.length)}</b>selecionadas para gravar · ${f0(nsp(nSel))} spools · ${f2(mm(nSel))} m</div>
+    </div>
+    ${groups.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><input class="input" id="xlQ" type="search" placeholder="Buscar linha ou spool" value="${esc(xlQ)}" style="flex:1;min-width:200px"><button class="btn sm" id="xlAll" type="button">Marcar todas</button><button class="btn sm" id="xlNone" type="button">Desmarcar todas</button></div>
+    <div class="tbl-wrap" style="max-height:340px;overflow:auto;border:1px solid var(--line2);border-radius:6px"><table><thead><tr><th></th><th>Linha</th><th>Situação</th><th class="num">Spools</th><th class="num">Metros</th><th>Spools que entram</th></tr></thead><tbody>${vis.slice(0, 400).map(g => {
+      let info = g.isNew ? 'linha nova' : g.x.sps.length ? `existente (${g.x.sps.length} spools hoje)` : `existente (${g.x.sps.length} spools hoje)`;
+      if (g.isNew) { const d = xlLineDiam(g.line, g.add), e = g.add[0].esp, gs = xlGuess(d, e); info += ` · Ø ${diamTxt(d)} · esp. ${esc(e || '—')} · PPU ${esc(g.add[0].ppu || gs.ppu || '—')}`; }
+      if (g.block) info = `ignorada: na base a linha não tem spool (${f2(g.x.mEsc)} m) e não será alterada`;
+      return `<tr${g.block ? ' class="muted"' : ''}><td><input type="checkbox" data-xl="${esc(g.line)}" ${xlSel.has(g.line) && !g.block ? 'checked' : ''} ${g.block ? 'disabled' : ''}></td><td>${esc(g.line)}</td><td style="white-space:normal;min-width:160px;font-size:12.5px">${info}</td>
+        <td class="num">${f0(g.add.length)}</td><td class="num">${f2(g.m)}</td>
+        <td style="white-space:normal;min-width:220px;font-size:12px"><details><summary style="cursor:pointer">${esc(g.add.slice(0, 2).map(r => r.code).join(', '))}${g.add.length > 2 ? ` e mais ${g.add.length - 2}` : ''}</summary>${g.add.map(r => `<div>${esc(r.code)} · ${f2(r.comp)} m${r.diam ? ' · Ø ' + esc(diamTxt(r.diam)) : ''}</div>`).join('')}</details></td></tr>`; }).join('')}
+      ${vis.length > 400 ? `<tr><td colspan="6" class="muted">… mais ${f0(vis.length - 400)} linhas (use a busca)</td></tr>` : ''}</tbody></table></div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">Linhas existentes: os spools atuais continuam com o mesmo comprimento e a linha soma os novos. Linhas que na base não têm spool ficam como estão (aparecem em cinza, sem opção de marcar). Linhas novas: METROS = soma dos spools; SOP, SUBSOP, STH e espessura vêm da planilha; PPU, Pyrogel e pintura, quando a planilha não traz, são sugeridos pela base (mesmo diâmetro e espessura). Confira depois em "Baixar base".</p>`
+    : '<div class="bm-ok">Nada a incluir: todos os spools da planilha (com os filtros acima) já estão na base.</div>'}`;
+  const qi = $('#xlQ'); if (qi) qi.oninput = () => { xlQ = qi.value; const pos = qi.selectionStart; xlRender(); const q2 = $('#xlQ'); q2.focus(); q2.setSelectionRange(pos, pos); };
+  if ($('#xlAll')) $('#xlAll').onclick = () => { vis.forEach(g => !g.block && xlSel.add(g.line)); xlRender(); };
+  if ($('#xlNone')) $('#xlNone').onclick = () => { vis.forEach(g => xlSel.delete(g.line)); xlRender(); };
+}
+$('#xlBody').addEventListener('change', e => { const c = e.target.closest('[data-xl]'); if (!c) return; c.checked ? xlSel.add(c.dataset.xl) : xlSel.delete(c.dataset.xl); xlRender(); });
+['#xlOnlySp', '#xlNoNI'].forEach(s => $(s).addEventListener('change', () => { xlAutoSel(); xlRender(); }));
+$('#xlNewLines').addEventListener('change', () => { const g = xlPlan() || []; g.filter(x => x.isNew).forEach(x => $('#xlNewLines').checked ? xlSel.add(x.line) : xlSel.delete(x.line)); xlRender(); });
+function xlAutoSel() { xlSel.clear(); (xlPlan() || []).forEach(g => { if (!g.block) xlSel.add(g.line); }); }
+$('#xlPick').onclick = () => { $('#xlFile').value = ''; $('#xlFile').click(); };
+$('#xlFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#incErr').textContent = ''; $('#xlFileInfo').textContent = 'Lendo a planilha…'; $('#xlBody').innerHTML = '';
+  try {
+    buildHIdx(); buildMedIdx();
+    const rows = await ctReadRows(await f.arrayBuffer());
+    xlData = { file: f.name, rows }; xlQ = '';
+    $('#xlFileInfo').textContent = `${f.name} · ${f0(rows.length)} itens lidos`;
+    xlAutoSel(); xlRender();
+  } catch (err) { console.error(err); xlData = null; $('#xlFileInfo').textContent = ''; $('#incErr').textContent = 'Planilha: ' + err.message; xlRender(); }
+};
+$('#xlTpl').onclick = () => {
+  const blob = XL.book('Spools', [34, 26, 18, 12, 18, 22, 34, 16, 16], ['LINHA', 'SPOOL', 'COMPRIMENTO (m)', 'DIÂMETRO', 'SOP', 'SUBSOP', 'STH', 'ESPESSURA (mm)', 'ITEM PPU'],
+    [['20"-V6-12-01410-Bf-IQ', 'U12-V6-01410-040', 2.5, '20', '0012-0084-0027', '0012-0084-0027-001', 'STH-0012-0084-0027-001-01-001', '63', '']], { 2: 2 });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Modelo_inclusao_spools.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+async function xlApply() {
+  const groups = (xlPlan() || []).filter(g => xlSel.has(g.line) && !g.block);
+  if (!groups.length) return $('#incErr').textContent = xlData ? 'Marque pelo menos uma linha.' : 'Escolha a planilha primeiro.';
+  if (pending.size || pendingSp.size) return $('#incErr').textContent = 'Há avanços não salvos na aba Linhas. Salve ou descarte antes de incluir na base.';
+  const nE = groups.filter(g => !g.isNew), nN = groups.filter(g => g.isNew), nsp = groups.reduce((t, g) => t + g.add.length, 0);
+  if (!confirm(`Gravar na base:\n• ${f0(nE.reduce((t, g) => t + g.add.length, 0))} spools novos em ${f0(nE.length)} linhas existentes\n• ${f0(nN.length)} linhas novas com ${f0(nN.reduce((t, g) => t + g.add.length, 0))} spools\n\nTotal: ${f0(nsp)} spools, ${f2(groups.reduce((t, g) => t + g.m, 0))} m. Nada do que já está na base muda: só entram spools e linhas novas.`)) return;
+  const btn = $('#incGo'); btn.disabled = true; btn.textContent = 'Gravando…';
+  try {
+    const cur = await api('/base'), b = JSON.parse(JSON.stringify(cur.base)); b.spools = b.spools || {};
+    const idx = new Map(b.rows.map((r, i) => [xlK(r[0]), i]));
+    const spOf = i => (b.spools[i] || []).filter(a => a && a[0]);
+    const dict = (arr, v) => { let k = arr.findIndex(a => String(a ?? '').trim() === v); if (k < 0) { arr.push(v); k = arr.length - 1; } return k; };
+    const r3 = v => Math.round(v * 1000) / 1000;
+    let addSp = 0, addL = 0, skip = 0;
+    for (const g of groups) {
+      const mk = r => r.diam ? [r.code, r3(r.comp), r.diam] : [r.code, r3(r.comp)];
+      const i = idx.get(xlK(g.line));
+      if (i != null) {
+        const old = spOf(i), add = g.add.filter(r => !xlHas(old.map(a => String(a[0])), r.code)).map(mk);
+        if (!add.length) { skip++; continue; }
+        const esc0 = Number(b.rows[i][1]) || 0, s = add.reduce((t, a) => t + a[1], 0);
+        const sps = old.map(a => a.slice());
+        if (!sps.length) { skip++; continue; }   // linha sem spool: não mexe
+        // os spools atuais ficam exatamente como estão (nem o comprimento do Mapa muda).
+        // O metro da linha cresce o suficiente para que o rateio dos spools atuais continue igual.
+        const f = incFitRaw(sps, esc0), n = sps.length, k = add.length;
+        const escN = f.rule === 'menor' ? esc0 + s + (esc0 - f.tot) * k / n : f.rule === 'maior' && f.tot > 0 ? esc0 + s * esc0 / f.tot : esc0 + s;
+        b.spools[i] = sps.concat(add); b.rows[i][1] = Math.round(escN * 1e6) / 1e6;
+        addSp += add.length;
+      } else {
+        const r0 = g.add[0], d = xlLineDiam(g.line, g.add), gs = xlGuess(d, r0.esp);
+        const row = new Array(17).fill('');
+        row[0] = g.line; row[1] = r3(g.add.reduce((t, r) => t + r.comp, 0)); row[2] = r0.esp || ''; row[3] = r0.pyro || gs.pyro; row[4] = d; row[5] = r0.ppu || gs.ppu;
+        row[6] = dict(b.sops, r0.sop || '(sem SOP)'); row[7] = dict(b.subs, r0.sub || ''); row[8] = dict(b.sths, r0.sth || '');
+        row[9] = r0.pint || gs.pint; row[10] = 0; row[11] = g.add.some(r => r.th) ? 1 : 0; row[12] = 0;
+        b.rows.push(row); b.spools[b.rows.length - 1] = g.add.map(mk); idx.set(xlK(g.line), b.rows.length - 1);
+        addL++; addSp += g.add.length;
+      }
+    }
+    b.inclusoes = (b.inclusoes || []).concat([{ at: new Date().toISOString(), by: me ? me.name || me.username : '', tipo: 'planilha', arquivo: xlData.file.slice(0, 200), linhas_novas: addL, spools: addSp }]).slice(-500);
+    await api('/base', { method: 'POST', body: { base: b } });
+    const fresh = await api('/base');
+    BASE_INFO = { updated_at: fresh.updated_at, updated_by: fresh.updated_by };
+    initBase(fresh.base); medIdx = null; hIdxSrc = null; buildHIdx(); buildMedIdx();
+    incRefreshFilters(); renderAll();
+    toast(`${f0(addSp)} spools gravados${addL ? `, ${f0(addL)} linhas novas` : ''}.`);
+    xlAutoSel(); xlRender();
+  } catch (e) { console.error(e); $('#incErr').textContent = 'Não foi possível gravar: ' + e.message; }
+  btn.disabled = false; btn.textContent = 'Gravar selecionados na base';
+}
 /* ============ diâmetro dos spools pelo Mapa de Spools (planilha do ControlTUB) ============ */
 // Lê só as colunas Linha, Spool, Isométrico-Spool e Ø (a aba tem dezenas de milhares de linhas e ~90 colunas;
 // por isso a leitura é direta no XML, sem montar a planilha inteira). Grava só o diâmetro: comprimento,
@@ -5560,7 +5761,9 @@ function incFieldsHtml(src) {
 }
 function incSetMode(m) {
   const sw = incMode !== m; incMode = m; $$('#incMode [data-im]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.im === m)));
-  $('#incSpBox').hidden = m !== 'sp'; $('#incLnBox').hidden = m !== 'ln';
+  $('#incSpBox').hidden = m !== 'sp'; $('#incLnBox').hidden = m !== 'ln'; $('#incXlBox').hidden = m !== 'xl'; $('#incManual').hidden = m === 'xl';
+  $('#incGo').textContent = m === 'xl' ? 'Gravar selecionados na base' : 'Gravar na base';
+  if (m === 'xl') { $('#incErr').textContent = ''; xlRender(); return; }
   $('#incSpHint').textContent = m === 'ln' ? '(opcional)' : '';
   $('#incErr').textContent = '';
   if (sw) incRows = [];
@@ -5671,6 +5874,7 @@ function incRefreshFilters() {
 }
 $('#incGo').onclick = async () => {
   $('#incErr').textContent = '';
+  if (incMode === 'xl') return xlApply();
   if (pending.size || pendingSp.size) return $('#incErr').textContent = 'Há avanços não salvos na aba Linhas. Salve ou descarte antes de incluir na base.';
   const btn = $('#incGo'); btn.disabled = true; btn.textContent = 'Gravando…';
   try {
