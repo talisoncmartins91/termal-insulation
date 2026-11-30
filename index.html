@@ -4,6 +4,8 @@
 <!-- EXPORT-EXCEL-ESTRUTURA v2 (09/11/2026): botão Exportar Excel na aba SOP, SUBSOP e STH -->
 <!-- GESTOR+COATING v4 (11/11/2026): perfil Gestor e filtro Só Coating nos comprimentos -->
 <!-- SPOOLS-CSV+COAT-LEN v5 (12/11/2026): Exportar CSV de Linhas com os spools; barra Coating em Comprimento dos spools -->
+<!-- MAPA-DIAM v10 (30/11/2026): diâmetro dos spools lido da planilha Situação Geral de Spools (ControlTUB) -->
+<!-- SPOOL-DIAM v9 (30/11/2026): diâmetro por spool (base, telas, exportações e inclusão rápida) -->
 <!-- LEN-UNDO v8 (30/11/2026): restaurar alterações de comprimento (por lançamento, por data ou pela janela Detalhes) -->
 <!-- INC-BASE v7 (27/11/2026): incluir linha nova ou spools novos direto na base, sem subir a planilha inteira -->
 <!-- PREV-TODOS-MESES v6 (16/11/2026): tirar linhas/spools da previsão de qualquer mês ou de todos os meses -->
@@ -180,6 +182,7 @@ td.sth{font-size:12px}
 tr.sp-open td{background:#F6FAFD}
 tr.sp-row td{background:#FBFCFD;font-size:12.5px;padding-top:5px;padding-bottom:5px;border-bottom-color:#EEF2F5}
 tr.sp-row.changed td{background:#FFFBEA}
+.sp-d{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:#E6EEF6;color:#1F4E79;font-size:11px;font-weight:600;white-space:nowrap}.sp-d.inh{background:transparent;color:var(--muted);font-weight:500}
 .sp-name{padding-left:34px!important;color:var(--ink2);font-weight:500;white-space:nowrap}
 .wk{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:#E4EFF7;color:#1B5E8A;border:1px solid #C9DDEB;margin-right:4px;white-space:nowrap}
 .wk.past{background:#F1F3F5;color:#7A8894;border-color:#E1E6EA}
@@ -1322,6 +1325,7 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
             <label><span id="baseFileL">Arquivo da base (base_escopo.json)</span><input class="input" type="file" id="baseFile" accept=".json,application/json,.xlsx"></label>
             <div class="err" id="baseErr"></div>
             <div><button class="btn" id="btTpl" type="button" title="Planilha com a base atual (linhas e spools) para preencher os dados novos">Baixar base (modelo .xlsx)</button> <button class="btn primary" id="baseGo">Atualizar base</button> <span class="muted">Antes de gravar, o painel compara com a base atual: linhas já medidas são mantidas e as alterações aparecem num relatório.</span></div>
+            <div class="m-noeq" style="border-top:1px solid var(--line2);padding-top:12px;margin-top:4px"><button class="btn" id="mdGo" type="button" title="Lê a planilha Situação Geral de Spools (ControlTUB) e grava o diâmetro de cada spool">Diâmetros pelo Mapa de Spools</button><input type="file" id="mdFile" accept=".xlsx" hidden> <span class="muted">Envie a planilha <b>Situação Geral de Spools</b> do ControlTUB (aba Mapa de Spools). O painel pega o Ø de cada spool pela Linha + Spool e grava só o diâmetro, sem mexer em comprimento, avanço ou medição.</span></div>
           </div>
         </div>
         <div class="panel mt">
@@ -1449,9 +1453,9 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
       <div id="incFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px"></div>
     </div>
     <div class="h4" style="margin-top:6px">Spools novos <span class="muted" id="incSpHint" style="font-weight:400"></span></div>
-    <div class="tbl-wrap" style="max-height:260px;overflow:auto;border:1px solid var(--line2);border-radius:6px"><table><thead><tr><th>Spool</th><th class="num">Comprimento no Mapa (m)</th><th></th></tr></thead><tbody id="incSpBody"></tbody></table></div>
+    <div class="tbl-wrap" style="max-height:260px;overflow:auto;border:1px solid var(--line2);border-radius:6px"><table><thead><tr><th>Spool</th><th class="num">Comprimento no Mapa (m)</th><th>Diâmetro (pol)</th><th></th></tr></thead><tbody id="incSpBody"></tbody></table></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="incSpAdd" type="button">+ Spool</button><button class="btn sm" id="incPasteBtn" type="button">Colar do Excel</button><span class="muted" id="incSpSum" style="font-size:12.5px;align-self:center"></span></div>
-    <div id="incPasteW" hidden style="margin-top:8px"><textarea class="input" id="incPaste" rows="4" style="width:100%;font-family:monospace" placeholder="Cole duas colunas do Excel: SPOOL e COMPRIMENTO (uma linha por spool)"></textarea><button class="btn sm primary" id="incPasteGo" type="button" style="margin-top:6px">Adicionar os spools colados</button></div>
+    <div id="incPasteW" hidden style="margin-top:8px"><textarea class="input" id="incPaste" rows="4" style="width:100%;font-family:monospace" placeholder="Cole do Excel: SPOOL, COMPRIMENTO e, se quiser, DIÂMETRO (uma linha por spool)"></textarea><button class="btn sm primary" id="incPasteGo" type="button" style="margin-top:6px">Adicionar os spools colados</button></div>
     <div id="incLenW" style="margin-top:12px"></div>
     <div class="err" id="incErr" style="margin-top:8px"></div>
     <div class="m-foot"><button class="btn" type="button" id="incCancel">Cancelar</button><button class="btn primary" id="incGo">Gravar na base</button></div>
@@ -1496,7 +1500,7 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
 /* ============ configuração ============ */
 const API_URL = 'https://bold-night-0842.talisonc-martins91.workers.dev'; // URL do Worker
 const TZ = 'America/Recife';
-const APP_BUILD = '30/11/2026 08:00'; // versão deste arquivo
+const APP_BUILD = '30/11/2026 11:00'; // versão deste arquivo
 const TOKEN_KEY = 'ti_isol_token';
 
 /* ============ base do escopo ============ */
@@ -1521,8 +1525,8 @@ function initBase(b) {
   for (const x of R) {
     const arr = ((b.spools && b.spools[x.i]) || []).filter(a => a && a[0]);
     x.sps = arr.map(a => {
-      const key = x.line + '§' + a[0], comp = Number(a[1]) || 0;
-      const sp = { key, line: key, code: a[0], comp, len: comp, m: 0, edited: false, parent: x, isSp: true, i: x.i };
+      const key = x.line + '§' + a[0], comp = Number(a[1]) || 0, dOwn = normDiam(a[2]);
+      const sp = { key, line: key, code: a[0], comp, len: comp, m: 0, edited: false, parent: x, isSp: true, i: x.i, diamOwn: dOwn, diam: dOwn || x.diam };
       Object.defineProperty(sp, 'seed', { get() { return savedPct(x); } });
       SP.set(key, sp); return sp;
     });
@@ -1530,7 +1534,13 @@ function initBase(b) {
   applySpoolLens();
 }
 const itemOf = k => SP.get(k) || byLine.get(k) || null;
-const keyLabel = k => { const sp = SP.get(k); return sp ? `${sp.parent.line} · spool ${sp.code}` : k; };
+// diâmetro do spool: vem da base (3ª coluna do spool); sem ele, vale o da linha
+function normDiam(v) { return String(v ?? '').replace(/["”″]|\bpol\b|\bin\b/gi, '').replace(',', '.').trim().replace(/^(\d+)[\s-]+(\d+\/\d+)$/, '$1.$2'); }
+const spDTag = sp => sp && sp.isSp && sp.diam ? ` <small class="sp-d${sp.diamOwn ? '' : ' inh'}" title="${sp.diamOwn ? 'Diâmetro do spool' : 'Diâmetro da linha (o spool não tem diâmetro próprio na base)'}">Ø ${esc(diamTxt(sp.diam))}</small>` : '';
+// diâmetros da linha: quando os spools têm diâmetros diferentes, mostra todos
+function lineDiams(x) { const ds = [...new Set((x.sps || []).filter(sp => sp.diamOwn).map(sp => sp.diamOwn))]; return ds.length > 1 || (ds.length === 1 && ds[0] !== x.diam) ? ds : null; }
+const lineDiamTxt = x => { const ds = EQP ? null : lineDiams(x); return ds ? ds.map(diamTxt).join(' · ') : diamTxt(x.diam); };
+const keyLabel = k => { const sp = SP.get(k); return sp ? `${sp.parent.line} · spool ${sp.code}${sp.diamOwn ? ` (Ø ${diamTxt(sp.diamOwn)})` : ''}` : k; };
 const keyLine = k => { const sp = SP.get(k); return sp ? sp.parent : byLine.get(k); };
 const isAuto = h => /^\[auto\]/.test(h.note || '');
 
@@ -1891,7 +1901,7 @@ function lineTable(rows, compact) {
     rows.map(x => { const p = pct(x); return `<tr class="${pending.has(x.i) || pendLines.has(x.i) ? 'changed' : ''}">
       <td><button class="lname" data-line="${x.i}">${esc(x.line)}</button></td>
       ${compact && estKey !== 'sth' ? `<td class="muted sth">${esc(x.sth)}</td>` : ''}
-      <td>${esc(diamTxt(x.diam))}</td><td class="num">${esc(x.esp)}</td><td>${esc(x.tipo)}</td>
+      <td>${esc(lineDiamTxt(x))}</td><td class="num">${esc(x.esp)}</td><td>${esc(x.tipo)}</td>
       <td class="num">${f2(x.m)}</td><td>${pctCell(x)}</td><td class="num">${f2(x.m * p / 100)}</td>
       <td><span class="tag s${st(p)}">${ST_LINE[st(p)]}</span></td></tr>`; }).join('')
   }</tbody></table></div>`;
@@ -1987,7 +1997,7 @@ function renderLinhas() {
   const pOk = x => { if (!pf) return true; const ws = [...(progIdx.get(x.line) || []), ...x.sps.flatMap(sp => progIdx.get(sp.key) || [])]; const cur = weekOf(Date.now());
     if (pf === 'any') return ws.some(([w]) => w >= cur); if (pf === 'none') return !ws.some(([w]) => w >= cur);
     const n = Number(pf.slice(2)); return ws.some(([w]) => w === n); };
-  lnFiltered = R.filter(x => (!q || (x.line + ' ' + x.sth + ' ' + x.ppu + ' ' + x.sub).toLowerCase().includes(q)) && (!sop || x.sop === sop) && (sf === '' || st(pct(x)) === Number(sf)) && (!tp || x.tipo === tp) && (!dm || x.diam === dm) && pOk(x) && (!lnCoat || (lnCoat === 'coat') === isCoat(x.line)));
+  lnFiltered = R.filter(x => (!q || (x.line + ' ' + x.sth + ' ' + x.ppu + ' ' + x.sub).toLowerCase().includes(q)) && (!sop || x.sop === sop) && (sf === '' || st(pct(x)) === Number(sf)) && (!tp || x.tipo === tp) && (!dm || x.diam === dm || x.sps.some(sp => sp.diamOwn === dm)) && pOk(x) && (!lnCoat || (lnCoat === 'coat') === isCoat(x.line)));
   const k = lnSort.k, d = lnSort.d;
   const val = x => k === 'pct' ? pct(x) : k === 'm' ? x.m : k === 'esp' ? Number(x.esp) : x[k];
   lnFiltered.sort((a, b) => { const A = val(a), B = val(b); return (typeof A === 'number' ? A - B : String(A).localeCompare(String(B))) * d || a.line.localeCompare(b.line); });
@@ -1996,7 +2006,7 @@ function renderLinhas() {
   $('#lnBody').innerHTML = rows.length ? rows.map(x => { const p = pct(x), ns = x.sps.length, op = openSp.has(x.i); const co = isCoat(x.line); return `<tr class="${pending.has(x.i) || pendLines.has(x.i) ? 'changed' : ''}${op ? ' sp-open' : ''}${co ? ' coat' : ''}">
     <td><input type="checkbox" data-sel="${x.i}" ${sel.has(x.i) ? 'checked' : ''} ${canEdit() ? '' : 'disabled'} aria-label="Selecionar ${esc(x.line)}"></td>
     <td><span class="lcell">${ns ? `<button class="spt${op ? ' open' : ''}" data-spt="${x.i}" title="${op ? 'Ocultar' : 'Mostrar'} os ${ns} spools" aria-expanded="${op}">▸</button>` : '<span class="spt-ph"></span>'}<button class="lname" data-line="${x.i}">${esc(x.line)}</button>${co ? '<span class="coat-b" title="Executada pela Coating">COATING</span>' : ''}${ns ? `<small class="nsp">${ns} ${ns === 1 ? 'spool' : 'spools'}</small>` : '<small class="nsp none">sem spool</small>'}</span></td>
-    <td>${esc(x.sop)}</td><td class="muted sth" title="${esc(x.sth)}">…${esc(x.sth.replace(/^STH-\d{4}-\d{4}-\d{4}-/, ''))}</td><td>${esc(diamTxt(x.diam))}</td><td class="num">${esc(x.esp)}</td>
+    <td>${esc(x.sop)}</td><td class="muted sth" title="${esc(x.sth)}">…${esc(x.sth.replace(/^STH-\d{4}-\d{4}-\d{4}-/, ''))}</td><td>${esc(lineDiamTxt(x))}</td><td class="num">${esc(x.esp)}</td>
     <td class="num">${f2(x.m)}</td><td>${pctCell(x)}</td><td class="num">${f2(x.m * p / 100)}</td>
     <td><span class="tag s${st(p)}">${ST_LINE[st(p)]}</span></td><td>${progChips(x)}</td></tr>${op ? x.sps.map(spRow).join('').replace(/class="sp-row/g, co ? 'class="sp-row coat' : 'class="sp-row') : ''}`; }).join('')
     : `<tr><td colspan="11"><div class="empty"><b>Nenhuma linha encontrada</b>Ajuste a busca ou os filtros.</div></td></tr>`;
@@ -2020,7 +2030,7 @@ function spRow(sp) {
   return `<tr class="sp-row${pendingSp.has(sp.key) ? ' changed' : ''}">
     <td><input type="checkbox" data-ssel="${esc(sp.key)}" ${selSp.has(sp.key) ? 'checked' : ''} ${canEdit() ? '' : 'disabled'} aria-label="Selecionar spool ${esc(sp.code)}"></td>
     <td class="sp-name">↳ ${esc(sp.code)}</td>
-    <td class="muted" colspan="4">${sp.edited ? `comprimento editado (original ${f2(sp.mBase)} m)` : ''}</td>
+    <td class="muted" colspan="2">${sp.edited ? `comprimento editado (original ${f2(sp.mBase)} m)` : ''}</td><td>${sp.diamOwn ? `<span class="sp-d" style="margin-left:0">${esc(diamTxt(sp.diam))}</span>` : `<span class="muted" title="O spool não tem diâmetro próprio na base; vale o da linha">${esc(diamTxt(sp.diam))}</span>`}</td><td></td>
     <td class="num">${f2(sp.m)}</td><td>${pctCell(sp)}</td><td class="num">${f2(sp.m * p / 100)}</td>
     <td><span class="tag s${st(p)}">${ST_LINE[st(p)]}</span></td><td>${progChipsKey(sp)}</td></tr>`;
 }
@@ -2163,12 +2173,12 @@ function openLine(i) {
     ${canEdit() ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:18px;flex-wrap:wrap"><span class="muted">Avanço</span><input class="input pct-in" type="text" inputmode="decimal" autocomplete="off" value="${fmtIn(unitVal(x, p))}" data-i="${i}"><span>${unit === 'm' ? `m de ${f2(x.m)} m` : '%'}</span>${[25, 50, 75, 100].map(v => `<button class="btn sm" data-quick="${v}">${v}%</button>`).join('')}</div>` : ''}
     <dl class="kv">
       <dt>SOP</dt><dd>${esc(x.sop)}</dd><dt>SUBSOP</dt><dd>${esc(x.sub)}</dd><dt>STH</dt><dd>${esc(x.sth)}</dd>
-      <dt>Diâmetro</dt><dd>${esc(diamTxt(x.diam))}</dd><dt>Espessura</dt><dd>${esc(x.esp)} mm</dd><dt>Espessura Pyrogel</dt><dd>${esc(x.pyro)} mm</dd>
+      <dt>Diâmetro</dt><dd>${esc(lineDiamTxt(x))}</dd><dt>Espessura</dt><dd>${esc(x.esp)} mm</dd><dt>Espessura Pyrogel</dt><dd>${esc(x.pyro)} mm</dd>
       <dt>Tipo</dt><dd>${esc(x.tipo)}</dd><dt>Item PPU</dt><dd>Anexo IIB · ${esc(x.ppu)}</dd><dt>Pintura</dt><dd>${esc(x.pint) || '—'}</dd>
       <dt>Traço de vapor</dt><dd>${x.traco ? 'Sim' : 'Não'}</dd><dt>TH realizado</dt><dd>${x.th ? 'OK' : 'Não'}</dd>
     </dl>
     <div class="h4">Spools (${x.sps.length}) <span class="muted" style="font-weight:400">${!isAdmin() ? '' : `· ${spRuleTxt(x)}`}</span></div>
-    ${x.sps.length ? `<div class="tbl-wrap" style="max-height:300px;overflow:auto;border:1px solid var(--line2);border-radius:6px"><table><thead><tr><th>Spool</th>${isAdmin() ? '<th class="num">Mapa (m)</th><th class="num">Ajuste (m)</th>' : ''}<th class="num">${isAdmin() ? 'Considerado (m)' : 'Metros'}</th><th class="num">Avanço</th><th class="num">Exec. (m)</th></tr></thead><tbody>${x.sps.map(s => { const q = spPct(s), aj = s.m - s.comp; return `<tr${pendingSp.has(s.key) ? ' class="changed"' : ''}><td>${esc(s.code)}${s.edited ? ' ✎' : ''}</td>${isAdmin() ? `<td class="num">${f2(s.comp)}</td><td class="num ${aj < -0.004 ? 'neg' : ''}">${Math.abs(aj) < 0.005 ? '—' : (aj > 0 ? '+' : '') + f2(aj)}</td>` : ''}<td class="num"><b>${f2(s.m)}</b></td><td class="num">${f1(q)}%</td><td class="num">${f2(s.m * q / 100)}</td></tr>`; }).join('')}</tbody></table></div><p class="muted" style="font-size:12px;margin:6px 0 0">Para lançar por spool, abra a linha na aba Linhas (▸).</p>` : `<p class="muted">Linha sem spools no Mapa de Spools: o avanço é lançado na linha inteira.</p>`}
+    ${x.sps.length ? `<div class="tbl-wrap" style="max-height:300px;overflow:auto;border:1px solid var(--line2);border-radius:6px"><table><thead><tr><th>Spool</th>${isAdmin() ? '<th class="num">Mapa (m)</th><th class="num">Ajuste (m)</th>' : ''}<th class="num">${isAdmin() ? 'Considerado (m)' : 'Metros'}</th><th class="num">Avanço</th><th class="num">Exec. (m)</th></tr></thead><tbody>${x.sps.map(s => { const q = spPct(s), aj = s.m - s.comp; return `<tr${pendingSp.has(s.key) ? ' class="changed"' : ''}><td>${esc(s.code)}${spDTag(s)}${s.edited ? ' ✎' : ''}</td>${isAdmin() ? `<td class="num">${f2(s.comp)}</td><td class="num ${aj < -0.004 ? 'neg' : ''}">${Math.abs(aj) < 0.005 ? '—' : (aj > 0 ? '+' : '') + f2(aj)}</td>` : ''}<td class="num"><b>${f2(s.m)}</b></td><td class="num">${f1(q)}%</td><td class="num">${f2(s.m * q / 100)}</td></tr>`; }).join('')}</tbody></table></div><p class="muted" style="font-size:12px;margin:6px 0 0">Para lançar por spool, abra a linha na aba Linhas (▸).</p>` : `<p class="muted">Linha sem spools no Mapa de Spools: o avanço é lançado na linha inteira.</p>`}
     <div class="h4">Programação semanal</div>
     ${progMapLine(x).size ? `<p style="margin:0">${progChips(x)}</p>` : '<p class="muted">Linha sem programação semanal.</p>'}
     <div class="h4">Histórico</div>
@@ -2650,6 +2660,8 @@ function bmMerge(nb) {
   const newIdx = new Map(); nb.rows.forEach((r, i) => newIdx.set(String(r[0]).trim(), i));
   const oldIdx = new Map(); BASE.rows.forEach((r, i) => oldIdx.set(String(r[0]).trim(), i));
   const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+  const diamOf = arr => new Map(arr.map(s => [String(s[0]), normDiam(s[2])]));
+  const withDiam = (oldSps, newSps) => { const d = diamOf(newSps); return oldSps.map(a => { const nd = d.get(String(a[0])); const o = a.slice(0, 2); const v = nd != null ? nd : normDiam(a[2]); return v ? [...o, v] : o; }); };
   const spDiff = (a, b) => {
     const ma = new Map(a.map(s => [String(s[0]), Number(s[1]) || 0])), mb = new Map(b.map(s => [String(s[0]), Number(s[1]) || 0]));
     const out = [], plus = [...mb.keys()].filter(k => !ma.has(k)), minus = [...ma.keys()].filter(k => !mb.has(k));
@@ -2664,7 +2676,7 @@ function bmMerge(nb) {
     if (!x) { push(r, nb, spOf(nb, i)); rep.add.push({ line, sop: nb.sops[r[6]], mNew: r2(r[1]) }); return; }
     const oR = BASE.rows[oi], d = spDiff(spOf(BASE, oi), spOf(nb, i)), dm = r2(r[1]) - r2(oR[1]), changed = Math.abs(dm) > 0.005 || !!d.txt;
     if (bmMeasured(x)) {
-      push(oR, BASE, spOf(BASE, oi));
+      push(oR, BASE, withDiam(spOf(BASE, oi), spOf(nb, i)));
       if (changed) rep.alert.push({ line, sop: x.sop, mOld: r2(oR[1]), mCur: r2(x.m), mNew: r2(r[1]), dif: r2(dm), obs: d.txt || 'comprimento da linha alterado' });
       else rep.keptOk++;
       return;
@@ -2729,7 +2741,8 @@ $('#baseGo').onclick = async () => {
 function renderBaseInfo() {
   if (!BASE) return;
   $('#baseFileL').textContent = EQP ? 'Planilha de controle dos equipamentos (.xlsx, aba CONTROLE)' : 'Arquivo da base (planilha modelo .xlsx ou base_escopo.json)'; $('#btTpl').hidden = !!EQP;
-  $('#baseInfo').innerHTML = `Base de <b>${esc(BASE.emissao)}</b> com ${f0(R.length)} linhas e ${f0(Object.values(BASE.spools).reduce((s, a) => s + a.length, 0))} spools.` +
+  const nSpD = [...SP.values()].filter(sp => sp.diamOwn).length;
+  $('#baseInfo').innerHTML = `Base de <b>${esc(BASE.emissao)}</b> com ${f0(R.length)} linhas e ${f0(Object.values(BASE.spools).reduce((s, a) => s + a.length, 0))} spools` + (EQP ? '.' : ` (<b>${f0(nSpD)}</b> com diâmetro próprio${nSpD ? '' : ' · <span style="color:#B42318">a base gravada ainda não tem o diâmetro dos spools: envie a base com a coluna DIÂMETRO DO SPOOL ou use "Diâmetros pelo Mapa de Spools"</span>'}).`) +
     (BASE_INFO?.updated_at ? ` Carregada em ${when(BASE_INFO.updated_at)} por ${esc(BASE_INFO.updated_by || '—')}.` : '');
 }
 
@@ -2797,7 +2810,7 @@ function lenSubRow(x) {
   const items = x.sps.length ? x.sps : [{ key: x.line, code: 'Linha inteira (sem spool)', m: x.m }];
   const rows = items.map(sp => {
     const sv = SPLEN[sp.key];
-    return `<tr><td><b>${esc(sp.code)}</b></td>
+    return `<tr><td><b>${esc(sp.code)}</b>${spDTag(sp)}</td>
       <td class="num"><b>${f2(sp.m)}</b>${sv ? ` <span class="tag s2" title="Editado por ${esc(sv.updated_by)} em ${when(sv.updated_at)}">editado</span>` : ''}</td>
       ${ed ? `<td><span class="acts"><input class="input len-in" type="text" inputmode="decimal" autocomplete="off" data-len="${esc(sp.key)}" placeholder="${fmtIn(+sp.m.toFixed(2))}" aria-label="Novo comprimento do spool ${esc(sp.code)}"><button class="btn sm primary" data-lsave="${esc(sp.key)}">Salvar</button></span></td>` : ''}</tr>`;
   }).join('');
@@ -2867,7 +2880,7 @@ async function openLenDet(i) {
   $('#lmT').textContent = x.line;
   $('#lmSub').textContent = `${x.sop} · ${x.sps.length ? x.sps.length + ' spools' : 'sem spool'} · comprimento atual da linha ${f2(x.m)} m`;
   const cur = `<div class="h4" style="margin-top:0">Comprimentos atuais</div><div class="len-sp"><table><thead><tr><th>Spool</th><th class="num">Comprimento (m)</th><th>Alterado por</th></tr></thead><tbody>${
-    (x.sps.length ? x.sps : [{ key: x.line, code: 'Linha inteira', m: x.m }]).map(s => { const sv = SPLEN[s.key]; return `<tr><td>${esc(s.code)}</td><td class="num"><b>${f2(s.m)}</b></td><td>${sv ? `${esc(sv.updated_by)} <small class="muted">· ${when(sv.updated_at)}</small>` : '<span class="muted">valor original</span>'}</td></tr>`; }).join('')
+    (x.sps.length ? x.sps : [{ key: x.line, code: 'Linha inteira', m: x.m }]).map(s => { const sv = SPLEN[s.key]; return `<tr><td>${esc(s.code)}${spDTag(s)}</td><td class="num"><b>${f2(s.m)}</b></td><td>${sv ? `${esc(sv.updated_by)} <small class="muted">· ${when(sv.updated_at)}</small>` : '<span class="muted">valor original</span>'}</td></tr>`; }).join('')
   }</tbody></table></div>`;
   $('#lmBody').innerHTML = cur + '<div class="h4">Histórico de alterações</div><p class="muted">Carregando…</p>';
   $('#lenModal').classList.add('on');
@@ -2885,12 +2898,12 @@ async function openLenDet(i) {
 $('#lmClose').onclick = () => $('#lenModal').classList.remove('on');
 $('#lenModal').addEventListener('click', e => { if (e.target.id === 'lenModal') $('#lenModal').classList.remove('on'); });
 $('#lenCsv').onclick = () => {
-  const head = ['LINHA', 'SOP', 'SPOOL', 'Comprimento atual (m)', 'Editado', 'Alterado por', 'Alterado em', ...(EQP ? [] : ['Executante'])];
+  const head = ['LINHA', 'SOP', 'SPOOL', 'Diâmetro', 'Comprimento atual (m)', 'Editado', 'Alterado por', 'Alterado em', ...(EQP ? [] : ['Executante'])];
   const out = [];
   for (const x of lenLines()) {
     const exe = EQP ? [] : [isCoat(x.line) ? 'COATING' : ''];
-    if (!x.sps.length) { const sv = SPLEN[x.line]; out.push([x.line, x.sop, '(sem spool)', f2(x.m), x.lenEdited ? 'Sim' : 'Não', sv ? sv.updated_by : '', sv ? when(sv.updated_at) : '', ...exe]); continue; }
-    for (const s of x.sps) { const sv = SPLEN[s.key]; out.push([x.line, x.sop, s.code, f2(s.m), s.edited ? 'Sim' : 'Não', sv ? sv.updated_by : '', sv ? when(sv.updated_at) : '', ...exe]); } }
+    if (!x.sps.length) { const sv = SPLEN[x.line]; out.push([x.line, x.sop, '(sem spool)', diamTxt(x.diam), f2(x.m), x.lenEdited ? 'Sim' : 'Não', sv ? sv.updated_by : '', sv ? when(sv.updated_at) : '', ...exe]); continue; }
+    for (const s of x.sps) { const sv = SPLEN[s.key]; out.push([x.line, x.sop, s.code, diamTxt(s.diam), f2(s.m), s.edited ? 'Sim' : 'Não', sv ? sv.updated_by : '', sv ? when(sv.updated_at) : '', ...exe]); } }
   downloadCsv(head, out, `comprimento_spools${lenCoat === 'coat' ? '_Coating' : lenCoat === 'own' ? '_sem_Coating' : ''}.csv`);
 };
 
@@ -3718,7 +3731,7 @@ function renderProg() {
   const tag = r => r.hit ? '<span class="tag s2">Meta atingida</span>' : (r.part ?? r.e > r.s + 1e-6) ? '<span class="tag s1">Parcial</span>' : past ? '<span class="tag s3">Não executada</span>' : '<span class="tag s0">Programada</span>';
   const page = lines.slice(pgPage * PAGE, pgPage * PAGE + PAGE);
   const isOpen = g => g.multi && (pgOpen.has(g.ln.i) || (spMatch(g) && !lnMatch(g)));
-  const spTr = r => `<tr class="sp-row"><td class="sp-name">↳ ${r.x.isSp ? esc(r.x.code) : '<i>linha inteira</i>'}</td><td></td><td></td><td></td>
+  const spTr = r => `<tr class="sp-row"><td class="sp-name">↳ ${r.x.isSp ? esc(r.x.code) + spDTag(r.x) : '<i>linha inteira</i>'}</td><td></td><td></td><td></td>
     <td class="num">${f2(r.x.m)}</td><td class="num">${f1(r.s)}%</td><td class="num"><b>${f0(r.tgt)}%</b> <small class="muted">${f2(r.x.m * r.tgt / 100)} m</small></td><td class="num">${fut ? '—' : f1(r.e) + '%'}</td>
     <td class="num">${f2(r.progM)}</td><td class="num">${fut ? '—' : f2(r.execM)}</td><td>${tag(r)}</td>
     <td class="num">${pgAv(r.x, r.tgt)}</td>
@@ -3806,8 +3819,8 @@ document.addEventListener('click', async e => {
 });
 $('#pgCsv').onclick = () => {
   const rows = weekRows(pgSel);
-  const head = ['Semana', 'Período', 'LINHA', 'SPOOL', 'SOP', 'SUBSOP', 'STH', 'Metros', '% início', 'Meta (%)', '% atual', 'Programado (m)', 'Executado (m)', 'Situação'];
-  const lines = rows.map(r => [pgSel, weekRange(pgSel), r.ln.line, r.x.isSp ? r.x.code : '(linha inteira)', r.ln.sop, r.ln.sub, r.ln.sth, f2(r.x.m), f2(r.s), f2(r.tgt), f2(r.e), f2(r.progM), f2(r.execM), r.hit ? 'Meta atingida' : r.e > r.s ? 'Parcial' : 'Não executada']);
+  const head = ['Semana', 'Período', 'LINHA', 'SPOOL', 'Diâmetro', 'SOP', 'SUBSOP', 'STH', 'Metros', '% início', 'Meta (%)', '% atual', 'Programado (m)', 'Executado (m)', 'Situação'];
+  const lines = rows.map(r => [pgSel, weekRange(pgSel), r.ln.line, r.x.isSp ? r.x.code : '(linha inteira)', diamTxt(r.x.isSp ? r.x.diam : r.ln.diam), r.ln.sop, r.ln.sub, r.ln.sth, f2(r.x.m), f2(r.s), f2(r.tgt), f2(r.e), f2(r.progM), f2(r.execM), r.hit ? 'Meta atingida' : r.e > r.s ? 'Parcial' : 'Não executada']);
   const csv = '\ufeff' + [head, ...lines].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `programacao_semana_${pgSel}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -4240,7 +4253,7 @@ function renderPv() {
   const cols = adm ? 12 : 9;
   $('#pvHead').innerHTML = `<tr>${adm ? '<th><input type="checkbox" id="pvAllPage" aria-label="Selecionar página"></th>' : ''}<th>Linha</th><th>SOP</th><th class="num">Spools</th><th class="num">Metros</th><th class="num" title="Acumulado medido antes desta medição">Medido antes</th><th class="num">Físico atual</th><th class="num">Previsto até</th><th class="num">Previsto (m)</th>${isAdmin() ? '<th class="money">Valor previsto</th>' : ''}<th>Situação</th>${adm ? '<th></th>' : ''}</tr>`;
   const spTr = (L, o) => `<tr class="sp-row${pvSelS.has(o.key) ? ' changed' : ''}">${adm ? `<td><input type="checkbox" data-pvs="${esc(o.key)}" ${pvSelS.has(o.key) ? 'checked' : ''} aria-label="Selecionar spool"></td>` : ''}
-    <td class="sp-name">↳ ${esc(o.it.code)}</td><td></td><td></td><td class="num">${f2(o.it.m)}</td><td class="num">${f1(o.s)}%</td><td class="num">${f1(o.phys)}%</td>
+    <td class="sp-name">↳ ${esc(o.it.code)}${spDTag(o.it)}</td><td></td><td></td><td class="num">${f2(o.it.m)}</td><td class="num">${f1(o.s)}%</td><td class="num">${f1(o.phys)}%</td>
     <td class="num">${o.t == null ? '<span class="muted">—</span>' : `<b>${f1(o.t)}%</b>`}</td><td class="num">${o.t == null ? '—' : f2(o.prevM)}</td>${isAdmin() ? `<td class="money">${o.t == null ? '—' : brl(o.prevM * L.pr)}</td>` : ''}
     <td>${pvSit(o)}</td>${adm ? `<td><span class="acts">${o.toReal ? `<button class="btn sm primary" data-pvreal="${esc(o.key)}">Tornar real</button>` : ''}${o.isReal ? `<button class="btn sm" data-pvund="${esc(o.key)}" title="Desfaz a medição realizada; a previsão continua">Desfazer</button>` : ''}${o.t != null && !o.isReal ? `<button class="btn sm ghost" data-pvrm="${esc(o.key)}">Remover</button>` : ''}</span></td>` : ''}</tr>`;
   $('#pvBody').innerHTML = page.length ? page.map(L => {
@@ -4410,9 +4423,9 @@ $('#pvWeeks').onclick = () => {
 };
 $('#pvCsv').onclick = () => {
   buildMedIdx(); const adm = isAdmin();
-  const head = ['Medição', 'LINHA', 'SPOOL', 'SOP', 'Item PPU', 'Metros', 'Medido antes (%)', 'Físico atual (%)', 'Previsto até (%)', 'Previsto (m)', ...(adm ? ['R$/m', 'Valor previsto (R$)'] : []), 'Situação'];
+  const head = ['Medição', 'LINHA', 'SPOOL', 'Diâmetro', 'SOP', 'Item PPU', 'Metros', 'Medido antes (%)', 'Físico atual (%)', 'Previsto até (%)', 'Previsto (m)', ...(adm ? ['R$/m', 'Valor previsto (R$)'] : []), 'Situação'];
   const out = [];
-  for (const x of R) { const L = medLine(x, pvSel); for (const o of L.fcs) out.push([perLabel(pvSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', x.sop, ppuLbl(x), f2(o.it.m), f2(o.s), f2(o.phys), f2(o.t), f2(o.prevM), ...(adm ? [f2(L.pr), f2(o.prevM * L.pr)] : []), o.isReal ? 'Real' : 'Previsto']); }
+  for (const x of R) { const L = medLine(x, pvSel); for (const o of L.fcs) out.push([perLabel(pvSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', diamTxt(o.it.isSp ? o.it.diam : x.diam), x.sop, ppuLbl(x), f2(o.it.m), f2(o.s), f2(o.phys), f2(o.t), f2(o.prevM), ...(adm ? [f2(L.pr), f2(o.prevM * L.pr)] : []), o.isReal ? 'Real' : 'Previsto']); }
   downloadCsv(head, out, `previsao_medicao_${pvSel}.csv`);
 };
 
@@ -4541,7 +4554,7 @@ function renderRz() {
   $('#rzHead').innerHTML = `<tr><th>Linha</th><th>SOP</th><th>Item PPU</th><th class="num">Spools</th><th class="num">Metros medidos</th><th class="num">% antes</th><th class="num">% depois</th>${isAdmin() ? '<th class="money">R$/m</th><th class="money">Valor medido</th>' : ''}<th>Registrado</th>${adm ? '<th></th>' : ''}</tr>`;
   const reg = r => r ? `${when(r.at)}<br><small class="muted">${esc(r.by || '')}</small>` : '<span class="muted">—</span>';
   const lastR = L => L.rzs.map(o => o.r).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
-  const spTr = (L, o) => `<tr class="sp-row"><td class="sp-name">↳ ${esc(o.it.code)}</td><td></td><td></td><td></td><td class="num">${f2(o.realM)}</td><td class="num">${f1(o.s)}%</td><td class="num">${f1(o.e)}%</td>
+  const spTr = (L, o) => `<tr class="sp-row"><td class="sp-name">↳ ${esc(o.it.code)}${spDTag(o.it)}</td><td></td><td></td><td></td><td class="num">${f2(o.realM)}</td><td class="num">${f1(o.s)}%</td><td class="num">${f1(o.e)}%</td>
     ${isAdmin() ? `<td class="money">${nf2.format(L.pr)}</td><td class="money">${brl(o.realM * L.pr)}</td>` : ''}<td>${reg(o.r)}</td>${adm ? `<td><button class="btn sm ghost" data-rzun="${esc(o.key)}">Desfazer</button></td>` : ''}</tr>`;
   $('#rzBody').innerHTML = page.length ? page.map(L => {
     const x = L.x, hasSp = x.sps.length > 0, op = hasSp && (rzOpen.has(x.i) || (matchSpQ(L, q) && !matchQ(L, q)));
@@ -4576,11 +4589,11 @@ $('#rzBody').addEventListener('click', e => {
 });
 $('#rzCsv').onclick = () => {
   buildMedIdx(); const adm = isAdmin();
-  const head = ['Medição', 'LINHA', 'SPOOL', 'SOP', 'SUBSOP', 'STH', 'Item PPU', 'Metros do item', '% antes', '% depois', 'Metros medidos', ...(adm ? ['R$/m', 'Valor medido (R$)'] : []), 'Registrado em', 'Por'];
+  const head = ['Medição', 'LINHA', 'SPOOL', 'Diâmetro', 'SOP', 'SUBSOP', 'STH', 'Item PPU', 'Metros do item', '% antes', '% depois', 'Metros medidos', ...(adm ? ['R$/m', 'Valor medido (R$)'] : []), 'Registrado em', 'Por'];
   const out = []; let tm = 0, tv = 0;
   for (const x of R) { const L = medLine(x, rzSel); for (const o of L.rzs) { tm += o.realM; tv += o.realM * L.pr;
-    out.push([perLabel(rzSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', x.sop, x.sub, x.sth, ppuLbl(x), f2(o.it.m), f2(o.s), f2(o.e), f2(o.realM), ...(adm ? [f2(L.pr), f2(o.realM * L.pr)] : []), when(o.r.at), o.r.by || '']); } }
-  out.push(['TOTAL', '', '', '', '', '', '', '', '', '', f2(tm), ...(adm ? ['', f2(tv)] : []), '', '']);
+    out.push([perLabel(rzSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', diamTxt(o.it.isSp ? o.it.diam : x.diam), x.sop, x.sub, x.sth, ppuLbl(x), f2(o.it.m), f2(o.s), f2(o.e), f2(o.realM), ...(adm ? [f2(L.pr), f2(o.realM * L.pr)] : []), when(o.r.at), o.r.by || '']); } }
+  out.push(['TOTAL', '', '', '', '', '', '', '', '', '', '', f2(tm), ...(adm ? ['', f2(tv)] : []), '', '']);
   downloadCsv(head, out, `medicao_realizada_${rzSel}.csv`);
 };
 function downloadCsv(head, rows, name) {
@@ -4863,9 +4876,9 @@ $('#exportCsv').onclick = () => {
   const rows = [];
   for (const x of (lnFiltered.length ? lnFiltered : R)) {
     const s = server[x.line], p = pct(x), exe = EQP ? [] : [isCoat(x.line) ? 'COATING' : ''];
-    const info = [x.esp, x.pyro, x.diam, 'Anexo IIB - ' + x.ppu, x.sop, x.sub, x.sth];
+    const info = [x.esp, x.pyro, EQP ? x.diam : (lineDiams(x) || [x.diam]).join(' / '), 'Anexo IIB - ' + x.ppu, x.sop, x.sub, x.sth];
     rows.push([x.line, x.sps.length ? `${x.sps.length} ${x.sps.length === 1 ? 'spool' : 'spools'}` : '(sem spool)', 'LINHA', f2(x.m), ...info, f2(p), f2(x.m * p / 100), s ? when(s.updated_at) : '', s?.updated_by || '', ...exe]);
-    for (const sp of x.sps) { const q = spPct(sp); rows.push([x.line, sp.code, 'SPOOL', f2(sp.m), ...info, f2(q), f2(sp.m * q / 100), '', '', ...exe]); }
+    for (const sp of x.sps) { const q = spPct(sp); rows.push([x.line, sp.code, 'SPOOL', f2(sp.m), ...info.slice(0, 2), sp.diam, ...info.slice(3), f2(q), f2(sp.m * q / 100), '', '', ...exe]); }
   }
   const csv = '\ufeff' + [head, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -5222,14 +5235,14 @@ function btExport() {
   });
   L.cols([34, 14, 12, 14, 12, 18, 16, 18, 30, 12, 10, 10, 14, 12, 12, 18, 10, 26, 14]).freeze(1).autoFilter(`A1:S${BASE.rows.length + 1}`);
   const P = Sheet('SPOOLS'); let n = 1;
-  P.row(1, 0, ['LINHA', 'SPOOL', 'COMPRIMENTO NO MAPA (m)', 'COMPRIMENTO NO PAINEL (só consulta)'], S.head).h(1, 34);
-  BASE.rows.forEach((r, i) => { const x = R[i]; for (const a of ((BASE.spools && BASE.spools[i]) || []).filter(a => a && a[0])) { n++; const sp = SP.get(x.line + '§' + a[0]), z = n % 2 === 1; P.row(n, 0, [x.line, String(a[0]), Number(a[1]) || 0, sp ? Math.round(sp.m * 100) / 100 : null], [z ? S.txtZ : S.txt, z ? S.txtZ : S.txt, z ? S.numZ : S.num, z ? S.numZ : S.num]); } });
-  P.cols([34, 22, 18, 22]).freeze(1).autoFilter(`A1:D${n}`);
+  P.row(1, 0, ['LINHA', 'SPOOL', 'COMPRIMENTO NO MAPA (m)', 'DIÂMETRO DO SPOOL', 'COMPRIMENTO NO PAINEL (só consulta)'], S.head).h(1, 34);
+  BASE.rows.forEach((r, i) => { const x = R[i]; for (const a of ((BASE.spools && BASE.spools[i]) || []).filter(a => a && a[0])) { n++; const sp = SP.get(x.line + '§' + a[0]), z = n % 2 === 1; P.row(n, 0, [x.line, String(a[0]), Number(a[1]) || 0, normDiam(a[2]) || '', sp ? Math.round(sp.m * 100) / 100 : null], [z ? S.txtZ : S.txt, z ? S.txtZ : S.txt, z ? S.numZ : S.num, z ? S.txtZ : S.txt, z ? S.numZ : S.num]); } });
+  P.cols([34, 22, 18, 18, 22]).freeze(1).autoFilter(`A1:E${n}`);
   const I = Sheet('INSTRUÇÕES');
   ['Como atualizar a base',
    '1. Na aba LINHAS, altere, inclua ou apague linhas. Não mude o nome das colunas. A LINHA é a chave: é por ela que o painel liga avanço e medições.',
    '2. METROS (ESCOPO) é o comprimento da linha. SOP, SUBSOP e STH podem ser digitados como texto.',
-   '3. Na aba SPOOLS, uma linha por spool: LINHA (igual à aba LINHAS), SPOOL e COMPRIMENTO NO MAPA. Linha sem spool: não coloque nada nesta aba.',
+   '3. Na aba SPOOLS, uma linha por spool: LINHA (igual à aba LINHAS), SPOOL, COMPRIMENTO NO MAPA e DIÂMETRO DO SPOOL (ex.: 20, 12, 3/4, 1.1/2; vazio = diâmetro da linha). Linha sem spool: não coloque nada nesta aba.',
    '4. As colunas marcadas "só consulta" são ignoradas no envio.',
    '5. Salve como .xlsx e envie em ADM > Base do escopo > Atualizar base. O painel mostra a comparação antes de gravar.',
    '6. Linhas já MEDIDAS não são alteradas, mesmo que você mude aqui. Se o comprimento delas mudar, o painel avisa na comparação.',
@@ -5270,17 +5283,109 @@ async function btFromXlsx(buf) {
   const SH = (sRows[0] || []).map(normH);
   if (SH.includes('SPOOL')) {
     const cl = SH.indexOf('LINHA'), cs = SH.indexOf('SPOOL'), cm = SH.indexOf(normH('COMPRIMENTO NO MAPA (m)')), miss = new Set();
+    const cd = SH.findIndex(h => /^(DIAMETRO|DIÂMETRO|Ø|DIAM)/.test(h) || h === normH('DIÂMETRO DO SPOOL'));
     for (const r of sRows.slice(1)) {
       const line = String(r[cl] ?? '').trim(), code = String(r[cs] ?? '').trim(); if (!line || !code) continue;
       const i = seen.get(line); if (i == null) { miss.add(line); continue; }
       const t = String(r[cm] ?? '').trim(), m = Number.isFinite(Number(t)) ? Number(t) : parseNum(t);
-      (out.spools[i] = out.spools[i] || []).push([code, m || 0]);
+      const dm = cd >= 0 ? normDiam(r[cd]) : '';
+      (out.spools[i] = out.spools[i] || []).push(dm ? [code, m || 0, dm] : [code, m || 0]);
     }
     if (miss.size) throw new Error(`a aba SPOOLS tem spools de linhas que não estão na aba LINHAS: ${[...miss].slice(0, 8).join(', ')}${miss.size > 8 ? '…' : ''}`);
   }
   return out;
 }
 ['btTpl', 'btTpl2'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { try { btExport(); } catch (e) { console.error(e); toast('Não foi possível gerar a planilha: ' + e.message, true); } }));
+/* ============ diâmetro dos spools pelo Mapa de Spools (planilha do ControlTUB) ============ */
+// Lê só as colunas Linha, Spool, Isométrico-Spool e Ø (a aba tem dezenas de milhares de linhas e ~90 colunas;
+// por isso a leitura é direta no XML, sem montar a planilha inteira). Grava só o diâmetro: comprimento,
+// avanço e medição não mudam.
+async function mapaDiamRows(buf) {
+  const z = await readZip(buf), P = new DOMParser(), tags = (doc, t) => [...doc.getElementsByTagNameNS('*', t)];
+  let path = null;
+  const wb = await z.get('xl/workbook.xml'), rels = await z.get('xl/_rels/workbook.xml.rels');
+  if (wb && rels) {
+    const shs = tags(P.parseFromString(wb, 'application/xml'), 'sheet'), sh = shs.find(x => /mapa/i.test(x.getAttribute('name') || '')) || shs[0];
+    const rid = sh && (sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+    const rel = tags(P.parseFromString(rels, 'application/xml'), 'Relationship').find(r => r.getAttribute('Id') === rid);
+    if (rel) path = 'xl/' + rel.getAttribute('Target').replace(/^\/?(xl\/)?/, '');
+  }
+  const sx = (path && await z.get(path)) || await z.get('xl/worksheets/sheet1.xml');
+  if (!sx) throw new Error('não encontrei a aba Mapa de Spools');
+  const ssx = await z.get('xl/sharedStrings.xml'), ss = [];
+  if (ssx) { const reSi = /<si>([\s\S]*?)<\/si>/g, reT = /<t[^>]*>([^<]*)<\/t>/g; let m; while ((m = reSi.exec(ssx))) { let t = '', q; reT.lastIndex = 0; while ((q = reT.exec(m[1]))) t += q[1]; ss.push(t); } }
+  const unx = s => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const colN = L => [...L].reduce((t, ch) => t * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+  const reRow = /<row\b[^>]*>([\s\S]*?)<\/row>/g, reC = /<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  const val = (attrs, inner) => { if (!inner) return ''; const t = (attrs.match(/\bt="([^"]+)"/) || [])[1], v = (inner.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+    if (t === 's') return ss[+v] ?? ''; if (t === 'inlineStr') return unx((inner.match(/<t[^>]*>([\s\S]*?)<\/t>/) || [])[1] || ''); return v == null ? '' : unx(v); };
+  const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  let head = null, cols = null, m, n = 0; const out = [];
+  while ((m = reRow.exec(sx))) {
+    n++;
+    if (!head) {
+      const row = []; let c; reC.lastIndex = 0; while ((c = reC.exec(m[1]))) row[colN(c[1])] = norm(val(c[2], c[3]));
+      const iL = row.indexOf('LINHA'), iS = row.indexOf('SPOOL'), iD = row.findIndex(h => h === 'O' || h === 'Ø' || h === 'DIAMETRO' || h === 'DIAM');
+      if (iL >= 0 && iS >= 0 && iD >= 0) { head = row; cols = { L: iL, S: iS, D: iD, T: row.indexOf('ISOMETRICO-SPOOL') }; }
+      if (n > 40 && !head) break;
+      continue;
+    }
+    const r = {}; let c; reC.lastIndex = 0;
+    while ((c = reC.exec(m[1]))) { const k = colN(c[1]); if (k === cols.L) r.line = val(c[2], c[3]).trim(); else if (k === cols.S) r.spool = val(c[2], c[3]).trim(); else if (k === cols.D) r.diam = val(c[2], c[3]).trim(); else if (k === cols.T) r.tag = val(c[2], c[3]).trim(); }
+    if (r.line && r.spool) out.push(r);
+  }
+  if (!head) throw new Error('não achei o cabeçalho com as colunas Linha, Spool e Ø (use a planilha "Situação Geral de Spools" do ControlTUB)');
+  return out;
+}
+// casa os spools do painel com o Mapa: primeiro por Linha + Spool, depois pela TAG (U12-V6-01410-001)
+function mapaMatch(b, rows) {
+  const byLS = new Map(), byTag = new Map(), K = s => String(s).trim().toUpperCase();
+  for (const r of rows) { const d = normDiam(r.diam); if (!d) continue; byLS.set(K(r.line) + '§' + K(r.spool), d); if (r.tag) byTag.set(K(r.tag), d); }
+  const nb = JSON.parse(JSON.stringify(b)); nb.spools = nb.spools || {};
+  const rep = { tot: 0, ok: 0, chg: 0, same: 0, miss: [], multi: new Set(), lines: new Set() };
+  nb.rows.forEach((row, i) => {
+    const arr = (nb.spools[i] || []), line = String(row[0]).trim(), x = byLine.get(line);
+    arr.forEach((a, k) => {
+      if (!a || !a[0]) return; rep.tot++;
+      let d = byLS.get(K(line) + '§' + K(a[0]));
+      if (d == null && x) { const sp = SP.get(line + '§' + a[0]); if (sp) d = byTag.get(K(medTag(sp))); }
+      if (d == null) { rep.miss.push(`${line} · ${a[0]}`); return; }
+      rep.ok++;
+      const old = normDiam(a[2]);
+      if (old === d) { rep.same++; return; }
+      rep.chg++; rep.lines.add(line);
+      arr[k] = [a[0], a[1], d];
+    });
+    const ds = new Set(arr.filter(a => a && a[2]).map(a => a[2])); if (ds.size > 1) rep.multi.add(line);
+  });
+  return { base: nb, rep };
+}
+async function mapaDiamGo(file) {
+  if (!isAdmin()) return toast('Só o administrador pode atualizar a base.', true);
+  if (EQP) return toast('Os diâmetros por spool são da base de tubulação. Troque para Tubulação.', true);
+  const btn = $('#mdGo'); btn.disabled = true; btn.textContent = 'Lendo o Mapa…'; $('#baseErr').textContent = '';
+  try {
+    const rows = await mapaDiamRows(await file.arrayBuffer());
+    btn.textContent = 'Comparando…';
+    const cur = await api('/base');   // base mais recente do servidor
+    const { base, rep } = mapaMatch(cur.base, rows);
+    const miss = rep.miss.length ? `\n\n${f0(rep.miss.length)} spools do painel não estão no Mapa (ficam com o diâmetro da linha), ex.: ${rep.miss.slice(0, 6).join('; ')}${rep.miss.length > 6 ? '…' : ''}` : '';
+    if (!rep.chg) { toast(`Mapa lido (${f0(rows.length)} spools). Os ${f0(rep.ok)} spools encontrados já estão com o diâmetro certo.`); return; }
+    if (!confirm(`Mapa de Spools lido: ${f0(rows.length)} spools.\n\nNo painel: ${f0(rep.tot)} spools, ${f0(rep.ok)} encontrados no Mapa.\n${f0(rep.chg)} spools recebem o diâmetro (em ${f0(rep.lines.size)} linhas); ${f0(rep.multi.size)} linhas ficam com mais de um diâmetro.${miss}\n\nSó o diâmetro é gravado: comprimentos, avanço e medições não mudam. Gravar?`)) return;
+    btn.textContent = 'Gravando…';
+    base.diam_mapa = { at: new Date().toISOString(), by: me ? me.name || me.username : '', file: file.name.slice(0, 200) };
+    await api('/base', { method: 'POST', body: { base } });
+    const fresh = await api('/base');
+    BASE_INFO = { updated_at: fresh.updated_at, updated_by: fresh.updated_by };
+    initBase(fresh.base); medIdx = null; hIdxSrc = null;
+    if (typeof incRefreshFilters === 'function') incRefreshFilters();
+    renderAll();
+    toast(`Diâmetro gravado em ${f0(rep.chg)} spools de ${f0(rep.lines.size)} linhas.`);
+  } catch (e) { console.error(e); $('#baseErr').textContent = 'Mapa de Spools: ' + e.message; }
+  finally { btn.disabled = false; btn.textContent = 'Diâmetros pelo Mapa de Spools'; $('#mdFile').value = ''; }
+}
+$('#mdGo').onclick = () => { $('#mdFile').value = ''; $('#mdFile').click(); };
+$('#mdFile').onchange = e => { const f = e.target.files[0]; if (f) mapaDiamGo(f); };
 /* ============ restaurar alterações de comprimento (desfazer) ============ */
 // Usa o histórico do /spool-len: cada registro tem {ts, spool, old_comp, new_comp, mapa, user}.
 // old_comp/new_comp nulos = valor original da base. A restauração grava o valor anterior como um novo lançamento.
@@ -5401,11 +5506,14 @@ function incNextCode(codes) {
   const last = nums.sort((a, b) => Number(a[2]) - Number(b[2]))[nums.length - 1];
   return last[1] + String(Number(last[2]) + 1).padStart(last[2].length, '0');
 }
+function incDiamPh() { if (incMode === 'sp') { const x = incLineX(); return x ? x.diam : ''; } return incNorm($('#incFields [data-if="4"]')?.value); }
 function incSpRowsHtml() {
+  if (!$('#incDlDiam')) document.body.insertAdjacentHTML('beforeend', `<datalist id="incDlDiam">${[...new Set(R.map(x => x.diam).concat([...SP.values()].map(sp => sp.diamOwn)).filter(Boolean))].map(d => `<option value="${esc(d)}">`).join('')}</datalist>`);
   $('#incSpBody').innerHTML = incRows.length ? incRows.map((r, k) => `<tr><td><input class="input" data-ic="${k}" value="${esc(r.code)}" placeholder="Ex.: 006" style="width:100%;min-width:140px"></td>
     <td class="num"><input class="input" data-im2="${k}" inputmode="decimal" value="${esc(r.comp)}" placeholder="0,00" style="width:120px;text-align:right"></td>
+    <td><input class="input" data-idm="${k}" value="${esc(r.diam || '')}" placeholder="${esc(incDiamPh())}" list="incDlDiam" style="width:90px"></td>
     <td><button class="btn sm ghost" type="button" data-irm="${k}" aria-label="Remover">✕</button></td></tr>`).join('')
-    : `<tr><td colspan="3" class="muted">${incMode === 'ln' ? 'Linha sem spool. Clique em + Spool se a linha tiver spools.' : 'Clique em + Spool ou cole a lista do Excel.'}</td></tr>`;
+    : `<tr><td colspan="4" class="muted">${incMode === 'ln' ? 'Linha sem spool. Clique em + Spool se a linha tiver spools.' : 'Clique em + Spool ou cole a lista do Excel.'}</td></tr>`;
   incSum();
 }
 const incNewSum = () => incRows.reduce((t, r) => t + (parseNum(r.comp) || 0), 0);
@@ -5437,7 +5545,7 @@ function incLineInfo() {
   if (!x) { el.innerHTML = '<p class="len-warn">Linha não encontrada na base. Para criar, use "Nova linha".</p>'; incLenHtml(); return; }
   const med = bmMeasured(x), p = pct(x);
   el.innerHTML = `<p class="muted" style="font-size:12.5px;margin:0 0 6px">${esc(x.sop)} · ${esc(x.sth)} · ${f2(x.m)} m · avanço ${pctTxt(p)}${med ? ' · <b>linha medida</b>' : ''}</p>
-    ${x.sps.length ? `<details style="margin-bottom:8px"><summary style="cursor:pointer;font-size:13px">Spools atuais (${x.sps.length})</summary><div style="font-size:12.5px;columns:3 160px;margin-top:6px">${x.sps.map(sp => `<div>${esc(sp.code)} · ${f2(sp.m)} m</div>`).join('')}</div></details>` : '<p class="muted" style="font-size:12.5px;margin:0 0 8px">Hoje a linha não tem spools.</p>'}
+    ${x.sps.length ? `<details style="margin-bottom:8px"><summary style="cursor:pointer;font-size:13px">Spools atuais (${x.sps.length})</summary><div style="font-size:12.5px;columns:3 160px;margin-top:6px">${x.sps.map(sp => `<div>${esc(sp.code)} · ${f2(sp.m)} m${sp.diamOwn ? ` · Ø ${esc(diamTxt(sp.diamOwn))}` : ''}</div>`).join('')}</div></details>` : '<p class="muted" style="font-size:12.5px;margin:0 0 8px">Hoje a linha não tem spools.</p>'}
     ${!x.sps.length && med ? '<div class="bm-alert" style="margin:0 0 8px">Esta linha já foi medida na linha inteira (sem spool). Incluir spools mudaria a medição: a inclusão foi bloqueada.</div>' : !x.sps.length && p > 0 ? `<p class="len-warn">A linha tem ${pctTxt(p)} de avanço lançado na linha inteira. Os spools novos começam com esse mesmo %.</p>` : x.sps.length && p > 0 ? '<p class="muted" style="font-size:12.5px;margin:0 0 8px">Os spools novos começam com o avanço da linha antes dos lançamentos por spool; ajuste depois na aba Linhas.</p>' : ''}`;
   if (!incRows.length || (incRows.length === 1 && !incNorm(incRows[0].comp))) { incRows = [{ code: incNextCode(x.sps.map(s => s.code)), comp: '' }]; incSpRowsHtml(); } else incLenHtml();
 }
@@ -5479,12 +5587,12 @@ $('#incSpAdd').onclick = () => {
 $('#incPasteBtn').onclick = () => { $('#incPasteW').hidden = !$('#incPasteW').hidden; if (!$('#incPasteW').hidden) $('#incPaste').focus(); };
 $('#incPasteGo').onclick = () => {
   const lines = $('#incPaste').value.split(/\r?\n/).map(l => l.split(/\t|;/).map(incNorm)).filter(a => a[0]);
-  const add = lines.filter(a => !/^spool$/i.test(a[0])).map(a => ({ code: a[0], comp: a[1] || '' }));
+  const add = lines.filter(a => !/^spool$/i.test(a[0])).map(a => ({ code: a[0], comp: a[1] || '', diam: normDiam(a[2]) }));
   if (!add.length) return toast('Nada para adicionar. Cole duas colunas: SPOOL e COMPRIMENTO.', true);
   incRows = incRows.filter(r => incNorm(r.code) || incNorm(r.comp)).concat(add); $('#incPaste').value = ''; $('#incPasteW').hidden = true; incSpRowsHtml();
   toast(`${add.length} ${add.length === 1 ? 'spool adicionado' : 'spools adicionados'} à lista.`);
 };
-$('#incSpBody').addEventListener('input', e => { const c = e.target.closest('[data-ic]'), m = e.target.closest('[data-im2]'); if (c) incRows[+c.dataset.ic].code = c.value; if (m) { incRows[+m.dataset.im2].comp = m.value; incSum(); } });
+$('#incSpBody').addEventListener('input', e => { const c = e.target.closest('[data-ic]'), m = e.target.closest('[data-im2]'); const dd = e.target.closest('[data-idm]'); if (dd) incRows[+dd.dataset.idm].diam = dd.value; if (c) incRows[+c.dataset.ic].code = c.value; if (m) { incRows[+m.dataset.im2].comp = m.value; incSum(); } });
 $('#incSpBody').addEventListener('click', e => { const b = e.target.closest('[data-irm]'); if (!b) return; incRows.splice(+b.dataset.irm, 1); incSpRowsHtml(); });
 $('#incLenW').addEventListener('change', e => { if (e.target.name === 'incLen') { incLenMode = e.target.value; } });
 // valida os spools digitados contra os códigos que já existem
@@ -5497,7 +5605,8 @@ function incReadSpools(existing) {
     else if (seen.has(code.toLowerCase())) errs.push(`spool ${code} já existe nesta linha`);
     else if (m == null || m < 0 || m > 10000) errs.push(`comprimento inválido no spool ${code}`);
     if (code) seen.add(code.toLowerCase());
-    if (!errs.length) out.push([code, Math.round(m * 1000) / 1000]);
+    const dm = normDiam(r.diam);
+    if (!errs.length) out.push(dm ? [code, Math.round(m * 1000) / 1000, dm] : [code, Math.round(m * 1000) / 1000]);
   });
   if (errs.length) throw new Error(errs.slice(0, 4).join('; ') + (errs.length > 4 ? '…' : ''));
   return out;
@@ -5519,7 +5628,7 @@ function incApply(b0) {
     const mode = incLenMode || (old.length ? 'soma' : 'todos'), esc0 = Number(b.rows[i][1]) || 0, s = add.reduce((t, a) => t + a[1], 0);
     let sps = old.map(a => a.slice()), nEsc = esc0;
     if (mode === 'soma') {
-      const f = incFitRaw(sps, esc0); if (f.rule && f.rule !== 'igual') sps = sps.map((a, k) => [a[0], f.ms[k]]);   // congela o comprimento atual dos spools
+      const f = incFitRaw(sps, esc0); if (f.rule && f.rule !== 'igual') sps = sps.map((a, k) => a[2] ? [a[0], f.ms[k], a[2]] : [a[0], f.ms[k]]);   // congela o comprimento atual dos spools
       nEsc = esc0 + s;
     } else if (mode === 'todos') nEsc = sps.reduce((t, a) => t + (Number(a[1]) || 0), 0) + s;
     b.spools[i] = sps.concat(add); b.rows[i][1] = Math.round(nEsc * 1000) / 1000;
