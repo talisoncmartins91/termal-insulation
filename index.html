@@ -2689,6 +2689,7 @@ async function sendBase(file, errEl) {
     try {
       const { base, prices, done } = await eqBaseFromXlsx(await file.arrayBuffer());
       if (!confirm(`Planilha lida: ${base.rows.length} itens de isolamento, ${f2(base.rows.reduce((t, r) => t + r[1], 0))} m² e ${brl(base.rows.reduce((t, r) => t + r[1] * (prices[r[0]] || 0), 0))}.\n${done.length} itens executados vão entrar com 100% de avanço físico.\n\nEnviar a base de equipamentos?`)) return false;
+      try { const cur = await api('/base'); if (cur.base && cur.base.ppu && !base.ppu) base.ppu = cur.base.ppu; } catch (e) {}
       await api('/base', { method: 'POST', body: { base } });
       BASE_PENDING_ROWS = base.rows;
       const n = await eqAfterBase(prices, done);
@@ -4966,7 +4967,10 @@ function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.classNa
 // Meses sem fechamento gravado, depois do último fechado, consomem pelo que está na Previsão de medição.
 let ppuQ = '', ppuSt = '', ppuSort = 'code', ppuMode = 'q', ppuCache = null;
 const PPU = () => (BASE && BASE.ppu) || null;
-const ppuItems = () => { const P = PPU(); return P && Array.isArray(P.itens) ? P.itens : []; };
+const PPU_U = () => EQP ? 'm²' : 'm';   // unidade dos itens de cada escopo
+const ppuMine = it => String(it.un || 'm').replace('2', '²').trim() === PPU_U();
+const ppuLb = c => { const it = ppuIt(c); return (it && it.ppu) || 'B-' + c; };
+const ppuItems = () => { const P = PPU(); return P && Array.isArray(P.itens) ? P.itens.filter(ppuMine) : []; };
 const ppuIt = c => ppuItems().find(i => i.code === c) || null;
 const ppuPU = c => { const it = ppuIt(c); if (it && Number(it.pu)) return Number(it.pu); const v = fin.prices && fin.prices[c]; return v == null ? 0 : Number(v); };
 const ppuUn = c => (ppuIt(c) || {}).un || 'm';
@@ -4987,7 +4991,7 @@ function ppuLive(per) {
 function ppuMonths() {
   const P = PPU() || {}, M = P.meses || {}, out = [], last = ppuLastStored();
   for (const k of Object.keys(M).sort()) { const m = M[k] || {}; out.push({ k, src: m.fonte === 'painel' ? 'fechado' : 'EAC', q: m.q || {}, v: m.v || {}, info: m, det: m.linhas || null }); }
-  if (!EQP) {
+  {
     buildHIdx(); buildMedIdx();
     for (const k of medPeriods()) {
       if (last && k <= last) continue;
@@ -5000,7 +5004,7 @@ function ppuMonths() {
 }
 function ppuCalc() {
   if (ppuCache && ppuCache.src === med && ppuCache.base === BASE) return ppuCache;
-  const its = ppuItems(), months = ppuMonths(), codes = new Set(its.map(i => i.code));
+  const its = ppuItems(), months = ppuMonths(), codes = new Set(((PPU() || {}).itens || []).map(i => i.code));
   const extra = new Map();   // consumo em itens que não estão no contrato
   for (const m of months) for (const c in m.q) if (!codes.has(c) && m.q[c] > 0.0005) extra.set(c, (extra.get(c) || 0) + Number(m.q[c]));
   const closed = months.filter(m => m.src !== 'aberto');
@@ -5049,18 +5053,17 @@ function ppuChartSvg(months, valFn, onKey, W = 760) {
 function renderPpu() {
   const box = $('#ppuBody'); if (!box || !BASE) return;
   const adm = isAdmin();
-  $('#ppuImpBtn').hidden = !adm || EQP;
-  if (EQP) { $('#ppuInfo').textContent = ''; box.innerHTML = '<div class="panel ppu-empty"><h3>Itens de PPU são do escopo de Tubulação</h3><p class="muted">Troque o escopo para Tubulação no menu para ver o contrato e o extrato dos itens.</p></div>'; return; }
+  $('#ppuImpBtn').hidden = !adm;
   const P = PPU();
   if (!P || !ppuItems().length) {
     $('#ppuInfo').textContent = '';
-    box.innerHTML = `<div class="panel ppu-empty"><h3>Nenhum contrato de PPU carregado</h3><p class="muted">${adm ? 'Use <b>Importar fechamento EAC</b> e escolha a planilha "Relação de Eventos EAC" (aba com os itens de PPU e o extrato mensal).' : 'Peça ao administrador para importar o fechamento EAC.'}</p></div>`;
+    box.innerHTML = `<div class="panel ppu-empty"><h3>Nenhum contrato de PPU carregado</h3><p class="muted">${adm ? `Use <b>Importar fechamento EAC</b> e escolha a planilha com os itens de PPU e o extrato mensal. Neste escopo (${EQP ? 'Equipamentos' : 'Tubulação'}) entram só os itens medidos em <b>${PPU_U()}</b>.` : 'Peça ao administrador para importar o fechamento EAC.'}</p></div>`;
     return;
   }
   const C = ppuCalc(), rows = C.rows, months = C.months, imp = (P.imp || []).slice(-1)[0];
   $('#ppuInfo').innerHTML = imp ? `Último fechamento EAC importado: <b>${esc(imp.meses && imp.meses.length ? perShort(imp.meses[imp.meses.length - 1]) : '')}</b> · ${when(imp.at)} por ${esc(imp.by || '')}` : '';
   const sum = k => rows.reduce((t, r) => t + (r[k] || 0), 0);
-  const mRows = rows.filter(r => r.un === 'm'), sm = k => mRows.reduce((t, r) => t + (r[k] || 0), 0);
+  const U = PPU_U(), mRows = rows, sm = k => mRows.reduce((t, r) => t + (r[k] || 0), 0);
   const open = months.filter(m => m.src === 'aberto'), nCons = rows.filter(r => r.cq > 0.0005).length, nWarn = rows.filter(r => r.st >= 2).length;
   const cards = adm ? [
     { l: 'Valor contratado', v: brl(sum('tv')), s: `${f0(rows.length)} itens de PPU · ${f0(nCons)} com consumo`, ic: 'wallet', c: 'navy' },
@@ -5068,10 +5071,10 @@ function renderPpu() {
     { l: 'Em aberto (previsão)', v: brl(sum('av')), s: open.length ? open.map(m => perShort(m.k)).join(', ') : 'nada previsto após o último fechamento', ic: 'calendar', c: 'gold' },
     { l: 'Saldo do contrato', v: brl(sum('sv')), s: nWarn ? `⚠ ${f0(nWarn)} ${nWarn === 1 ? 'item' : 'itens'} acima de 85%` : 'nenhum item perto do limite', ic: 'target', c: nWarn ? 'orange' : 'blue' }
   ] : [
-    { l: 'Contratado (m)', v: f2(sm('tq')) + ' m', s: `${f0(rows.length)} itens de PPU`, ic: 'ruler', c: 'navy' },
-    { l: 'Consumido (fechado)', v: f2(sm('fq')) + ' m', s: `${f1(sm('tq') ? sm('fq') / sm('tq') * 100 : 0)}% do contratado`, ic: 'check', c: 'green', frac: sm('tq') ? sm('fq') / sm('tq') : 0, hl: true },
-    { l: 'Em aberto (previsão)', v: f2(sm('aq')) + ' m', s: open.length ? open.map(m => perShort(m.k)).join(', ') : 'nada previsto após o último fechamento', ic: 'calendar', c: 'gold' },
-    { l: 'Saldo (m)', v: f2(sm('sq')) + ' m', s: nWarn ? `⚠ ${f0(nWarn)} ${nWarn === 1 ? 'item' : 'itens'} acima de 85%` : 'nenhum item perto do limite', ic: 'target', c: nWarn ? 'orange' : 'blue' }
+    { l: `Contratado (${U})`, v: f2(sm('tq')) + ' ' + U, s: `${f0(rows.length)} itens de PPU`, ic: 'ruler', c: 'navy' },
+    { l: 'Consumido (fechado)', v: f2(sm('fq')) + ' ' + U, s: `${f1(sm('tq') ? sm('fq') / sm('tq') * 100 : 0)}% do contratado`, ic: 'check', c: 'green', frac: sm('tq') ? sm('fq') / sm('tq') : 0, hl: true },
+    { l: 'Em aberto (previsão)', v: f2(sm('aq')) + ' ' + U, s: open.length ? open.map(m => perShort(m.k)).join(', ') : 'nada previsto após o último fechamento', ic: 'calendar', c: 'gold' },
+    { l: `Saldo (${U})`, v: f2(sm('sq')) + ' ' + U, s: nWarn ? `⚠ ${f0(nWarn)} ${nWarn === 1 ? 'item' : 'itens'} acima de 85%` : 'nenhum item perto do limite', ic: 'target', c: nWarn ? 'orange' : 'blue' }
   ];
   // tabela de itens
   const q = ppuQ.toLowerCase();
@@ -5080,7 +5083,7 @@ function renderPpu() {
   list.sort(srt);
   const durTxt = r => r.sq <= 0 ? '<span class="muted">esgotado</span>' : r.dur == null ? '<span class="muted">—</span>' : r.dur > 60 ? '<span class="muted">> 5 anos</span>' : `≈ ${f1(r.dur)} ${r.dur < 1.95 ? 'mês' : 'meses'}`;
   const itRows = list.map(r => `<tr class="ppu-row" data-ppuit="${esc(r.code)}">
-      <td class="ppu-itd"><span class="ppu-code">B-${esc(r.code)}</span><div class="ppu-desc">${esc(r.desc)}</div></td>
+      <td class="ppu-itd"><span class="ppu-code">${esc(ppuLb(r.code))}</span><div class="ppu-desc">${esc(r.desc)}</div></td>
       <td>${ppuChip(r.st)}</td>
       <td class="num">${ppuQt(r.tq, r.code)}</td>
       <td class="num">${ppuQt(r.fq, r.code)}</td>
@@ -5090,23 +5093,23 @@ function renderPpu() {
       <td class="num">${r.rit > 0.0005 ? ppuQt(r.rit, r.code) + '/mês' : '<span class="muted">—</span>'}<br><small class="muted">${durTxt(r)}</small></td>
       ${adm ? `<td class="money">${brl(r.cv)}<br><small class="muted">de ${brl(r.tv)}</small></td>` : ''}
       <td><button class="btn sm" data-ppuit="${esc(r.code)}">Extrato</button></td></tr>`).join('');
-  const extraW = C.extra.length ? `<div class="warn">⚠ Há consumo em ${C.extra.length === 1 ? 'um item' : 'itens'} que não ${C.extra.length === 1 ? 'está' : 'estão'} no contrato: ${C.extra.map(([c, v]) => `B-${esc(c)} (${f2(v)})`).join(', ')}. Confira o item PPU dessas linhas na base.</div>` : '';
+  const extraW = C.extra.length ? `<div class="warn">⚠ Há consumo em ${C.extra.length === 1 ? 'um item' : 'itens'} que não ${C.extra.length === 1 ? 'está' : 'estão'} no contrato: ${C.extra.map(([c, v]) => `${esc(ppuLb(c))} (${f2(v)})`).join(', ')}. Confira o item PPU dessas linhas na base.</div>` : '';
   // matriz mensal
-  const tot = m => rows.reduce((t, r) => t + (ppuMode === 'v' ? r.pm[m.k].v : (r.un === 'm' ? r.pm[m.k].q : 0)), 0);
+  const tot = m => rows.reduce((t, r) => t + (ppuMode === 'v' ? r.pm[m.k].v : r.pm[m.k].q), 0);
   const mxCell = Math.max(1e-9, ...rows.flatMap(r => months.map(m => ppuMode === 'v' ? r.pm[m.k].v : r.pm[m.k].q)));
   const cellV = (r, m) => { const o = r.pm[m.k], v = ppuMode === 'v' ? o.v : o.q; return `<td class="num hc${m.src === 'aberto' ? ' ab' : ''}" style="--a:${v > 0 ? (0.08 + 0.42 * v / mxCell).toFixed(3) : 0}">${v > 0.0005 ? (ppuMode === 'v' ? brl(v) : f2(v)) : '<span class="muted">·</span>'}</td>`; };
   const mx = `<div class="tbl-wrap"><table class="ppu-mx"><thead><tr><th>Item</th><th>Un.</th>${months.map(m => `<th class="num mh" data-ppumes="${m.k}" title="Ver o extrato de ${perShort(m.k)}">${perShort(m.k)}<br>${ppuSrcChip(m.src)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0">B-${esc(r.code)}</button></td><td>${esc(r.un)}</td>${months.map(m => cellV(r, m)).join('')}<td class="num"><b>${ppuMode === 'v' ? brl(r.cv) : f2(r.cq)}</b></td></tr>`).join('')}
-    <tr class="tot"><td><b>Total</b></td><td>${ppuMode === 'v' ? 'R$' : 'm'}</td>${months.map(m => `<td class="num"><b>${ppuMode === 'v' ? brl(tot(m)) : f2(tot(m))}</b></td>`).join('')}<td class="num"><b>${ppuMode === 'v' ? brl(sum('cv')) : f2(sm('cq'))}</b></td></tr>
+    ${rows.map(r => `<tr><td><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0">${esc(ppuLb(r.code))}</button></td><td>${esc(r.un)}</td>${months.map(m => cellV(r, m)).join('')}<td class="num"><b>${ppuMode === 'v' ? brl(r.cv) : f2(r.cq)}</b></td></tr>`).join('')}
+    <tr class="tot"><td><b>Total</b></td><td>${ppuMode === 'v' ? 'R$' : U}</td>${months.map(m => `<td class="num"><b>${ppuMode === 'v' ? brl(tot(m)) : f2(tot(m))}</b></td>`).join('')}<td class="num"><b>${ppuMode === 'v' ? brl(sum('cv')) : f2(sm('cq'))}</b></td></tr>
   </tbody></table></div>`;
   const stOpt = PPU_ST.map(([, t], i) => `<option value="${i}"${String(i) === ppuSt ? ' selected' : ''}>${t}</option>`).join('');
   box.innerHTML = `${extraW}
     <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${cards.map(scard).join('')}</div>
     <div class="panel mt">
       <div class="panel-h"><div><h2>Consumo por mês</h2><p>Meses do fechamento EAC, meses fechados pelo painel e o que está em aberto na Previsão de medição. Clique numa barra para ver o extrato do mês.</p></div>
-        <div class="tools">${adm ? `<div class="jt-sw" role="group" aria-label="Unidade"><button type="button" data-ppumode="q" aria-pressed="${ppuMode === 'q'}">Metros</button><button type="button" data-ppumode="v" aria-pressed="${ppuMode === 'v'}">Valor (R$)</button></div>` : ''}</div></div>
+        <div class="tools">${adm ? `<div class="jt-sw" role="group" aria-label="Unidade"><button type="button" data-ppumode="q" aria-pressed="${ppuMode === 'q'}">${EQP ? 'Área (m²)' : 'Metros'}</button><button type="button" data-ppumode="v" aria-pressed="${ppuMode === 'v'}">Valor (R$)</button></div>` : ''}</div></div>
       <div class="ppu-chart">${ppuChartSvg(months, m => tot(m), true, 1180)}</div>
-      <div class="ppu-leg"><span><i style="background:#3B5B7A"></i>Fechamento EAC</span><span><i style="background:#6FAE55"></i>Fechado pelo painel</span><span><i style="background:#E8B93A"></i>Em aberto (Previsão de medição)</span>${ppuMode === 'q' ? '<span>Itens em m² ficam fora do total em metros.</span>' : ''}</div>
+      <div class="ppu-leg"><span><i style="background:#3B5B7A"></i>Fechamento EAC</span><span><i style="background:#6FAE55"></i>Fechado pelo painel</span><span><i style="background:#E8B93A"></i>Em aberto (Previsão de medição)</span></div>
     </div>
     <div class="panel mt">
       <div class="panel-h"><div><h2>Saldo por item de PPU</h2><p>Contratado, consumido e saldo de cada item. A parte listrada da barra é o que está previsto e ainda não foi fechado. Clique no item para abrir o extrato.</p></div></div>
@@ -5158,13 +5161,13 @@ function ppuOpenItem(code) {
     <div class="tbl-wrap"><table class="ppu-ext"><thead><tr><th>Mês</th><th class="num">Consumo (${esc(r.un)})</th>${adm ? '<th class="money">Valor</th>' : ''}<th class="num">Acumulado</th><th class="num">Saldo</th></tr></thead>
       <tbody><tr><td colspan="${adm ? 4 : 3}"><b>Contratado</b></td><td class="num"><b>${f2(r.tq)}</b></td></tr>${lines || `<tr><td colspan="5" class="muted">Sem consumo.</td></tr>`}</tbody></table></div>
     <p class="muted" style="font-size:12px;margin-top:10px">Meses <b>EAC</b> vêm do fechamento importado; <b>FECHADO</b> foi gravado pelo painel; <b>EM ABERTO</b> é o que está na Previsão de medição e muda sozinho conforme a previsão avança.</p>`;
-  ppuDrawer('Extrato do item PPU', 'B-' + code, html);
+  ppuDrawer('Extrato do item PPU', ppuLb(code), html);
 }
 // ---------- gaveta: extrato do mês ----------
 function ppuOpenMonth(k) {
   const C = ppuCalc(), m = C.months.find(x => x.k === k); if (!m) return;
   const adm = isAdmin(), its = C.rows.filter(r => r.pm[k].q > 0.0005 || r.pm[k].v > 0.005);
-  const totQ = its.filter(r => r.un === 'm').reduce((t, r) => t + r.pm[k].q, 0), totV = its.reduce((t, r) => t + r.pm[k].v, 0);
+  const totQ = its.reduce((t, r) => t + r.pm[k].q, 0), totV = its.reduce((t, r) => t + r.pm[k].v, 0);
   const extra = Object.entries(m.q).filter(([c, v]) => !ppuIt(c) && v > 0.0005);
   const detOf = c => m.det ? (Array.isArray(m.det) ? m.det.filter(d => d[0] === c).map(d => d.slice(1)) : (m.det[c] || [])) : [];
   const info = m.src === 'EAC' ? `Fechamento EAC importado${m.info && m.info.at ? ` em ${when(m.info.at)}${m.info.by ? ' por ' + esc(m.info.by) : ''}` : ''}${m.info && m.info.arquivo ? `<br><small class="muted">${esc(m.info.arquivo)}</small>` : ''}`
@@ -5173,13 +5176,13 @@ function ppuOpenMonth(k) {
   const acts = !adm ? '' : m.src === 'aberto' ? `<button class="btn primary sm" data-ppuclose="${k}">Fechar ${perShort(k)} no extrato</button>`
     : m.src === 'fechado' ? `<button class="btn sm ghost" data-ppureopen="${k}">Reabrir o mês</button>` : '';
   const html = `<p style="margin:0 0 12px">${ppuSrcChip(m.src)} <span style="font-size:13px">${info}</span></p>
-    <div class="ppu-stats"><div><small>Consumo no mês (m)</small><b>${f2(totQ)} m</b></div>${adm ? `<div><small>Valor no mês</small><b>${brl(totV)}</b></div>` : `<div><small>Itens com consumo</small><b>${f0(its.length)}</b></div>`}</div>
+    <div class="ppu-stats"><div><small>Consumo no mês (${PPU_U()})</small><b>${f2(totQ)} ${PPU_U()}</b></div>${adm ? `<div><small>Valor no mês</small><b>${brl(totV)}</b></div>` : `<div><small>Itens com consumo</small><b>${f0(its.length)}</b></div>`}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${acts}<button class="btn sm" data-ppumx="${k}">Excel do mês</button></div>
     <div class="tbl-wrap"><table class="ppu-ext"><thead><tr><th>Item PPU</th><th class="num">Consumo</th>${adm ? '<th class="money">Valor</th>' : ''}<th class="num">Saldo após o mês</th></tr></thead><tbody>
       ${its.map(r => { let acc = 0; for (const mm of C.months) { acc += r.pm[mm.k].q; if (mm.k === k) break; } const d = detOf(r.code);
-        return `<tr><td><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0">B-${esc(r.code)}</button><div class="ppu-desc">${esc(r.desc)}</div>${d.length ? `<details class="ppu-det"><summary>${f0(d.length)} ${d.length === 1 ? 'linha' : 'linhas'}</summary><ul class="ppu-lines">${d.sort((a, b) => b[1] - a[1]).map(x => `<li><span>${esc(x[0])}${x[2] ? ` <small class="muted">· ${esc(x[2])}</small>` : ''}</span><b>${f2(x[1])}</b></li>`).join('')}</ul></details>` : ''}</td>
+        return `<tr><td><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0">${esc(ppuLb(r.code))}</button><div class="ppu-desc">${esc(r.desc)}</div>${d.length ? `<details class="ppu-det"><summary>${f0(d.length)} ${d.length === 1 ? 'linha' : 'linhas'}</summary><ul class="ppu-lines">${d.sort((a, b) => b[1] - a[1]).map(x => `<li><span>${esc(x[0])}${x[2] ? ` <small class="muted">· ${esc(x[2])}</small>` : ''}</span><b>${f2(x[1])}</b></li>`).join('')}</ul></details>` : ''}</td>
           <td class="num">${ppuQt(r.pm[k].q, r.code)}</td>${adm ? `<td class="money">${brl(r.pm[k].v)}</td>` : ''}<td class="num">${ppuQt(r.tq - acc, r.code)}</td></tr>`; }).join('') || `<tr><td colspan="4" class="muted">Sem consumo neste mês.</td></tr>`}
-      ${extra.map(([c, v]) => `<tr><td><b>B-${esc(c)}</b> <span class="ppu-chip bad">fora do contrato</span></td><td class="num">${f2(v)}</td>${adm ? `<td class="money">${brl(m.v[c] || 0)}</td>` : ''}<td></td></tr>`).join('')}
+      ${extra.map(([c, v]) => `<tr><td><b>${esc(ppuLb(c))}</b> <span class="ppu-chip bad">fora do contrato</span></td><td class="num">${f2(v)}</td>${adm ? `<td class="money">${brl(m.v[c] || 0)}</td>` : ''}<td></td></tr>`).join('')}
     </tbody></table></div>`;
   ppuDrawer('Extrato do mês', perLabel(k), html);
 }
@@ -5200,7 +5203,7 @@ async function ppuClose(k) {
   const C = ppuCalc(), m = C.months.find(x => x.k === k); if (!m || m.src !== 'aberto') return;
   const tq = Object.values(m.q).reduce((t, v) => t + v, 0), tv = Object.values(m.v).reduce((t, v) => t + v, 0);
   const before = C.months.filter(x => x.src === 'aberto' && x.k < k);
-  if (!confirm(`Fechar ${perShort(k)} no extrato dos itens de PPU?\n\nConsumo: ${f2(tq)} m${isAdmin() ? ` · ${brl(tv)}` : ''} em ${f0(Object.keys(m.q).length)} itens.${before.length ? `\n\nAtenção: ${before.map(x => perShort(x.k)).join(', ')} ainda está em aberto e vai deixar de aparecer, porque o consumo em aberto só conta depois do último mês fechado.` : ''}\n\nOs números ficam gravados e não mudam mais, mesmo que a previsão mude. Dá para reabrir depois.`)) return;
+  if (!confirm(`Fechar ${perShort(k)} no extrato dos itens de PPU?\n\nConsumo: ${f2(tq)} ${PPU_U()}${isAdmin() ? ` · ${brl(tv)}` : ''} em ${f0(Object.keys(m.q).length)} itens.${before.length ? `\n\nAtenção: ${before.map(x => perShort(x.k)).join(', ')} ainda está em aberto e vai deixar de aparecer, porque o consumo em aberto só conta depois do último mês fechado.` : ''}\n\nOs números ficam gravados e não mudam mais, mesmo que a previsão mude. Dá para reabrir depois.`)) return;
   const r3 = v => Math.round(v * 1000) / 1000, r2 = v => Math.round(v * 100) / 100;
   const q = {}, v = {}, linhas = [];
   for (const c in m.q) { q[c] = r3(m.q[c]); v[c] = r2(m.v[c]); for (const d of (m.det[c] || [])) linhas.push([c, ...d]); }
@@ -5264,14 +5267,19 @@ async function ppuReadXlsx(buf) {
   return { itens, meses };
 }
 async function ppuImport(file) {
-  if (!isAdmin() || EQP) return;
+  if (!isAdmin()) return;
   let d;
   try { d = await ppuReadXlsx(await file.arrayBuffer()); } catch (e) { return toast('Planilha EAC: ' + e.message, true); }
+  const mine = d.itens.filter(ppuMine), other = d.itens.length - mine.length;
+  if (!mine.length) return toast(`A planilha não tem itens em ${PPU_U()}, que são os do escopo de ${EQP ? 'Equipamentos' : 'Tubulação'}.`, true);
+  const keep = new Set(mine.map(i => i.code));
+  for (const k in d.meses) for (const o of [d.meses[k].q, d.meses[k].v]) for (const c in o) if (!keep.has(c)) delete o[c];
+  d.itens = mine;
   const ks = Object.keys(d.meses).sort(), P = PPU() || {}, M = P.meses || {};
   const totQ = ks.reduce((t, k) => t + Object.values(d.meses[k].q).reduce((a, b) => a + b, 0), 0), totV = ks.reduce((t, k) => t + Object.values(d.meses[k].v).reduce((a, b) => a + b, 0), 0);
   const repl = ks.filter(k => M[k] && M[k].fonte === 'painel'), contr = d.itens.reduce((t, i) => t + i.qtd * i.pu, 0);
   const later = Object.keys(M).filter(k => k > ks[ks.length - 1] && M[k].fonte === 'painel');
-  if (!confirm(`Planilha EAC lida:\n• ${f0(d.itens.length)} itens de PPU no contrato (${brl(contr)})\n• Meses: ${ks.map(perShort).join(', ')}\n• Consumo nesses meses: ${f2(totQ)} (m + m²) · ${brl(totV)}\n\nO contrato é atualizado e esses meses passam a valer pelo fechamento EAC.${repl.length ? `\nSubstitui o fechamento do painel em: ${repl.map(perShort).join(', ')}.` : ''}${later.length ? `\nContinuam como estão (fechados pelo painel): ${later.map(perShort).join(', ')}.` : ''}\nOs meses depois de ${perShort(ks[ks.length - 1])} seguem consumindo pela Previsão de medição.\n\nGravar?`)) return;
+  if (!confirm(`Planilha EAC lida para ${EQP ? 'EQUIPAMENTOS' : 'TUBULAÇÃO'}:\n• ${f0(d.itens.length)} itens de PPU em ${PPU_U()} (${brl(contr)})${other ? `\n• ${f0(other)} itens de outra unidade ficam de fora (são do outro escopo)` : ''}\n• Meses: ${ks.map(perShort).join(', ')}\n• Consumo nesses meses: ${f2(totQ)} ${PPU_U()} · ${brl(totV)}\n\nO contrato é atualizado e esses meses passam a valer pelo fechamento EAC.${repl.length ? `\nSubstitui o fechamento do painel em: ${repl.map(perShort).join(', ')}.` : ''}${later.length ? `\nContinuam como estão (fechados pelo painel): ${later.map(perShort).join(', ')}.` : ''}\nOs meses depois de ${perShort(ks[ks.length - 1])} seguem consumindo pela Previsão de medição.\n\nGravar?`)) return;
   const at = new Date().toISOString(), by = ppuWho();
   try {
     await ppuSave(P2 => {
@@ -5287,7 +5295,7 @@ function ppuDl(blob, name) { const a = document.createElement('a'); a.href = URL
 function ppuXlsxAll() {
   const C = ppuCalc(), adm = isAdmin(); if (!C.rows.length) return toast('Nenhum item de PPU carregado.', true);
   const ms = C.months, head = ['ITEM PPU', 'DESCRIÇÃO', 'UN', 'CONTRATADO', ...ms.map(m => `${perShort(m.k)} (${m.src === 'EAC' ? 'EAC' : m.src === 'fechado' ? 'fechado' : 'em aberto'})`), 'CONSUMIDO FECHADO', 'EM ABERTO', 'SALDO', '% CONSUMIDO', ...(adm ? ['PREÇO UNIT. (R$)', 'VALOR CONTRATADO (R$)', 'VALOR CONSUMIDO (R$)', 'SALDO (R$)'] : [])];
-  const rows = C.rows.map(r => ['B-' + r.code, r.desc, r.un, r.tq, ...ms.map(m => Math.round(r.pm[m.k].q * 1000) / 1000), r.fq, r.aq, r.sq, Math.round(r.pct * 10) / 10, ...(adm ? [r.pu, r.tv, r.cv, r.sv] : [])]);
+  const rows = C.rows.map(r => [ppuLb(r.code), r.desc, r.un, r.tq, ...ms.map(m => Math.round(r.pm[m.k].q * 1000) / 1000), r.fq, r.aq, r.sq, Math.round(r.pct * 10) / 10, ...(adm ? [r.pu, r.tv, r.cv, r.sv] : [])]);
   const fmt = {}; for (let i = 3; i < head.length; i++) fmt[i] = 2; if (adm) for (let i = head.length - 4; i < head.length; i++) fmt[i] = 3;
   ppuDl(XL.book('Itens de PPU', [16, 60, 6, 14, ...ms.map(() => 16), 16, 14, 14, 12, ...(adm ? [16, 20, 20, 18] : [])], head, rows, fmt), `Itens_PPU_extrato_${openPeriod()}.xlsx`);
 }
@@ -5296,14 +5304,14 @@ function ppuXlsxItem(code) {
   let acc = 0; const rows = C.months.map(m => { const o = r.pm[m.k]; acc += o.q; return [perShort(m.k), ppuSrcTxt(m.src), Math.round(o.q * 1000) / 1000, ...(adm ? [Math.round(o.v * 100) / 100] : []), Math.round(acc * 1000) / 1000, Math.round((r.tq - acc) * 1000) / 1000]; });
   const head = ['MÊS', 'ORIGEM', `CONSUMO (${r.un})`, ...(adm ? ['VALOR (R$)'] : []), 'ACUMULADO', 'SALDO'];
   const fmt = adm ? { 2: 2, 3: 3, 4: 2, 5: 2 } : { 2: 2, 3: 2, 4: 2 };
-  ppuDl(XL.book('B-' + code, [12, 36, 16, ...(adm ? [18] : []), 14, 14], head, [['CONTRATADO', r.desc.slice(0, 120), null, ...(adm ? [r.tv] : []), null, r.tq], ...rows], fmt), `Extrato_PPU_B-${code}.xlsx`);
+  ppuDl(XL.book(ppuLb(code).slice(0, 30), [12, 36, 16, ...(adm ? [18] : []), 14, 14], head, [['CONTRATADO', r.desc.slice(0, 120), null, ...(adm ? [r.tv] : []), null, r.tq], ...rows], fmt), `Extrato_PPU_${ppuLb(code)}.xlsx`);
 }
 function ppuXlsxMonth(k) {
   const C = ppuCalc(), m = C.months.find(x => x.k === k), adm = isAdmin(); if (!m) return;
   const det = c => m.det ? (Array.isArray(m.det) ? m.det.filter(d => d[0] === c).map(d => d.slice(1)) : (m.det[c] || [])) : [];
   const rows = [];
-  for (const r of C.rows) { const o = r.pm[k]; if (!(o.q > 0.0005)) continue; rows.push(['B-' + r.code, '(total do item)', '', Math.round(o.q * 1000) / 1000, ...(adm ? [Math.round(o.v * 100) / 100] : [])]);
-    for (const d of det(r.code)) rows.push(['B-' + r.code, d[0], d[2] || '', d[1], ...(adm ? [Math.round(d[1] * r.pu * 100) / 100] : [])]); }
+  for (const r of C.rows) { const o = r.pm[k]; if (!(o.q > 0.0005)) continue; rows.push([ppuLb(r.code), '(total do item)', '', Math.round(o.q * 1000) / 1000, ...(adm ? [Math.round(o.v * 100) / 100] : [])]);
+    for (const d of det(r.code)) rows.push([ppuLb(r.code), d[0], d[2] || '', d[1], ...(adm ? [Math.round(d[1] * r.pu * 100) / 100] : [])]); }
   ppuDl(XL.book(perShort(k).replace('/', '-'), [16, 38, 30, 14, ...(adm ? [18] : [])], ['ITEM PPU', 'LINHA', 'SPOOLS', 'QUANTIDADE', ...(adm ? ['VALOR (R$)'] : [])], rows, adm ? { 3: 2, 4: 3 } : { 3: 2 }), `Extrato_PPU_${k}.xlsx`);
 }
 // ---------- eventos ----------
