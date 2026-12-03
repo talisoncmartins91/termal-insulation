@@ -753,6 +753,25 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
 .drop:hover{border-color:#2B86BF;background:#F2F8FC}
 @media (max-width:820px){.drawer{border-radius:0}.tbl-wrap tr:hover td{background:none!important}th{backdrop-filter:none}}
 /* ===== Itens de PPU ===== */
+.ppu-xcount{background:var(--danger)!important;color:#fff!important}
+.ppu-xpanel{border:1px solid #E7B4B4;background:#FFF7F7}
+.ppu-xpanel .panel-h h2{color:var(--danger)}
+.ppu-xlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:4px 20px 18px}
+.ppu-xit{border:1px solid #EBC9C9;border-radius:10px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ppu-xit .h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ppu-xit .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px}
+.ppu-xit .g small{display:block;color:var(--muted);font-size:11px}
+.ppu-xit .g b{font-size:14px}
+.ppu-xit .exc b{color:var(--danger)}
+.ppu-xit .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ppu-new{border:1px solid #BFD8EA;background:#F3F9FD}
+.ppu-cmp td.up{color:#2C7A3F;font-weight:600}.ppu-cmp td.dn{color:var(--danger);font-weight:600}
+.ppu-cmp tr.x td{background:#FFF3F3}
+.ppu-lanc tr.sel td{background:#FFF3F3}
+.ppu-lanc td small{color:var(--muted)}
+.ppu-xsum{position:sticky;top:0;z-index:2;background:#fff;border:1px solid #E7ECF0;border-radius:8px;padding:10px 12px;margin:8px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px}
+.ppu-xsum b.ok{color:#2C7A3F}.ppu-xsum b.bad{color:var(--danger)}
+
 .ppu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:18px 20px}
 .ppu-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid #DCE4EA;border-radius:14px;padding:14px 16px 12px;box-shadow:var(--sh1);transition:transform .15s,box-shadow .15s,border-color .15s;position:relative;overflow:hidden}
 .ppu-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#C9D3DB}
@@ -849,7 +868,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
       <button data-v="programacao"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14.5l2 2 4-4"/></svg>Programação</button>
       <button data-v="previsao"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v3l2 1.5"/></svg>Previsão de medição</button>
       <button data-v="realizada"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9.5 14l2 2 4-4"/></svg>Medição realizada</button>
-      <button data-v="ppu" class="m-noeq"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Itens de PPU</button>
+      <button data-v="ppu" class="m-noeq"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Itens de PPU<span class="count ppu-xcount" id="nPpuX" hidden title="Itens de PPU excedidos"></span></button>
       <button data-v="visual"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Acompanhamento visual<span class="count" id="nVis"></span></button>
       <button data-v="historico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
       <button data-v="financeiro" id="navFin" hidden><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Financeiro</button>
@@ -1222,6 +1241,8 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
           <div class="muted" id="ppuInfo" style="font-size:13px;align-self:flex-end;padding-bottom:9px"></div>
           <div class="spacer"></div>
           <button class="btn" id="ppuXlsx">Exportar extrato (Excel)</button>
+          <button class="btn" id="ppuIIBBtn" hidden title="Atualiza as quantidades e preços do contrato pela planilha de preços (Anexo IIB)">Atualizar quantidades (Anexo IIB)</button>
+          <input type="file" id="ppuIIBFile" accept=".xlsx" hidden>
           <button class="btn primary" id="ppuImpBtn" hidden>Importar fechamento EAC (.xlsx)</button>
           <input type="file" id="ppuImpFile" accept=".xlsx" hidden>
         </div>
@@ -1589,7 +1610,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
 /* ============ configuração ============ */
 const API_URL = 'https://bold-night-0842.talisonc-martins91.workers.dev'; // URL do Worker
 const TZ = 'America/Recife';
-const APP_BUILD = '01/12/2026 16:30'; // versão deste arquivo
+const APP_BUILD = '03/12/2026 09:40'; // versão deste arquivo
 const TOKEN_KEY = 'ti_isol_token';
 
 /* ============ base do escopo ============ */
@@ -5041,7 +5062,8 @@ function ppuCalc() {
     const lastC = closed.slice(-3), rit = lastC.length ? lastC.reduce((t, m) => t + Number(m.q[it.code] || 0), 0) / lastC.length : 0;
     const sq = tq - cq, pct = tq ? cq / tq * 100 : (cq > 0 ? 999 : 0);
     const st = pct >= 100 ? 3 : pct >= 85 ? 2 : cq > 0.0005 ? 1 : 0;
-    return { ...it, tq, tv, fq, fv, aq, av, cq, cv: fv + av, sq, sv: tv - fv - av, pct, pctF: tq ? fq / tq * 100 : 0, pctA: tq ? aq / tq * 100 : 0, pm, rit, dur: rit > 0.0005 && sq > 0 ? sq / rit : null, st };
+    const exc = Math.max(0, cq - tq), excF = Math.max(0, fq - tq);   // excedido: total e só no medido (fechado)
+    return { ...it, tq, tv, fq, fv, aq, av, cq, cv: fv + av, sq, sv: tv - fv - av, pct, pctF: tq ? fq / tq * 100 : 0, pctA: tq ? aq / tq * 100 : 0, pm, rit, dur: rit > 0.0005 && sq > 0 ? sq / rit : null, st, exc: exc > 0.005 ? exc : 0, excF: excF > 0.005 ? excF : 0 };
   });
   ppuCache = { src: med, base: BASE, rows, months, extra: [...extra.entries()] };
   return ppuCache;
@@ -5111,15 +5133,15 @@ function ppuCard(r, adm) {
 function renderPpu() {
   const box = $('#ppuBody'); if (!box || !BASE) return;
   const adm = isAdmin();
-  $('#ppuImpBtn').hidden = !adm;
+  $('#ppuImpBtn').hidden = !adm; $('#ppuIIBBtn').hidden = !adm;
   const P = PPU();
   if (!P || !ppuItems().length) {
     $('#ppuInfo').textContent = '';
     box.innerHTML = `<div class="panel ppu-empty"><h3>Nenhum contrato de PPU carregado</h3><p class="muted">${adm ? `Use <b>Importar fechamento EAC</b> e escolha a planilha com os itens de PPU e o extrato mensal. Neste escopo (${EQP ? 'Equipamentos' : 'Tubulação'}) entram só os itens medidos em <b>${PPU_U()}</b>.` : 'Peça ao administrador para importar o fechamento EAC.'}</p></div>`;
     return;
   }
-  const C = ppuCalc(), rows = C.rows, months = C.months, imp = (P.imp || []).slice(-1)[0];
-  $('#ppuInfo').innerHTML = imp ? `Último fechamento EAC importado: <b>${esc(imp.meses && imp.meses.length ? perShort(imp.meses[imp.meses.length - 1]) : '')}</b> · ${when(imp.at)} por ${esc(imp.by || '')}` : '';
+  const C = ppuCalc(), rows = C.rows, months = C.months, imp = (P.imp || []).filter(i => !i.tipo).slice(-1)[0], iib = (P.imp || []).filter(i => i.tipo).slice(-1)[0];
+  $('#ppuInfo').innerHTML = (imp ? `Último fechamento EAC importado: <b>${esc(imp.meses && imp.meses.length ? perShort(imp.meses[imp.meses.length - 1]) : '')}</b> · ${when(imp.at)} por ${esc(imp.by || '')}` : '') + (iib ? `${imp ? '<br>' : ''}Quantidades do contrato: <b>${esc(iib.arquivo || '')}</b> · ${when(iib.at)} por ${esc(iib.by || '')}` : '');
   const sum = k => rows.reduce((t, r) => t + (r[k] || 0), 0);
   const U = PPU_U(), mRows = rows, sm = k => mRows.reduce((t, r) => t + (r[k] || 0), 0);
   const open = months.filter(m => m.src === 'aberto'), nCons = rows.filter(r => r.cq > 0.0005).length, nWarn = rows.filter(r => r.st >= 2).length;
@@ -5152,7 +5174,7 @@ function renderPpu() {
     <tr class="tot"><td><b>Total</b></td><td>${ppuMode === 'v' ? 'R$' : U}</td>${months.map(m => `<td class="num"><b>${ppuMode === 'v' ? brl(tot(m)) : f2(tot(m))}</b></td>`).join('')}<td class="num"><b>${ppuMode === 'v' ? brl(sum('cv')) : f2(sm('cq'))}</b></td></tr>
   </tbody></table></div>`;
   const stOpt = PPU_ST.map(([, t], i) => `<option value="${i}"${String(i) === ppuSt ? ' selected' : ''}>${t}</option>`).join('');
-  box.innerHTML = `${extraW}
+  box.innerHTML = `${ppuIIBBanner(adm)}${ppuExcPanel(rows, adm)}${extraW}
     <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${cards.map(scard).join('')}</div>
     <div class="panel mt">
       <div class="panel-h"><div><h2>Consumo por mês</h2><p>Meses do fechamento EAC, meses fechados pelo painel e o que está em aberto na Previsão de medição. Clique numa barra para ver o extrato do mês.</p></div>
@@ -5359,6 +5381,205 @@ async function ppuImport(file) {
     toast('Fechamento EAC importado.');
   } catch (e) { toast('Não foi possível gravar: ' + e.message, true); }
 }
+// ---------- nova base de quantidades do contrato (Anexo IIB · planilha de preços) ----------
+// Itens de isolamento de tubulação da planilha NOVA_BASE_EAP_ISOLAMENTO.xlsx (recebida em 03/12/2026).
+// "med" é a coluna MEDIDA da planilha (quantidade já medida pelo cliente), só como referência.
+const PPU_IIB = { arquivo: 'NOVA_BASE_EAP_ISOLAMENTO.xlsx', recebido: '2026-12-03', itens: [{"code": "4.3.5.12.1", "ant": "4.3.5.12.1", "desc": "Instalação de isolamento térmico em tubulações - esp ≤ 51mm. Tubulações - diâm. ≤ 1 1/2\"", "crit": "6.13.21", "un": "m", "qtd": 5108.63, "pu": 523.33, "med": 6.56}, {"code": "4.3.5.12.2", "ant": "4.3.5.12.2", "desc": "Instalação de isolamento térmico em tubulações - esp ≤ 51mm. Tubulações - 2 ≤ diâm ≤ 6\"", "crit": "6.13.22", "un": "m", "qtd": 8307.29, "pu": 574.19, "med": 8.8}, {"code": "4.3.5.12.3", "ant": "4.3.5.12.3", "desc": "Instalação de isolamento térmico em tubulações - esp ≤ 51mm. Tubulações - 8 ≤ diâm ≤ 12\"", "crit": "6.13.23", "un": "m", "qtd": 2927.21, "pu": 1049.97, "med": 226.83}, {"code": "4.3.5.12.4", "ant": "4.3.5.12.4", "desc": "Instalação de isolamento térmico em tubulações - esp ≤ 51mm. Tubulações - diâm. > 12\"", "crit": "6.13.24", "un": "m", "qtd": 109.26, "pu": 1354.16, "med": 0.0}, {"code": "4.3.5.13.1", "ant": "4.3.5.13.1", "desc": "Instalação de isolamento térmico em tubulações - 51 mm < esp ≤ 89 mm. Tubulações - diâm. ≤ 1 1/2\"", "crit": "6.13.25", "un": "m", "qtd": 272.69, "pu": 1226.19, "med": 10.844}, {"code": "4.3.5.13.2", "ant": "4.3.5.13.2", "desc": "Instalação de isolamento térmico em tubulações - 51 mm < esp ≤ 89 mm. Tubulações - 2 ≤ diâm ≤ 6\"", "crit": "6.13.26", "un": "m", "qtd": 3939.54, "pu": 747.2, "med": 325.462}, {"code": "4.3.5.13.3", "ant": "4.3.5.13.3", "desc": "Instalação de isolamento térmico em tubulações - 51 mm < esp ≤ 89 mm. Tubulações - 8 ≤ diâm ≤ 12\"", "crit": "6.13.27", "un": "m", "qtd": 2810.83, "pu": 1266.7, "med": 141.172}, {"code": "4.3.5.13.4", "ant": "4.3.5.13.4", "desc": "Instalação de isolamento térmico em tubulações - 51 mm < esp ≤ 89 mm. Tubulações - diâm. > 12\"", "crit": "6.13.28", "un": "m", "qtd": 1820.69, "pu": 1451.28, "med": 396.452}, {"code": "4.3.5.14.1", "ant": "4.3.5.14.1", "desc": "Instalação de isolamento térmico em tubulações - esp ≥ 102 mm. Tubulações - diâm. ≤ 1 1/2\"", "crit": "6.13.29", "un": "m", "qtd": 2.0, "pu": 1137.86, "med": 1.602}, {"code": "4.3.5.14.2", "ant": "4.3.5.14.2", "desc": "Instalação de isolamento térmico em tubulações - esp ≥ 102 mm. Tubulações - 2 ≤ diâm ≤ 6\"", "crit": "6.13.30", "un": "m", "qtd": 74.69, "pu": 999.37, "med": 15.325}, {"code": "4.3.5.14.3", "ant": "4.3.5.14.3", "desc": "Instalação de isolamento térmico em tubulações - esp ≥ 102 mm. Tubulações - 8 ≤ diâm ≤ 12\"", "crit": "6.13.31", "un": "m", "qtd": 744.01, "pu": 1663.35, "med": 6.8}, {"code": "4.3.5.14.4", "ant": "4.3.5.14.4", "desc": "Instalação de isolamento térmico em tubulações - esp ≥ 102 mm. Tubulações - diâm. > 12\"", "crit": "6.13.32", "un": "m", "qtd": 821.46, "pu": 1939.4, "med": 255.351}] };
+const ppuSame = (a, b) => Math.abs((Number(a) || 0) - (Number(b) || 0)) < 0.0005;
+function ppuIIBPending() {
+  const P = PPU(); if (!P || !Array.isArray(P.itens)) return PPU_IIB.itens.length;
+  const cur = new Map(P.itens.map(i => [i.code, i]));
+  return PPU_IIB.itens.filter(n => { const o = cur.get(n.code); return !o || !ppuSame(o.qtd, n.qtd) || !ppuSame(o.pu, n.pu); }).length;
+}
+function ppuIIBBanner(adm) {
+  if (!adm || EQP) return '';
+  const n = ppuIIBPending(); if (!n) return '';
+  return `<div class="panel ppu-new" style="margin-bottom:14px"><div class="panel-h"><div><h2>Nova base de quantidades do contrato</h2>
+    <p>A planilha <b>${esc(PPU_IIB.arquivo)}</b> traz ${f0(PPU_IIB.itens.length)} itens de isolamento de tubulação; ${f0(n)} ${n === 1 ? 'tem quantidade ou preço diferente' : 'têm quantidade ou preço diferentes'} do contrato gravado no painel. Confira a comparação antes de aplicar.</p></div>
+    <div class="tools"><button class="btn primary" data-ppuiib="1">Comparar e aplicar</button></div></div></div>`;
+}
+// lê a planilha de preços (cabeçalho ITEM · DESCRIÇÃO · UNIDADE DE MEDIDA · QUANTIDADE · PREÇO UNITÁRIO)
+async function ppuIIBRead(buf) {
+  const rows = await readXlsxRows(buf);
+  const S = v => String(v ?? '').trim(), U = v => S(v).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), N = v => { const n = Number(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : NaN; };
+  const h = rows.findIndex(r => (r || []).some(c => U(c) === 'QUANTIDADE') && (r || []).some(c => U(c).startsWith('PRECO UNITARIO')) && (r || []).some(c => U(c) === 'ITEM'));
+  if (h < 0) throw new Error('não encontrei o cabeçalho ITEM / QUANTIDADE / PREÇO UNITÁRIO');
+  const hr = rows[h].map(U), ci = f => hr.findIndex(f);
+  const c = { item: ci(x => x === 'ITEM'), desc: ci(x => x.startsWith('DESCRICAO')), crit: ci(x => x.startsWith('CRITERIO')), un: ci(x => x.startsWith('UNIDADE')), q: ci(x => x === 'QUANTIDADE'), pu: ci(x => x.startsWith('PRECO UNITARIO')), med: ci(x => x === 'MEDIDA') };
+  const P = PPU() || {}, known = new Set([...(P.itens || []).map(i => i.code), ...R.map(ppuCode)]);
+  const out = [];
+  for (let i = h + 1; i < rows.length; i++) {
+    const r = rows[i] || [], code = S(r[c.item]).replace(/^[A-Za-z]+-/, ''), un = S(r[c.un]), q = N(r[c.q]), pu = N(r[c.pu]);
+    if (!/^\d+(\.\d+)+$/.test(code) || !isFinite(q) || !isFinite(pu)) continue;
+    const it = { code, desc: S(r[c.desc]), crit: c.crit >= 0 ? S(r[c.crit]) : '', un: un || 'm', qtd: Math.round(q * 10000) / 10000, pu, med: c.med >= 0 && isFinite(N(r[c.med])) ? N(r[c.med]) : 0 };
+    if (!ppuMine(it)) continue;
+    if (known.has(code) || /isolamento t[ée]rmico em tubula/i.test(it.desc)) out.push(it);
+  }
+  if (!out.length) throw new Error(`nenhum item de isolamento de tubulação (${PPU_U()}) encontrado`);
+  return out;
+}
+let ppuIIBDraft = null;
+function ppuIIBPreview(itens, arquivo) {
+  if (!isAdmin()) return;
+  ppuIIBDraft = { itens, arquivo };
+  const C = ppuCalc(), byRow = new Map(C.rows.map(r => [r.code, r])), P = PPU() || {}, cur = new Map((P.itens || []).map(i => [i.code, i]));
+  const keep = (P.itens || []).filter(i => ppuMine(i) && !itens.some(n => n.code === i.code));
+  let nX = 0, nCh = 0;
+  const tr = itens.map(n => {
+    const o = cur.get(n.code), r = byRow.get(n.code), cq = r ? r.cq : 0, fq = r ? r.fq : 0, saldo = n.qtd - cq, x = cq - n.qtd > 0.005;
+    if (x) nX++;
+    const dq = o ? n.qtd - (Number(o.qtd) || 0) : null; if (!o || !ppuSame(dq, 0) || !ppuSame(o.pu, n.pu)) nCh++;
+    const cls = dq == null ? '' : dq > 0.0005 ? 'up' : dq < -0.0005 ? 'dn' : '';
+    return `<tr class="${x ? 'x' : ''}"><td><b>B-${esc(n.code)}</b><div class="ppu-desc">${esc(ppuShort(n.desc))}</div></td>
+      <td class="num">${o ? f2(o.qtd) : '<span class="ppu-chip ok">novo</span>'}</td><td class="num"><b>${f2(n.qtd)}</b></td>
+      <td class="num ${cls}">${dq == null ? '—' : (dq > 0 ? '+' : '') + f2(dq)}</td>
+      <td class="money">${o && !ppuSame(o.pu, n.pu) ? `<s class="muted">${brl(o.pu)}</s><br>` : ''}${brl(n.pu)}</td>
+      <td class="num">${f2(fq)}<br><small class="muted">IIB: ${f2(n.med)}</small></td><td class="num">${f2(cq)}</td>
+      <td class="num"${saldo < -0.005 ? ' style="color:var(--danger)"' : ''}><b>${f2(saldo)}</b></td>
+      <td>${x ? `<span class="ppu-chip bad">Excede ${f2(cq - n.qtd)} ${esc(n.un)}</span>` : saldo / (n.qtd || 1) < 0.15 && cq > 0.0005 ? '<span class="ppu-chip warn">≥ 85%</span>' : '<span class="ppu-chip ok">OK</span>'}</td></tr>`;
+  }).join('');
+  const T = k => itens.reduce((t, n) => t + (Number(n[k]) || 0), 0), tOld = itens.reduce((t, n) => t + (Number((cur.get(n.code) || {}).qtd) || 0), 0);
+  const html = `<p style="margin:0 0 10px">Planilha <b>${esc(arquivo)}</b> · ${f0(itens.length)} itens de isolamento de tubulação (${PPU_U()}) · ${f0(nCh)} com mudança.</p>
+    <div class="ppu-stats"><div><small>Contratado hoje (estes itens)</small><b>${f2(tOld)} ${PPU_U()}</b></div><div><small>Contratado na planilha</small><b>${f2(T('qtd'))} ${PPU_U()}</b><small>${brl(itens.reduce((t, n) => t + n.qtd * n.pu, 0))}</small></div>
+    <div><small>Itens que ficam excedidos</small><b${nX ? ' style="color:var(--danger)"' : ''}>${f0(nX)}</b><small>consumo (medido + programado) acima do novo contratado</small></div></div>
+    <div class="tbl-wrap"><table class="ppu-cmp"><thead><tr><th>Item</th><th class="num">Contratado atual</th><th class="num">Novo contratado</th><th class="num">Diferença</th><th class="money">Preço unit.</th><th class="num">Medido no painel</th><th class="num">Medido + programado</th><th class="num">Novo saldo</th><th>Situação</th></tr></thead><tbody>${tr}</tbody></table></div>
+    ${keep.length ? `<p class="muted" style="font-size:12.5px">Ficam como estão (não aparecem na planilha): ${keep.map(i => 'B-' + esc(i.code)).join(', ')}.</p>` : ''}
+    <p class="muted" style="font-size:12.5px">"IIB" é a coluna MEDIDA da planilha, só para conferência. Os meses fechados e a Previsão de medição não mudam: só as quantidades e os preços do contrato.</p>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" data-ppuiibok="1">Aplicar nova base</button><button class="btn ghost" data-ppuiibno="1">Cancelar</button></div>`;
+  ppuDrawer('Atualizar quantidades do contrato', 'Nova base de PPU', html);
+}
+async function ppuIIBApply() {
+  const d = ppuIIBDraft; if (!d || !isAdmin()) return;
+  const btn = document.querySelector('[data-ppuiibok]'); if (btn) { btn.disabled = true; btn.textContent = 'Gravando…'; }
+  const at = new Date().toISOString(), by = ppuWho();
+  try {
+    await ppuSave(P2 => {
+      P2.itens = Array.isArray(P2.itens) ? P2.itens : [];
+      for (const n of d.itens) {
+        const o = P2.itens.find(i => i.code === n.code), novo = { code: n.code, ppu: (o && o.ppu) || 'B-' + n.code, desc: n.desc || (o && o.desc) || '', crit: n.crit || (o && o.crit) || '', un: n.un, qtd: n.qtd, pu: n.pu };
+        if (o) Object.assign(o, novo); else P2.itens.push(novo);
+      }
+      P2.imp = (P2.imp || []).concat([{ at, by, arquivo: d.arquivo.slice(0, 200), tipo: 'Anexo IIB (quantidades)', meses: [], itens: d.itens.length }]).slice(-100);
+    });
+    ppuIIBDraft = null; closeDrawer();
+    const nX = ppuCalc().rows.filter(r => r.exc > 0).length;
+    toast(`Quantidades do contrato atualizadas (${d.itens.length} itens).${nX ? ` ${nX} ${nX === 1 ? 'item ficou excedido' : 'itens ficaram excedidos'}: veja no topo da aba.` : ''}`, !!nX);
+  } catch (e) { toast('Não foi possível gravar: ' + e.message, true); if (btn) { btn.disabled = false; btn.textContent = 'Aplicar nova base'; } }
+}
+// ---------- itens excedidos ----------
+function ppuExcPanel(rows, adm) {
+  const xs = rows.filter(r => r.exc > 0).sort((a, b) => b.exc * (b.pu || 1) - a.exc * (a.pu || 1));
+  const nb = $('#nPpuX'); if (nb) { nb.hidden = !xs.length; nb.textContent = xs.length || ''; }
+  if (!xs.length) return '';
+  return `<div class="panel ppu-xpanel" style="margin-bottom:14px"><div class="panel-h"><div><h2>⚠ ${f0(xs.length)} ${xs.length === 1 ? 'item de PPU excedido' : 'itens de PPU excedidos'}</h2>
+    <p>O consumo (medido + programado na Previsão de medição) passou da quantidade contratada.${adm ? ' Use <b>Tirar o excedente</b> para escolher os lançamentos a excluir.' : ''}</p></div></div>
+    <div class="ppu-xlist">${xs.map(r => `<div class="ppu-xit"><div class="h"><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0"><b>${esc(ppuLb(r.code))}</b></button><span class="ppu-chip bad">+${f1(r.tq ? r.exc / r.tq * 100 : 100)}%</span></div>
+      <div class="ppu-desc" style="margin:0">${esc(ppuShort(r.desc))}</div>
+      <div class="g"><div><small>Contratado</small><b>${f2(r.tq)}</b></div><div><small>Consumido</small><b>${f2(r.cq)}</b></div><div class="exc"><small>Excedido</small><b>${f2(r.exc)} ${esc(r.un)}</b></div></div>
+      <div style="font-size:12px" class="muted">${r.excF ? `Medido já passa ${f2(r.excF)} ${esc(r.un)}` : `Medido ${f2(r.fq)} · programado ${f2(r.aq)}`}${adm ? ` · ${brl(r.exc * (r.pu || 0))}` : ''}</div>
+      ${adm ? `<div class="acts"><button class="btn sm primary" data-ppuexc="${esc(r.code)}">Tirar o excedente</button></div>` : ''}</div>`).join('')}</div></div>`;
+}
+// lançamentos do item que podem ser excluídos: Previsão de medição (meses em aberto) e meses fechados pelo painel
+function ppuLancs(code) {
+  const C = ppuCalc(), out = [];
+  buildHIdx(); buildMedIdx();
+  for (const m of C.months) {
+    if (m.src === 'aberto') {
+      for (const x of R) {
+        if (ppuCode(x) !== code) continue;
+        const L = medLine(x, m.k);
+        for (const o of L.fcs) if (o.prevM > 0.0005) out.push({ id: `fc|${m.k}|${o.key}`, t: 'fc', per: m.k, key: o.key, line: x.line, sp: o.it.isSp ? o.it.code : '', m: o.prevM, real: o.isReal });
+      }
+    } else if (m.src === 'fechado' && Array.isArray(m.det)) {
+      m.det.forEach((d, i) => { if (d[0] === code && Number(d[2]) > 0.0005) out.push({ id: `fe|${m.k}|${i}`, t: 'fe', per: m.k, idx: i, line: d[1], sp: d[3] || '', m: Number(d[2]) }); });
+    }
+  }
+  // mais recentes primeiro; dentro do mês, os maiores primeiro
+  return out.sort((a, b) => b.per.localeCompare(a.per) || (a.t === b.t ? 0 : a.t === 'fc' ? -1 : 1) || (a.real === b.real ? 0 : a.real ? 1 : -1) || b.m - a.m);
+}
+let ppuExcSel = new Set(), ppuExcCode = null;
+function ppuExcSuggest(code) {
+  const r = ppuCalc().rows.find(x => x.code === code); ppuExcSel = new Set(); if (!r) return;
+  let need = r.exc;
+  // sugere primeiro o programado ainda não tornado real, do mês mais recente para trás
+  for (const pass of [l => l.t === 'fc' && !l.real, l => l.t === 'fc' && l.real, l => l.t === 'fe']) for (const l of ppuLancs(code)) { if (need <= 0.005) break; if (!pass(l) || ppuExcSel.has(l.id)) continue; ppuExcSel.add(l.id); need -= l.m; }
+}
+function ppuOpenExcess(code, keepSel) {
+  const C = ppuCalc(), r = C.rows.find(x => x.code === code); if (!r) return;
+  if (ppuExcCode !== code || !keepSel) { ppuExcCode = code; ppuExcSuggest(code); }
+  const ls = ppuLancs(code), selM = ls.filter(l => ppuExcSel.has(l.id)).reduce((t, l) => t + l.m, 0), rest = r.exc - selM;
+  const eac = C.months.filter(m => m.src === 'EAC' && Number(m.q[code] || 0) > 0.0005);
+  const lab = l => l.t === 'fc' ? (l.real ? '<span class="ppu-src fech">REAL</span>' : '<span class="ppu-src ab">PROGRAMADO</span>') : '<span class="ppu-src fech">FECHADO</span>';
+  const html = `<p class="ppu-desc" style="max-width:none;margin:0 0 6px">${esc(r.desc)}</p>
+    <div class="ppu-stats"><div><small>Contratado</small><b>${ppuQt(r.tq, code)}</b></div><div><small>Consumido</small><b>${ppuQt(r.cq, code)}</b><small>medido ${f2(r.fq)} · programado ${f2(r.aq)}</small></div><div><small>Excedido</small><b style="color:var(--danger)">${ppuQt(r.exc, code)}</b><small>${brl(r.exc * (r.pu || 0))}</small></div></div>
+    <div class="ppu-xsum"><span>Selecionado: <b>${f2(selM)} ${esc(r.un)}</b> em ${f0(ppuExcSel.size)} ${ppuExcSel.size === 1 ? 'lançamento' : 'lançamentos'}</span>
+      <span>${rest > 0.005 ? `Ainda excede <b class="bad">${f2(rest)} ${esc(r.un)}</b>` : `<b class="ok">Excedente zerado</b>${rest < -0.005 ? ` <small class="muted">(sobra de ${f2(-rest)} ${esc(r.un)} no saldo)</small>` : ''}`}</span>
+      <span class="spacer" style="flex:1"></span><button class="btn sm" data-ppuxsug="${esc(code)}">Sugerir</button><button class="btn sm ghost" data-ppuxnone="${esc(code)}">Limpar</button>
+      <button class="btn sm primary" data-ppuxgo="${esc(code)}" ${ppuExcSel.size ? '' : 'disabled'}>Excluir selecionados</button></div>
+    <p class="muted" style="font-size:12px;margin:0 0 6px">A sugestão marca primeiro o que está só programado (do mês mais recente para trás), depois o que já foi tornado real e por último o que está em mês fechado pelo painel.</p>
+    <div class="tbl-wrap"><table class="ppu-lanc"><thead><tr><th></th><th>Mês</th><th>Linha / spool</th><th>Origem</th><th class="num">${esc(r.un)}</th></tr></thead><tbody>
+      ${ls.map(l => `<tr class="${ppuExcSel.has(l.id) ? 'sel' : ''}"><td><input type="checkbox" data-ppuxl="${esc(l.id)}" ${ppuExcSel.has(l.id) ? 'checked' : ''} aria-label="Selecionar lançamento"></td><td>${perShort(l.per)}</td>
+        <td><b>${esc(l.line)}</b>${l.sp ? `<br><small>${l.t === 'fc' ? 'spool ' : 'spools '}${esc(l.sp)}</small>` : ''}</td><td>${lab(l)}</td><td class="num">${f2(l.m)}</td></tr>`).join('') || `<tr><td colspan="5" class="muted">Nenhum lançamento por linha para excluir neste item.</td></tr>`}
+    </tbody></table></div>
+    ${eac.length ? `<p class="muted" style="font-size:12.5px">Meses do fechamento EAC (${eac.map(m => `${perShort(m.k)}: ${f2(m.q[code])}`).join(', ')}) trazem só o total do item, sem as linhas, e não dá para excluir daqui.${r.excF ? ' <b>O medido nesses meses já passa do contratado</b>: excluir a previsão não resolve todo o excedente.' : ''}</p>` : ''}
+    <p class="muted" style="font-size:12px"><b>PROGRAMADO</b>: sai da Previsão de medição do mês. <b>REAL</b>: desfaz a medição realizada e tira da previsão (o avanço físico continua). <b>FECHADO</b>: sai do extrato gravado do mês.</p>`;
+  ppuDrawer('Tirar o excedente', ppuLb(code), html);
+}
+async function ppuExcExec(code) {
+  const r = ppuCalc().rows.find(x => x.code === code), ls = ppuLancs(code).filter(l => ppuExcSel.has(l.id)); if (!r || !ls.length) return;
+  const fc = ls.filter(l => l.t === 'fc'), fe = ls.filter(l => l.t === 'fe'), nReal = fc.filter(l => l.real).length, tot = ls.reduce((t, l) => t + l.m, 0);
+  const pers = [...new Set(ls.map(l => l.per))].sort();
+  if (!confirm(`Excluir ${ls.length} ${ls.length === 1 ? 'lançamento' : 'lançamentos'} de ${ppuLb(code)} (${f2(tot)} ${r.un})?\n\nMeses: ${pers.map(perShort).join(', ')}` +
+    `${fc.length - nReal ? `\n• ${fc.length - nReal} saem da Previsão de medição` : ''}${nReal ? `\n• ${nReal} tornados reais: a medição realizada é desfeita e saem da previsão (o avanço físico não muda)` : ''}${fe.length ? `\n• ${fe.length} saem do extrato de mês fechado pelo painel` : ''}\n\nConfirma?`)) return;
+  const btn = document.querySelector('[data-ppuxgo]'); if (btn) { btn.disabled = true; btn.textContent = 'Excluindo…'; }
+  const done = [];
+  try {
+    const byPer = new Map(); for (const l of fc) { if (!byPer.has(l.per)) byPer.set(l.per, []); byPer.get(l.per).push(l); }
+    for (const [per, a] of byPer) {
+      const rz = a.filter(l => l.real); if (rz.length) await saveReal(per, new Map(rz.map(l => [l.key, null])));
+      await saveFc(per, new Map(a.map(l => [l.key, null]))); done.push(perShort(per));
+    }
+    if (fe.length) {
+      const pu = Number(r.pu) || ppuPU(code);
+      await ppuSave(P2 => {
+        const byM = new Map(); for (const l of fe) { if (!byM.has(l.per)) byM.set(l.per, []); byM.get(l.per).push(l); }
+        for (const [k, a] of byM) {
+          const M = P2.meses[k]; if (!M || !Array.isArray(M.linhas)) continue;
+          for (const l of a.sort((x, y) => y.idx - x.idx)) {
+            const d = M.linhas[l.idx]; if (!d || d[0] !== code || d[1] !== l.line) continue;
+            M.linhas.splice(l.idx, 1);
+            M.q = M.q || {}; M.v = M.v || {};
+            M.q[code] = Math.max(0, Math.round(((Number(M.q[code]) || 0) - l.m) * 1000) / 1000);
+            M.v[code] = Math.max(0, Math.round(((Number(M.v[code]) || 0) - l.m * pu) * 100) / 100);
+          }
+          M.ajustes = (M.ajustes || []).concat([{ at: new Date().toISOString(), by: ppuWho(), code, m: Math.round(a.reduce((t, l) => t + l.m, 0) * 1000) / 1000, motivo: 'excedente do contrato' }]).slice(-50);
+        }
+      });
+      done.push('meses fechados');
+    }
+    ppuCache = null; ppuExcSel = new Set();
+    renderPpu();
+    const r2 = ppuCalc().rows.find(x => x.code === code);
+    toast(`${ls.length} ${ls.length === 1 ? 'lançamento excluído' : 'lançamentos excluídos'} de ${ppuLb(code)}.${r2 && r2.exc > 0 ? ` Ainda excede ${f2(r2.exc)} ${r2.un}.` : ' Item dentro do contratado.'}`, !!(r2 && r2.exc > 0));
+    if (r2 && r2.exc > 0) ppuOpenExcess(code); else closeDrawer();
+  } catch (e) {
+    ppuCache = null; renderPpu();
+    toast(`Não foi possível excluir tudo${done.length ? ` (já excluído em ${done.join(', ')})` : ''}: ${e.message}`, true);
+  }
+}
+$('#ppuIIBBtn').onclick = () => $('#ppuIIBFile').click();
+$('#ppuIIBFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { ppuIIBPreview(await ppuIIBRead(await f.arrayBuffer()), f.name); } catch (err) { toast('Planilha de preços: ' + err.message, true); } };
+document.addEventListener('change', e => { const c = e.target.closest('[data-ppuxl]'); if (!c) return; c.checked ? ppuExcSel.add(c.dataset.ppuxl) : ppuExcSel.delete(c.dataset.ppuxl); const y = $('#dBody').scrollTop; ppuOpenExcess(ppuExcCode, true); $('#dBody').scrollTop = y; });
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-ppuiib]'))) return ppuIIBPreview(PPU_IIB.itens.map(i => ({ ...i })), PPU_IIB.arquivo);
+  if ((b = e.target.closest('[data-ppuiibok]'))) return ppuIIBApply();
+  if ((b = e.target.closest('[data-ppuiibno]'))) { ppuIIBDraft = null; return closeDrawer(); }
+  if ((b = e.target.closest('[data-ppuexc]'))) return ppuOpenExcess(b.dataset.ppuexc);
+  if ((b = e.target.closest('[data-ppuxsug]'))) { ppuExcSuggest(b.dataset.ppuxsug); return ppuOpenExcess(b.dataset.ppuxsug, true); }
+  if ((b = e.target.closest('[data-ppuxnone]'))) { ppuExcSel = new Set(); return ppuOpenExcess(b.dataset.ppuxnone, true); }
+  if ((b = e.target.closest('[data-ppuxgo]'))) return ppuExcExec(b.dataset.ppuxgo);
+});
 // ---------- Excel ----------
 function ppuDl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 function ppuXlsxAll() {
@@ -5402,7 +5623,7 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('[data-ppuit]'))) return ppuOpenItem(b.dataset.ppuit);
 });
 
-function renderAll() { if (!BASE) return; ppuCache = null; if ($('#v-ppu').classList.contains('on')) renderPpu(); renderWho(); renderPending(); renderPainel(); renderEstrutura(); renderLinhas(); renderVisual(); renderHist(); renderUsers(); renderBaseInfo(); renderSite(); renderProg(); renderLen(); renderPv(); renderRz(); if (isAdmin()) renderFin(); ['previsao', 'realizada', 'financeiro'].forEach(renderJt); renderScopeUi(); if ((!isAdmin() && (location.hash === '#usuarios' || location.hash === '#financeiro')) || (!canEdit() && location.hash === '#comprimentos')) go('painel'); }
+function renderAll() { if (!BASE) return; ppuCache = null; if ($('#v-ppu').classList.contains('on')) renderPpu(); else try { const nb = $('#nPpuX'), n = !EQP && ppuItems().length ? ppuCalc().rows.filter(r => r.exc > 0).length : 0; nb.hidden = !n; nb.textContent = n || ''; } catch (e) {} renderWho(); renderPending(); renderPainel(); renderEstrutura(); renderLinhas(); renderVisual(); renderHist(); renderUsers(); renderBaseInfo(); renderSite(); renderProg(); renderLen(); renderPv(); renderRz(); if (isAdmin()) renderFin(); ['previsao', 'realizada', 'financeiro'].forEach(renderJt); renderScopeUi(); if ((!isAdmin() && (location.hash === '#usuarios' || location.hash === '#financeiro')) || (!canEdit() && location.hash === '#comprimentos')) go('painel'); }
 
 document.body.classList.add('locked');
 boot();
