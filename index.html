@@ -14,7 +14,7 @@
 <!-- PPT-DADOS v8 (16/11/2026): gráficos da apresentação com planilha de dados embutida (Editar dados funciona no PowerPoint) -->
 <!-- PPT v11 (23/11/2026): com modelo antigo salvo no painel, os slides de tubulação são montados no layout da S72 (2 imagens; gráfico SOP em imagem) e o aviso diz qual modelo está salvo -->
 <!-- PPT v10 (21/11/2026): modelo SEM72 — fotos ocupam o quadro do modelo (mesmo recorte), 2ª imagem no slide de tubulação, gráfico SOP sem título preenchendo o quadro, % executado sem casas -->
-<!-- PPT v9 (21/11/2026): DATA do topo = segunda-feira da semana seguinte à capa, datas das áreas mantidas, sem linhas NÃO CADASTRADAS NO CT / NÃO DEFINIDO, total fixo 26.790,83 m, gráfico SOP em imagem; visual v3 -->
+<!-- PPT v9 (21/11/2026): DATA do topo = segunda-feira da semana seguinte à capa, datas das áreas mantidas, sem linhas NÃO CADASTRADAS NO CT / NÃO DEFINIDO, total fixo 26.790,83 m (07/12/2026: 26.936,31 m), gráfico SOP em imagem; visual v3 -->
 <!-- BASE-MODELO v3 (10/11/2026): Baixar base (modelo .xlsx) em Linhas e em Usuários > Base do escopo; atualização da base protegendo linhas medidas -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1610,7 +1610,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
 /* ============ configuração ============ */
 const API_URL = 'https://bold-night-0842.talisonc-martins91.workers.dev'; // URL do Worker
 const TZ = 'America/Recife';
-const APP_BUILD = '03/12/2026 09:40'; // versão deste arquivo
+const APP_BUILD = '07/12/2026 08:35'; // versão deste arquivo
 const TOKEN_KEY = 'ti_isol_token';
 
 /* ============ base do escopo ============ */
@@ -3311,7 +3311,7 @@ const PPT_EXCL = /\bNAO\s*-?\s*(CADASTRAD|DEFINID)|\bINDEFINID|\bSEM\s+CT\b/;
 const pptExcl = x => [x.sop, x.sub, x.sth].some(v => PPT_EXCL.test(pptNorm(v)));
 const pptRows = () => R.filter(x => !pptExcl(x));
 // metragem total do escopo de tubulação no resumo da apresentação (fixa)
-const PPT_TOTAL_M = 26790.83;
+const PPT_TOTAL_M = 26936.31;
 function sopStats() {
   const m = new Map();
   for (const x of pptRows()) { const o = m.get(x.sop) || { sop: x.sop, tm: 0, ex: 0 }; o.tm += x.m; o.ex += exSaved(x); m.set(x.sop, o); }
