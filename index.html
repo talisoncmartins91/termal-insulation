@@ -5017,7 +5017,11 @@ const ppuIt = c => ppuItems().find(i => i.code === c) || null;
 const ppuPU = c => { const it = ppuIt(c); if (it && Number(it.pu)) return Number(it.pu); const v = fin.prices && fin.prices[c]; return v == null ? 0 : Number(v); };
 const ppuUn = c => (ppuIt(c) || {}).un || 'm';
 const ppuQt = (v, c) => `${f2(v)} ${esc(ppuUn(c))}`;
-const ppuLastStored = () => Object.keys((PPU() || {}).meses || {}).sort().pop() || null;
+// mês gravado que conta como fechado: fechado pelo painel, ou EAC com algum consumo
+// (a planilha EAC traz colunas de meses futuros zeradas; elas não podem "fechar" o mês e esconder a previsão)
+const ppuHas = m => !!m && (m.fonte === 'painel' || Object.values(m.q || {}).some(v => Math.abs(Number(v) || 0) > 0.0005));
+const ppuStoredKeys = () => { const M = (PPU() || {}).meses || {}; return Object.keys(M).filter(k => ppuHas(M[k])).sort(); };
+const ppuLastStored = () => ppuStoredKeys().pop() || null;
 const ppuSrcChip = s => s === 'EAC' ? '<span class="ppu-src eac">EAC</span>' : s === 'fechado' ? '<span class="ppu-src fech">FECHADO</span>' : '<span class="ppu-src ab">PROGRAMADO</span>';
 const ppuSrcTxt = s => s === 'EAC' ? 'Fechamento EAC importado' : s === 'fechado' ? 'Fechado pelo painel' : 'Programado · Previsão de medição';
 // consumo do mês pela Previsão de medição (metros previstos de cada linha/spool, agrupados pelo item PPU da linha)
@@ -5032,7 +5036,7 @@ function ppuLive(per) {
 }
 function ppuMonths() {
   const P = PPU() || {}, M = P.meses || {}, out = [], last = ppuLastStored();
-  for (const k of Object.keys(M).sort()) { const m = M[k] || {}; out.push({ k, src: m.fonte === 'painel' ? 'fechado' : 'EAC', q: m.q || {}, v: m.v || {}, info: m, det: m.linhas || null }); }
+  for (const k of ppuStoredKeys()) { const m = M[k] || {}; out.push({ k, src: m.fonte === 'painel' ? 'fechado' : 'EAC', q: m.q || {}, v: m.v || {}, info: m, det: m.linhas || null }); }
   {
     buildHIdx(); buildMedIdx();
     for (const k of medPeriods()) {
@@ -5142,6 +5146,9 @@ function renderPpu() {
   }
   const C = ppuCalc(), rows = C.rows, months = C.months, imp = (P.imp || []).filter(i => !i.tipo).slice(-1)[0], iib = (P.imp || []).filter(i => i.tipo).slice(-1)[0];
   $('#ppuInfo').innerHTML = (imp ? `Último fechamento EAC importado: <b>${esc(imp.meses && imp.meses.length ? perShort(imp.meses[imp.meses.length - 1]) : '')}</b> · ${when(imp.at)} por ${esc(imp.by || '')}` : '') + (iib ? `${imp ? '<br>' : ''}Quantidades do contrato: <b>${esc(iib.arquivo || '')}</b> · ${when(iib.at)} por ${esc(iib.by || '')}` : '');
+  // previsão gravada em meses já fechados (EAC ou painel) não entra no programado: avisa
+  { buildHIdx(); buildMedIdx(); const last = ppuLastStored(), hid = last ? Object.keys(med.forecasts || {}).filter(k => k <= last && Object.keys(med.forecasts[k] || {}).length && Object.keys(ppuLive(k).q).length).sort() : [];
+    if (hid.length) $('#ppuInfo').insertAdjacentHTML('beforeend', `<br><span style="color:var(--danger)">A previsão de ${hid.map(perShort).join(', ')} não entra no programado: ${hid.length === 1 ? 'esse mês já está fechado' : 'esses meses já estão fechados'} no extrato (até ${perShort(last)}).</span>`); }
   const sum = k => rows.reduce((t, r) => t + (r[k] || 0), 0);
   const U = PPU_U(), mRows = rows, sm = k => mRows.reduce((t, r) => t + (r[k] || 0), 0);
   const open = months.filter(m => m.src === 'aberto'), nCons = rows.filter(r => r.cq > 0.0005).length, nWarn = rows.filter(r => r.st >= 2).length;
@@ -5303,7 +5310,7 @@ async function ppuClose(k) {
 }
 async function ppuReopen(k) {
   const P = PPU(); if (!P || !P.meses || !P.meses[k] || P.meses[k].fonte !== 'painel') return;
-  const later = Object.keys(P.meses).filter(x => x > k);
+  const later = ppuStoredKeys().filter(x => x > k);
   if (later.length) return toast(`Reabra antes ${later.map(perShort).join(', ')}: só dá para reabrir o último mês fechado.`, true);
   if (!confirm(`Reabrir ${perShort(k)}? O mês volta a somar pelo que estiver na Previsão de medição.`)) return;
   try { await ppuSave(P2 => { delete P2.meses[k]; }); toast(`${perShort(k)} reaberto.`); closeDrawer(); }
@@ -5366,7 +5373,10 @@ async function ppuImport(file) {
   const keep = new Set(mine.map(i => i.code));
   for (const k in d.meses) for (const o of [d.meses[k].q, d.meses[k].v]) for (const c in o) if (!keep.has(c)) delete o[c];
   d.itens = mine;
-  const ks = Object.keys(d.meses).sort(), P = PPU() || {}, M = P.meses || {};
+  // descarta os meses zerados depois do último mês com consumo (colunas futuras da planilha)
+  let ks = Object.keys(d.meses).sort();
+  while (ks.length > 1 && !ppuHas({ fonte: 'EAC', q: d.meses[ks[ks.length - 1]].q })) ks.pop();
+  const P = PPU() || {}, M = P.meses || {};
   const totQ = ks.reduce((t, k) => t + Object.values(d.meses[k].q).reduce((a, b) => a + b, 0), 0), totV = ks.reduce((t, k) => t + Object.values(d.meses[k].v).reduce((a, b) => a + b, 0), 0);
   const repl = ks.filter(k => M[k] && M[k].fonte === 'painel'), contr = d.itens.reduce((t, i) => t + i.qtd * i.pu, 0);
   const later = Object.keys(M).filter(k => k > ks[ks.length - 1] && M[k].fonte === 'painel');
