@@ -1423,6 +1423,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
             <label><span id="baseFileL">Arquivo da base (base_escopo.json)</span><input class="input" type="file" id="baseFile" accept=".json,application/json,.xlsx"></label>
             <div class="err" id="baseErr"></div>
             <div><button class="btn" id="btTpl" type="button" title="Planilha com a base atual (linhas e spools) para preencher os dados novos">Baixar base (modelo .xlsx)</button> <button class="btn primary" id="baseGo">Atualizar base</button> <span class="muted">Antes de gravar, o painel compara com a base atual: linhas já medidas são mantidas e as alterações aparecem num relatório.</span></div>
+            <div class="m-noeq" style="border-top:1px solid var(--line2);padding-top:12px;margin-top:4px"><button class="btn primary" id="ppfGo" type="button" title="Confere o item PPU de cada linha pela espessura e pelo diâmetro e corrige a base, as medições e o extrato">Corrigir item PPU das linhas</button> <span class="muted">Sugere o item PPU de cada linha pela espessura e pelo diâmetro (Anexo IIB). Você confere, ajusta e grava; medições, previsões, Financeiro e Itens de PPU passam a usar o item corrigido.</span></div>
             <div class="m-noeq" style="border-top:1px solid var(--line2);padding-top:12px;margin-top:4px"><button class="btn" id="mdGo" type="button" title="Lê a planilha Situação Geral de Spools (ControlTUB) e grava o diâmetro de cada spool">Diâmetros pelo Mapa de Spools</button><input type="file" id="mdFile" accept=".xlsx" hidden> <span class="muted">Envie a planilha <b>Situação Geral de Spools</b> do ControlTUB (aba Mapa de Spools). O painel pega o Ø de cada spool pela Linha + Spool e grava só o diâmetro, sem mexer em comprimento, avanço ou medição.</span></div>
           </div>
         </div>
@@ -1535,6 +1536,21 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
     <div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><div class="muted" style="font-size:12.5px">Atualizar base do escopo</div><h3 id="bmT">Comparação com a base atual</h3><p id="bmSub" style="margin:2px 0 12px"></p></div><button class="btn ghost" id="bmClose" aria-label="Fechar">✕</button></div>
     <div id="bmBody"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px"><button class="btn" id="bmXlsx">Baixar relatório (Excel)</button><button class="btn" id="bmCancel">Cancelar</button><button class="btn primary" id="bmGo">Confirmar e atualizar a base</button></div>
+  </div>
+</div>
+
+<div class="modal" id="ppfModal" role="dialog" aria-modal="true" aria-labelledby="ppfT">
+  <div class="box wide" style="width:min(1180px,100%);max-height:94vh;overflow:auto">
+    <div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><div class="muted" style="font-size:12.5px">Base do escopo · Tubulação</div><h3 id="ppfT">Corrigir item PPU das linhas</h3><p class="muted" style="margin:2px 0 10px;font-size:13px">Sugestão pelo Anexo IIB: espessura (≤ 51 mm → 4.3.5.12 · 51 a 89 mm → 4.3.5.13 · ≥ 102 mm → 4.3.5.14) e diâmetro (≤ 1 1/2" → .1 · 2" a 6" → .2 · 8" a 12" → .3 · acima de 12" → .4). Nada é gravado até você clicar em Gravar.</p></div><button class="btn ghost" id="ppfClose" aria-label="Fechar">✕</button></div>
+    <div id="ppfSum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px"></div>
+    <div class="filters" style="padding:0;margin-bottom:8px">
+      <input class="input" id="ppfQ" type="search" placeholder="Buscar linha ou SOP" style="flex:1;min-width:200px">
+      <select class="input" id="ppfShow"><option value="chg">Vão mudar</option><option value="unk">Sem sugestão (escolher à mão)</option><option value="mix">Spools com Ø de faixas diferentes</option><option value="same">Já corretas</option><option value="all">Todas as linhas</option></select>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="ppfPyro"> Somar a espessura do Pyrogel</label>
+    </div>
+    <div class="tbl-wrap" style="max-height:52vh;overflow:auto"><table><thead><tr><th><input type="checkbox" id="ppfAll" aria-label="Marcar todas as filtradas"></th><th>Linha</th><th>SOP</th><th class="num">Metros</th><th>Ø</th><th class="num">Esp. (mm)</th><th>Medida?</th><th>PPU atual</th><th>PPU correto</th><th>Observação</th></tr></thead><tbody id="ppfBody"></tbody></table></div>
+    <div class="pager" id="ppfPager"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;align-items:center"><span class="muted" id="ppfN" style="margin-right:auto;font-size:13px"></span><button class="btn" id="ppfXlsx">Baixar para conferir (Excel)</button><button class="btn" id="ppfCancel">Cancelar</button><button class="btn primary" id="ppfSave">Gravar correção</button></div>
   </div>
 </div>
 
@@ -2755,9 +2771,137 @@ async function sendBase(file, errEl) {
   }
   // mantém o contrato e o extrato dos itens de PPU, que ficam gravados na base atual
   try { const cur = await api('/base'); if (cur.base && cur.base.ppu && !b.ppu) b.ppu = cur.base.ppu; } catch (e) {}
+  // meses fechados pelo painel: o consumo de cada linha passa para o item PPU que ela tem na base nova
+  try { if (b.ppu) ppuRegroupClosed(b.ppu, b.rows); } catch (e) { console.error(e); }
   try { await api('/base', { method: 'POST', body: { base: b } }); return true; }
   catch (e) { errEl.textContent = e.message; return false; }
 }
+/* ============ correção do item PPU das linhas (tubulação) ============ */
+// Refaz os meses fechados pelo painel com o item PPU atual de cada linha (as linhas do fechamento ficam gravadas).
+// Meses do fechamento EAC não mudam: são os números do cliente.
+function ppuRegroupClosed(P, rows) {
+  const code = v => String(v ?? '').trim().replace(/^[A-Za-z]+-/, ''), lc = new Map(rows.map(r => [String(r[0]).trim(), code(r[5])]));
+  const pu = c => { const it = (P.itens || []).find(i => i.code === c); if (it && Number(it.pu)) return Number(it.pu); const v = fin.prices && fin.prices[c]; return v == null ? 0 : Number(v); };
+  const changed = [];
+  for (const [k, m] of Object.entries(P.meses || {})) {
+    if (!m || m.fonte !== 'painel' || !Array.isArray(m.linhas) || !m.linhas.length) continue;
+    let moved = false; const q = {};
+    m.linhas = m.linhas.map(d => { const nc = lc.get(String(d[1]).trim()) || d[0]; if (nc !== d[0]) moved = true; q[nc] = (q[nc] || 0) + (Number(d[2]) || 0); return [nc, ...d.slice(1)]; });
+    if (!moved) continue;
+    const r3 = v => Math.round(v * 1000) / 1000, r2 = v => Math.round(v * 100) / 100, v = {};
+    for (const c in q) { q[c] = r3(q[c]); v[c] = r2(q[c] * pu(c)); }
+    m.q = q; m.v = v; m.recalc = { at: new Date().toISOString(), by: me ? me.name || me.username : '', motivo: 'item PPU das linhas corrigido' };
+    changed.push(k);
+  }
+  return changed.sort();
+}
+// diâmetro em polegadas: 10 · 1.1/2 · 1 1/2 · 3/4 · 1.5
+function ppfDiamN(d) {
+  const t = normDiam(d); let m;
+  if ((m = t.match(/^(\d+)\.(\d+)\/(\d+)$/))) return +m[1] + m[2] / m[3];
+  if ((m = t.match(/^(\d+)\/(\d+)$/))) return m[1] / m[2];
+  const n = parseNum(t); return n == null ? null : n;
+}
+// espessura em mm; "50+38" (camadas) soma
+function ppfEspN(v) {
+  const t = String(v ?? '').trim(); if (!t) return null;
+  const n = parseNum(t); if (n != null) return n;
+  const a = (t.match(/\d+(?:[.,]\d+)?/g) || []).map(x => Number(x.replace(',', '.')));
+  if (!a.length) return null;
+  return /\+/.test(t) ? a.reduce((s, x) => s + x, 0) : a[0];
+}
+const ppfGrpE = e => e == null ? null : e <= 51 + 1e-9 ? 12 : e <= 89 + 1e-9 ? 13 : e >= 102 - 1e-9 ? 14 : null;
+const ppfGrpD = d => d == null ? null : d <= 1.5 + 1e-9 ? 1 : d >= 2 - 1e-9 && d <= 6 + 1e-9 ? 2 : d >= 8 - 1e-9 && d <= 12 + 1e-9 ? 3 : d > 12 + 1e-9 ? 4 : null;
+let ppf = null;   // { rows, pick: Map(line -> código escolhido), on: Set(line), page }
+function ppfCodes() {
+  const a = (PPU() && Array.isArray(PPU().itens) ? PPU().itens.filter(ppuMine) : []).map(i => i.code);
+  return a.length ? a : PPU_IIB.itens.map(i => i.code);
+}
+function ppfBuild() {
+  buildHIdx(); buildMedIdx();
+  const usePy = $('#ppfPyro').checked, codes = new Set(ppfCodes());
+  const pref = (() => { const m = new Map(); for (const x of R) { const p = (String(x.ppu || '').match(/^[A-Za-z]+-/) || [''])[0]; m.set(p, (m.get(p) || 0) + 1); } return [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'B-'; })();
+  return R.map(x => {
+    const esp0 = ppfEspN(x.esp), py = ppfEspN(x.pyro), e = esp0 == null ? null : esp0 + (usePy && py ? py : 0);
+    const d = ppfDiamN(x.diam), ge = ppfGrpE(e), gd = ppfGrpD(d), obs = [];
+    if (e == null) obs.push('sem espessura na base'); else if (ge == null) obs.push(`espessura ${f1(e)} mm fora das faixas do contrato`);
+    if (d == null) obs.push('sem diâmetro na base'); else if (gd == null) obs.push(`Ø ${diamTxt(x.diam)} fora das faixas do contrato`);
+    let sug = ge && gd ? `4.3.5.${ge}.${gd}` : null;
+    if (sug && !codes.has(sug)) { obs.push(`item ${sug} não está no contrato`); sug = null; }
+    const sg = new Set((x.sps || []).filter(sp => sp.diamOwn).map(sp => ppfGrpD(ppfDiamN(sp.diamOwn))).filter(v => v != null));
+    const mix = sg.size > 1;
+    if (mix) obs.push(`spools com Ø de faixas diferentes (${[...new Set(x.sps.filter(sp => sp.diamOwn).map(sp => diamTxt(sp.diamOwn)))].join(', ')}); vale o Ø da linha`);
+    const cur = ppuCode(x);
+    return { x, e, d, cur, sug, mix, obs: obs.join(' · '), med: bmMeasured(x), pref };
+  });
+}
+function ppfState(r) { const c = ppf.pick.get(r.x.line) ?? r.sug; return !c ? 'unk' : c === r.cur ? 'same' : 'chg'; }
+function ppfRender() {
+  const q = $('#ppfQ').value.trim().toLowerCase(), show = $('#ppfShow').value;
+  const st = r => ppfState(r), cnt = k => ppf.rows.filter(r => st(r) === k).length, codes = ppfCodes();
+  const nOn = ppf.rows.filter(r => ppf.on.has(r.x.line) && st(r) === 'chg').length, mOn = ppf.rows.filter(r => ppf.on.has(r.x.line) && st(r) === 'chg').reduce((t, r) => t + r.x.m, 0);
+  const curCnt = new Map(); for (const r of ppf.rows) curCnt.set(r.cur, (curCnt.get(r.cur) || 0) + 1);
+  const top = [...curCnt.entries()].sort((a, b) => b[1] - a[1])[0];
+  $('#ppfSum').innerHTML = `<div class="bm-k${cnt('chg') ? ' bad' : ''}"><b>${f0(cnt('chg'))}</b>linhas com item PPU a corrigir</div><div class="bm-k"><b>${f0(cnt('same'))}</b>linhas já corretas</div><div class="bm-k${cnt('unk') ? ' bad' : ''}"><b>${f0(cnt('unk'))}</b>sem sugestão (escolher à mão)</div><div class="bm-k"><b>${f0(ppf.rows.filter(r => r.mix).length)}</b>com spools de faixas de Ø diferentes</div>${top ? `<div class="bm-k"><b>${f0(top[1])}</b>linhas hoje no item ${esc(top[0])}</div>` : ''}`;
+  const list = ppf.rows.filter(r => (!q || (r.x.line + ' ' + r.x.sop).toLowerCase().includes(q)) && (show === 'all' || (show === 'mix' ? r.mix : st(r) === show)));
+  const PG = 200, pages = Math.max(1, Math.ceil(list.length / PG)); ppf.page = Math.min(ppf.page, pages - 1);
+  const page = list.slice(ppf.page * PG, ppf.page * PG + PG); ppf.vis = list;
+  $('#ppfBody').innerHTML = page.map(r => { const c = ppf.pick.get(r.x.line) ?? r.sug ?? '', s = st(r);
+    return `<tr class="${s === 'chg' ? 'changed' : ''}"><td>${s === 'chg' ? `<input type="checkbox" data-ppfon="${esc(r.x.line)}" ${ppf.on.has(r.x.line) ? 'checked' : ''}>` : ''}</td><td>${esc(r.x.line)}</td><td>${esc(r.x.sop)}</td><td class="num">${f2(r.x.m)}</td><td>${esc(diamTxt(r.x.diam))}</td><td class="num">${r.e == null ? '—' : f1(r.e)}</td><td>${r.med ? '<span class="tag s2">Medida</span>' : '<span class="muted">—</span>'}</td><td>${esc(r.cur)}</td>
+      <td><select class="input" data-ppfpk="${esc(r.x.line)}" style="padding:4px 6px;min-width:120px"><option value="">— escolher —</option>${codes.map(k => `<option value="${k}"${k === c ? ' selected' : ''}>${k}${k === r.sug ? ' (sugerido)' : ''}</option>`).join('')}</select></td><td style="white-space:normal;min-width:200px;font-size:12px" class="muted">${esc(r.obs)}</td></tr>`; }).join('') || `<tr><td colspan="10" class="muted" style="padding:14px">Nenhuma linha nesta visão.</td></tr>`;
+  $('#ppfAll').checked = list.filter(r => st(r) === 'chg').length > 0 && list.filter(r => st(r) === 'chg').every(r => ppf.on.has(r.x.line));
+  $('#ppfPager').innerHTML = `<span>${f0(list.length)} linhas</span><span class="spacer"></span><button class="btn sm" id="ppfPrev" ${ppf.page ? '' : 'disabled'}>Anterior</button><span>Página ${ppf.page + 1} de ${pages}</span><button class="btn sm" id="ppfNext" ${ppf.page < pages - 1 ? '' : 'disabled'}>Próxima</button>`;
+  $('#ppfPrev').onclick = () => { ppf.page--; ppfRender(); }; $('#ppfNext').onclick = () => { ppf.page++; ppfRender(); };
+  $('#ppfN').textContent = nOn ? `${f0(nOn)} ${nOn === 1 ? 'linha marcada' : 'linhas marcadas'} para corrigir · ${f2(mOn)} m` : 'Nenhuma linha marcada para corrigir.';
+  $('#ppfSave').disabled = !nOn;
+}
+function ppfOpen() {
+  if (!isAdmin()) return; if (EQP) return toast('A correção pelo diâmetro e espessura é da tubulação.', true);
+  if (!BASE || !R.length) return toast('A base ainda não carregou.', true);
+  ppf = { rows: [], pick: new Map(), on: new Set(), page: 0 };
+  ppf.rows = ppfBuild();
+  for (const r of ppf.rows) if (r.sug && r.sug !== r.cur) ppf.on.add(r.x.line);
+  $('#ppfShow').value = ppf.rows.some(r => r.sug && r.sug !== r.cur) ? 'chg' : 'all';
+  ppfRender(); $('#ppfModal').classList.add('on');
+}
+const ppfCloseM = () => { $('#ppfModal').classList.remove('on'); };
+$('#ppfGo').onclick = ppfOpen;
+$('#ppfClose').onclick = $('#ppfCancel').onclick = ppfCloseM;
+$('#ppfQ').addEventListener('input', () => { ppf.page = 0; ppfRender(); });
+$('#ppfShow').onchange = () => { ppf.page = 0; ppfRender(); };
+$('#ppfPyro').onchange = () => { const old = ppf.rows; ppf.rows = ppfBuild(); for (const r of ppf.rows) { const o = old.find(z => z.x === r.x); if (r.sug && r.sug !== r.cur && !(o && o.sug && o.sug !== o.cur)) ppf.on.add(r.x.line); } ppfRender(); };
+$('#ppfBody').addEventListener('change', e => {
+  const c = e.target.closest('[data-ppfon]'); if (c) { c.checked ? ppf.on.add(c.dataset.ppfon) : ppf.on.delete(c.dataset.ppfon); return ppfRender(); }
+  const s = e.target.closest('[data-ppfpk]'); if (s) { const L = s.dataset.ppfpk; if (s.value) { ppf.pick.set(L, s.value); ppf.on.add(L); } else ppf.pick.delete(L); return ppfRender(); }
+});
+$('#ppfAll').onchange = e => { for (const r of ppf.vis || []) if (ppfState(r) === 'chg') e.target.checked ? ppf.on.add(r.x.line) : ppf.on.delete(r.x.line); ppfRender(); };
+$('#ppfXlsx').onclick = () => {
+  const rows = ppf.rows.map(r => { const c = ppf.pick.get(r.x.line) ?? r.sug ?? '', s = ppfState(r);
+    return [r.x.line, r.x.sop, r.x.m, diamTxt(r.x.diam), r.e == null ? '' : r.e, r.med ? 'Sim' : 'Não', r.cur, c, s === 'chg' ? (ppf.on.has(r.x.line) ? 'Corrigir' : 'Não marcada') : s === 'same' ? 'Correta' : 'Sem sugestão', r.obs]; });
+  const blob = XL.book('Item PPU', [34, 16, 12, 10, 12, 10, 16, 16, 16, 70], ['LINHA', 'SOP', 'METROS', 'DIÂMETRO', 'ESPESSURA (mm)', 'MEDIDA', 'PPU ATUAL', 'PPU CORRETO', 'SITUAÇÃO', 'OBSERVAÇÃO'], rows, { 2: 2 });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Correcao_item_PPU_${new Date().toISOString().slice(0, 10)}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#ppfSave').onclick = async () => {
+  const ch = new Map(); for (const r of ppf.rows) if (ppf.on.has(r.x.line) && ppfState(r) === 'chg') ch.set(r.x.line, r.pref + (ppf.pick.get(r.x.line) ?? r.sug));
+  if (!ch.size) return;
+  const nMed = ppf.rows.filter(r => ch.has(r.x.line) && r.med).length;
+  if (!confirm(`Corrigir o item PPU de ${f0(ch.size)} ${ch.size === 1 ? 'linha' : 'linhas'}${nMed ? ` (${f0(nMed)} já medidas)` : ''}?\n\nO que muda junto:\n• Medições anteriores, medições realizadas e previsões passam a contar no item corrigido (Financeiro, Excel da previsão, Itens de PPU).\n• Meses fechados pelo painel no extrato dos Itens de PPU são refeitos com o item novo de cada linha.\n• Meses do fechamento EAC não mudam (são os números do cliente).\n\nO avanço, os comprimentos e os % medidos não mudam.`)) return;
+  const btn = $('#ppfSave'); btn.disabled = true; btn.textContent = 'Gravando…';
+  try {
+    const cur = await api('/base'), b = JSON.parse(JSON.stringify(cur.base)); let n = 0;
+    for (const r of b.rows) { const nv = ch.get(String(r[0]).trim()); if (nv != null && String(r[5] ?? '').trim() !== nv) { r[5] = nv; n++; } }
+    const meses = b.ppu ? ppuRegroupClosed(b.ppu, b.rows) : [];
+    b.ppuFix = (b.ppuFix || []).concat([{ at: new Date().toISOString(), by: me ? me.name || me.username : '', linhas: n, meses }]).slice(-50);
+    await api('/base', { method: 'POST', body: { base: b } });
+    const fresh = await api('/base');
+    BASE_INFO = { updated_at: fresh.updated_at, updated_by: fresh.updated_by };
+    initBase(fresh.base); medIdx = null; hIdxSrc = null; ppuCache = null; renderAll();
+    ppfCloseM();
+    toast(`Item PPU corrigido em ${f0(n)} ${n === 1 ? 'linha' : 'linhas'}.${meses.length ? ` Meses fechados refeitos: ${meses.map(perShort).join(', ')}.` : ''}`);
+  } catch (e) { toast('Não foi possível gravar: ' + e.message, true); }
+  finally { btn.textContent = 'Gravar correção'; btn.disabled = false; }
+};
+
 /* ============ base nova (tubulação): mescla protegendo as linhas já medidas ============ */
 // Linha medida = algum spool (ou a linha) tem medição anterior (executado na base) ou medição realizada pelo painel.
 // Medidas: ficam como estão (comprimento, spools, SOP/SUBSOP/STH). Demais: recebem a base nova (mesmo com avanço).
@@ -2771,7 +2915,7 @@ function bmMerge(nb) {
   const dS = dict(out.sops, new Map()), dU = dict(out.subs, new Map()), dT = dict(out.sths, new Map());
   const push = (r, src, sps) => { const row = r.slice(); row[6] = dS(src.sops[r[6]]); row[7] = dU(src.subs[r[7]]); row[8] = dT(src.sths[r[8]]); out.spools[out.rows.length] = (sps || []).map(a => a.slice()); out.rows.push(row); };
   const spOf = (b, i) => ((b.spools && b.spools[i]) || []).filter(a => a && a[0]);
-  const rep = { alert: [], keptOk: 0, upd: [], same: 0, add: [], rem: [], edited: [] };
+  const rep = { alert: [], keptOk: 0, upd: [], same: 0, add: [], rem: [], edited: [], ppu: [] };
   const newIdx = new Map(); nb.rows.forEach((r, i) => newIdx.set(String(r[0]).trim(), i));
   const oldIdx = new Map(); BASE.rows.forEach((r, i) => oldIdx.set(String(r[0]).trim(), i));
   const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
@@ -2790,8 +2934,12 @@ function bmMerge(nb) {
     const line = String(r[0]).trim(), oi = oldIdx.get(line), x = oi == null ? null : R[oi];
     if (!x) { push(r, nb, spOf(nb, i)); rep.add.push({ line, sop: nb.sops[r[6]], mNew: r2(r[1]) }); return; }
     const oR = BASE.rows[oi], d = spDiff(spOf(BASE, oi), spOf(nb, i)), dm = r2(r[1]) - r2(oR[1]), changed = Math.abs(dm) > 0.005 || !!d.txt;
+    // item PPU: vale o da base nova, mesmo em linha já medida (o comprimento e os spools continuam protegidos)
+    const pOld = String(oR[5] ?? '').trim(), pNew = String(r[5] ?? '').trim(), pChg = !!pNew && pNew !== pOld;
+    if (pChg) rep.ppu.push({ line, sop: x.sop, mOld: r2(oR[1]), mCur: r2(x.m), mNew: r2(r[1]), dif: null, obs: `${pOld || '(vazio)'} → ${pNew}${bmMeasured(x) ? ' · linha medida: medições recalculadas com o item novo' : ''}` });
     if (bmMeasured(x)) {
-      push(oR, BASE, withDiam(spOf(BASE, oi), spOf(nb, i)));
+      const keep = oR.slice(); if (pChg) keep[5] = pNew;
+      push(keep, BASE, withDiam(spOf(BASE, oi), spOf(nb, i)));
       if (changed) rep.alert.push({ line, sop: x.sop, mOld: r2(oR[1]), mCur: r2(x.m), mNew: r2(r[1]), dif: r2(dm), obs: d.txt || 'comprimento da linha alterado' });
       else rep.keptOk++;
       return;
@@ -2812,7 +2960,7 @@ function bmMerge(nb) {
   return { base: out, rep };
 }
 function bmReportXlsx(rep, file) {
-  const T = [['Medida com alteração (mantida)', rep.alert], ['Comprimento atualizado', rep.upd], ['Comprimento editado no painel', rep.edited], ['Linha nova', rep.add], ['Linha removida', rep.rem]];
+  const T = [['Item PPU corrigido', rep.ppu || []], ['Medida com alteração (mantida)', rep.alert], ['Comprimento atualizado', rep.upd], ['Comprimento editado no painel', rep.edited], ['Linha nova', rep.add], ['Linha removida', rep.rem]];
   const rows = [];
   for (const [t, a] of T) for (const o of a) rows.push([t, o.line, o.sop || '', o.mOld ?? null, o.mCur ?? null, o.mNew ?? null, o.dif ?? null, o.obs || '']);
   const blob = XL.book('Comparacao da base', [32, 34, 16, 18, 18, 18, 14, 80], ['TIPO', 'LINHA', 'SOP', 'COMP. BASE ATUAL (m)', 'COMP. NO PAINEL (m)', 'COMP. BASE NOVA (m)', 'DIFERENÇA (m)', 'OBSERVAÇÃO'], rows, { 3: 2, 4: 2, 5: 2, 6: 2 });
@@ -2832,13 +2980,15 @@ function bmAsk(rep, nb) {
         <div class="bm-k"><b>${f0(rep.add.length)}</b>linhas novas</div>
         <div class="bm-k${remAv ? ' bad' : ''}"><b>${f0(rep.rem.length)}</b>linhas que saem${remAv ? ` (${remAv} com avanço)` : ''}</div>
         <div class="bm-k"><b>${f0(rep.same)}</b>linhas iguais</div>
+        <div class="bm-k"><b>${f0((rep.ppu || []).length)}</b>linhas com item PPU corrigido</div>
       </div>
       ${rep.alert.length ? `<div class="bm-alert">⚠ ${f0(rep.alert.length)} ${rep.alert.length === 1 ? 'linha já medida mudou' : 'linhas já medidas mudaram'} de comprimento ou de spools na base nova. Elas <b>não serão alteradas</b>: continuam com o comprimento atual para não mexer nas medições. Confira a lista abaixo.</div>` : `<div class="bm-ok">Nenhuma linha medida teve alteração de comprimento na base nova.</div>`}
       ${sec('⚠ Linhas medidas com alteração (mantidas como estão)', rep.alert, true, true)}
       ${sec('Linhas com comprimento editado no painel (o valor editado continua valendo)', rep.edited, !!rep.edited.length, true)}
       ${sec('Linhas que recebem o comprimento novo', rep.upd, false, true)}
       ${sec('Linhas novas', rep.add, false, false)}
-      ${sec('Linhas que saem da base', rep.rem, !!remAv, true)}`;
+      ${sec('Linhas que saem da base', rep.rem, !!remAv, true)}
+      ${sec('Item PPU corrigido (vale também para as linhas já medidas)', rep.ppu || [], false, true)}`;
     $('#bmSub').textContent = `Base nova${nb.emissao ? ' de ' + nb.emissao : ''}: ${f0(nb.rows.length)} linhas. Base resultante: ${f0(rep.total)} linhas.`;
     const done = v => { m.classList.remove('on'); $('#bmGo').onclick = $('#bmCancel').onclick = $('#bmClose').onclick = null; res(v); };
     $('#bmGo').onclick = () => done(true); $('#bmCancel').onclick = $('#bmClose').onclick = () => done(false);
