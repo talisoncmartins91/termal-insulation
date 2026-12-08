@@ -4310,6 +4310,9 @@ async function reloadMed() {
   const md = await api('/med'); med = { forecasts: md.forecasts || {}, reals: md.reals || {} }; medIdx = null; medApi = true;
   fin.forecasts = med.forecasts;
   renderPv(); renderRz(); if (isAdmin()) renderFin();
+  // itens de PPU acompanham a previsão e a medição realizada
+  ppuCache = null;
+  try { if ($('#v-ppu').classList.contains('on')) renderPpu(); else { const nb = $('#nPpuX'), n = !EQP && ppuItems().length ? ppuCalc().rows.filter(r => r.exc > 0).length : 0; nb.hidden = !n; nb.textContent = n || ''; } } catch (e) { console.error(e); }
 }
 async function saveFc(per, changes) {
   // previsão antiga gravada na linha: passa a ser gravada spool a spool
@@ -5022,17 +5025,25 @@ const ppuQt = (v, c) => `${f2(v)} ${esc(ppuUn(c))}`;
 const ppuHas = m => !!m && (m.fonte === 'painel' || Object.values(m.q || {}).some(v => Math.abs(Number(v) || 0) > 0.0005));
 const ppuStoredKeys = () => { const M = (PPU() || {}).meses || {}; return Object.keys(M).filter(k => ppuHas(M[k])).sort(); };
 const ppuLastStored = () => ppuStoredKeys().pop() || null;
-const ppuSrcChip = s => s === 'EAC' ? '<span class="ppu-src eac">EAC</span>' : s === 'fechado' ? '<span class="ppu-src fech">FECHADO</span>' : '<span class="ppu-src ab">PROGRAMADO</span>';
-const ppuSrcTxt = s => s === 'EAC' ? 'Fechamento EAC importado' : s === 'fechado' ? 'Fechado pelo painel' : 'Programado · Previsão de medição';
+const ppuSrcChip = s => s === 'EAC' ? '<span class="ppu-src eac">EAC</span>' : s === 'fechado' ? '<span class="ppu-src fech">FECHADO</span>' : '<span class="ppu-src ab">EM ABERTO</span>';
+const ppuSrcTxt = s => s === 'EAC' ? 'Fechamento EAC importado' : s === 'fechado' ? 'Fechado pelo painel' : 'Em aberto · medição realizada + previsão';
 // consumo do mês pela Previsão de medição (metros previstos de cada linha/spool, agrupados pelo item PPU da linha)
+// consumo do mês em aberto: o que já foi tornado real na medição (medido) + o que ainda está só previsto (programado)
 function ppuLive(per) {
-  const q = {}, det = {};
+  const q = {}, r = {}, a = {}, det = {};
   for (const x of R) {
-    const L = medLine(x, per); if (!(L.prevM > 0.0005)) continue;
-    const c = ppuCode(x); q[c] = (q[c] || 0) + L.prevM;
-    (det[c] = det[c] || []).push([x.line, Math.round(L.prevM * 1000) / 1000, L.fcs.filter(o => o.prevM > 0.0005 && o.it.isSp).map(o => o.it.code).join(', ')]);
+    const L = medLine(x, per); let lr = 0, lp = 0; const sps = [];
+    for (const o of L.its) {
+      const rm = o.realM > 0.0005 ? o.realM : 0;
+      const pm = o.t == null ? 0 : o.it.m * Math.max(0, o.t - Math.max(o.ps, o.e)) / 100;
+      if (rm + pm > 0.0005 && o.it.isSp) sps.push(o.it.code);
+      lr += rm; lp += pm > 0.0005 ? pm : 0;
+    }
+    if (!(lr + lp > 0.0005)) continue;
+    const c = ppuCode(x); r[c] = (r[c] || 0) + lr; a[c] = (a[c] || 0) + lp; q[c] = (q[c] || 0) + lr + lp;
+    (det[c] = det[c] || []).push([x.line, Math.round((lr + lp) * 1000) / 1000, sps.join(', ')]);
   }
-  return { q, det };
+  return { q, r, a, det };
 }
 function ppuMonths() {
   const P = PPU() || {}, M = P.meses || {}, out = [], last = ppuLastStored();
@@ -5043,7 +5054,7 @@ function ppuMonths() {
       if (last && k <= last) continue;
       const L = ppuLive(k); if (!Object.keys(L.q).length) continue;
       const v = {}; for (const c in L.q) v[c] = L.q[c] * ppuPU(c);
-      out.push({ k, src: 'aberto', q: L.q, v, info: null, det: L.det });
+      out.push({ k, src: 'aberto', q: L.q, v, r: L.r, a: L.a, info: null, det: L.det });
     }
   }
   return out.sort((a, b) => a.k.localeCompare(b.k));
@@ -5058,8 +5069,12 @@ function ppuCalc() {
     let fq = 0, fv = 0, aq = 0, av = 0; const pm = {};
     for (const m of months) {
       const q = Number(m.q[it.code] || 0), v = m.v[it.code] != null ? Number(m.v[it.code]) : q * ppuPU(it.code);
-      pm[m.k] = { q, v, src: m.src };
-      if (m.src === 'aberto') { aq += q; av += v; } else { fq += q; fv += v; }
+      if (m.src === 'aberto') {
+        // em aberto: a parte já tornada real conta como medido; o resto da previsão, como programado
+        const rq = Number((m.r || {})[it.code] || 0), pq = Number((m.a || {})[it.code] || 0), pu = ppuPU(it.code);
+        pm[m.k] = { q, v, src: m.src, r: rq, a: pq };
+        fq += rq; fv += rq * pu; aq += pq; av += pq * pu;
+      } else { pm[m.k] = { q, v, src: m.src }; fq += q; fv += v; }
     }
     const tq = Number(it.qtd) || 0, tv = tq * (Number(it.pu) || 0), cq = fq + aq;
     // ritmo: média dos últimos 3 meses fechados
@@ -5187,7 +5202,7 @@ function renderPpu() {
       <div class="panel-h"><div><h2>Consumo por mês</h2><p>Meses do fechamento EAC, meses fechados pelo painel e o que está em aberto na Previsão de medição. Clique numa barra para ver o extrato do mês.</p></div>
         <div class="tools">${adm ? `<div class="jt-sw" role="group" aria-label="Unidade"><button type="button" data-ppumode="q" aria-pressed="${ppuMode === 'q'}">${EQP ? 'Área (m²)' : 'Metros'}</button><button type="button" data-ppumode="v" aria-pressed="${ppuMode === 'v'}">Valor (R$)</button></div>` : ''}</div></div>
       <div class="ppu-chart">${ppuChartSvg(months, m => tot(m), true, 1180)}</div>
-      <div class="ppu-leg"><span><i style="background:#3B5B7A"></i>Fechamento EAC</span><span><i style="background:#6FAE55"></i>Fechado pelo painel</span><span><i style="background:#E8B93A"></i>Programado (Previsão de medição)</span></div>
+      <div class="ppu-leg"><span><i style="background:#3B5B7A"></i>Fechamento EAC</span><span><i style="background:#6FAE55"></i>Fechado pelo painel</span><span><i style="background:#E8B93A"></i>Em aberto (medição realizada + previsão)</span></div>
     </div>
     <div class="panel mt">
       <div class="panel-h"><div><h2>Itens de PPU</h2><p>Contratado, medido, programado e saldo de cada item. Clique no item para abrir o extrato com os detalhes.</p></div></div>
@@ -5239,7 +5254,7 @@ function ppuOpenItem(code) {
     <div class="h4" style="display:flex;align-items:center;gap:8px">Extrato <span class="spacer" style="flex:1"></span><button class="btn sm" data-ppuitx="${esc(code)}">Excel do item</button></div>
     <div class="tbl-wrap"><table class="ppu-ext"><thead><tr><th>Mês</th><th class="num">Consumo (${esc(r.un)})</th>${adm ? '<th class="money">Valor</th>' : ''}<th class="num">Acumulado</th><th class="num">Saldo</th></tr></thead>
       <tbody><tr><td colspan="${adm ? 4 : 3}"><b>Contratado</b></td><td class="num"><b>${f2(r.tq)}</b></td></tr>${lines || `<tr><td colspan="5" class="muted">Sem consumo.</td></tr>`}</tbody></table></div>
-    <p class="muted" style="font-size:12px;margin-top:10px">Meses <b>EAC</b> vêm do fechamento importado; <b>FECHADO</b> foi gravado pelo painel; <b>PROGRAMADO</b> é o que está na Previsão de medição e muda sozinho conforme a previsão avança.</p>`;
+    <p class="muted" style="font-size:12px;margin-top:10px">Meses <b>EAC</b> vêm do fechamento importado; <b>FECHADO</b> foi gravado pelo painel; <b>EM ABERTO</b> soma o que já foi tornado real na Medição realizada (entra como medido) e o que ainda está só na Previsão de medição (entra como programado); muda sozinho.</p>`;
   ppuDrawer('Extrato do item PPU', ppuLb(code), html);
   const last = [...C.months].reverse().find(m => r.pm[m.k].q > 0.0005) || C.months[C.months.length - 1];
   if (last) ppuItemMonth(code, last.k); else { const d = $('#ppuItDet'); if (d) d.hidden = true; }
@@ -5251,14 +5266,14 @@ function ppuItemMonth(code, k) {
   const ch = $('#ppuItChart'); if (ch) ch.innerHTML = ppuChartSvg(C.months, mm => ppuMode === 'v' && adm ? r.pm[mm.k].v : r.pm[mm.k].q, mm => `data-ppuitm="${esc(code)}|${mm.k}"`, 760, k);
   let acc = 0; for (const mm of C.months) { acc += r.pm[mm.k].q; if (mm.k === k) break; }
   const det = (m.det ? (Array.isArray(m.det) ? m.det.filter(d => d[0] === code).map(d => d.slice(1)) : (m.det[code] || [])) : []).slice().sort((a, b) => b[1] - a[1]);
-  const lbl = m.src === 'aberto' ? 'Programado' : 'Medido';
+  const lbl = m.src === 'aberto' ? 'Consumo' : 'Medido';
   const lines = m.src === 'EAC' ? `<p class="muted" style="margin:6px 0 0;font-size:12.5px">Mês do fechamento EAC: o arquivo traz o total do item no mês, sem o detalhe por linha${m.info && m.info.arquivo ? ` (${esc(m.info.arquivo)})` : ''}.</p>`
     : det.length ? `<div style="font-size:12px;color:var(--muted);margin-top:8px">${f0(det.length)} ${det.length === 1 ? 'linha' : 'linhas'} ${m.src === 'aberto' ? 'na Previsão de medição' : 'gravadas no fechamento'}</div>
       <ul class="ppu-lines">${det.map(d => `<li><span>${esc(d[0])}${d[2] ? ` <small class="muted">· spools ${esc(d[2])}</small>` : ''}</span><b>${f2(d[1])} ${esc(r.un)}${adm ? ` <small class="muted">${brl(d[1] * (Number(r.pu) || 0))}</small>` : ''}</b></li>`).join('')}</ul>`
     : `<p class="muted" style="margin:6px 0 0;font-size:12.5px">Nada ${m.src === 'aberto' ? 'programado' : 'medido'} neste item no mês.</p>`;
   const box = $('#ppuItDet'); if (!box) return; box.hidden = false;
   box.innerHTML = `<h5>${esc(perLabel(k))} ${ppuSrcChip(m.src)}</h5>
-    <div class="ppu-stats" style="margin:6px 0 0"><div><small>${lbl} no mês</small><b>${f2(o.q)} ${esc(r.un)}</b>${adm ? `<small>${brl(o.v)}</small>` : ''}</div>
+    <div class="ppu-stats" style="margin:6px 0 0"><div><small>${lbl} no mês</small><b>${f2(o.q)} ${esc(r.un)}</b>${m.src === 'aberto' ? `<small>medido ${f2(o.r || 0)} · programado ${f2(o.a || 0)}</small>` : ''}${adm ? `<small>${brl(o.v)}</small>` : ''}</div>
     <div><small>Saldo depois do mês</small><b${r.tq - acc < 0 ? ' style="color:var(--danger)"' : ''}>${f2(r.tq - acc)} ${esc(r.un)}</b><small>acumulado ${f2(acc)} ${esc(r.un)}</small></div></div>${lines}`;
 }
 // ---------- gaveta: extrato do mês ----------
@@ -5270,7 +5285,7 @@ function ppuOpenMonth(k) {
   const detOf = c => m.det ? (Array.isArray(m.det) ? m.det.filter(d => d[0] === c).map(d => d.slice(1)) : (m.det[c] || [])) : [];
   const info = m.src === 'EAC' ? `Fechamento EAC importado${m.info && m.info.at ? ` em ${when(m.info.at)}${m.info.by ? ' por ' + esc(m.info.by) : ''}` : ''}${m.info && m.info.arquivo ? `<br><small class="muted">${esc(m.info.arquivo)}</small>` : ''}`
     : m.src === 'fechado' ? `Fechado pelo painel em ${when(m.info.at)}${m.info.by ? ' por ' + esc(m.info.by) : ''}. Os números não mudam mais, mesmo que a previsão mude.`
-    : `Em aberto: soma do que está na Previsão de medição de ${perShort(k)}. Muda conforme a previsão avança.${adm ? ' Feche o mês para gravar estes números no extrato.' : ''}`;
+    : `Em aberto: medido ${f2(its.reduce((t, r) => t + (r.pm[k].r || 0), 0))} ${PPU_U()} (Medição realizada) + programado ${f2(its.reduce((t, r) => t + (r.pm[k].a || 0), 0))} ${PPU_U()} (Previsão de medição) de ${perShort(k)}. Muda conforme a previsão e a medição avançam.${adm ? ' Feche o mês para gravar estes números no extrato.' : ''}`;
   const acts = !adm ? '' : m.src === 'aberto' ? `<button class="btn primary sm" data-ppuclose="${k}">Fechar ${perShort(k)} no extrato</button>`
     : m.src === 'fechado' ? `<button class="btn sm ghost" data-ppureopen="${k}">Reabrir o mês</button>` : '';
   const html = `<p style="margin:0 0 12px">${ppuSrcChip(m.src)} <span style="font-size:13px">${info}</span></p>
