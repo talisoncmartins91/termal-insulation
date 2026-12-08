@@ -4502,8 +4502,26 @@ async function pvSetTarget(its, fn, what, phys) {
     if (nSem && !nMed) return toast(`Nada a prever pelo avanço físico: ${nSem === 1 ? 'o item não tem' : 'os itens não têm'} avanço lançado além do já medido (${det}). Para prever mesmo assim, digite o % em "Prever até" e clique em Prever.`, true);
     return toast(`Nada a prever: ${det}.`, true);
   }
+  // item já previsto num mês anterior (em aberto, ainda não real) até o mesmo % ou mais: nesta medição ele daria 0 m.
+  // Oferece mover a previsão para esta medição.
+  const op = openPeriod(), moves = new Map(); let nMv = 0;
+  for (const [k, v] of ch) {
+    const it = itemOf(k); if (!it) continue;
+    for (const [p, t] of medIdx.fc.get(k) || []) if (p >= op && p < per && !rzOfIt(it, p) && t > realCum(it, per, false) + 1e-6) { if (!moves.has(p)) moves.set(p, new Map()); moves.get(p).set(k, null); nMv++; }
+  }
+  if (moves.size) {
+    const ps = [...moves.keys()].sort();
+    if (confirm(`${f0(nMv)} ${nMv === 1 ? 'item já está previsto' : 'itens já estão previstos'} em ${ps.map(perShort).join(', ')} e ainda não ${nMv === 1 ? 'foi tornado real' : 'foram tornados reais'}.\n\nEnquanto continuarem lá, nesta medição (${perShort(per)}) eles entram com 0 m: não saem no Excel nem somam nos Itens de PPU.\n\nOK = mover a previsão desses itens para ${perShort(per)} (sai de ${ps.map(perShort).join(', ')}).\nCancelar = deixar onde está.`)) {
+      try { for (const p of ps) await saveFc(p, moves.get(p)); } catch (err) { return toast('Não foi possível mover a previsão: ' + err.message, true); }
+    }
+  }
   try { await saveFc(per, ch); pvSelL.clear(); pvSelS.clear(); $('#pvShow').value = 'fc'; pvPage = 0; renderPv();
-    toast(`${ch.size} ${ch.size === 1 ? 'item previsto' : 'itens previstos'} na ${perLabel(per)}.${why.length ? ` Ficaram de fora: ${det}.` : ''}`); }
+    // confere o que ficou com 0 m nesta medição e diz o motivo
+    const zero = []; for (const k of ch.keys()) { const it = itemOf(k); if (!it) continue; const o = medIt(it, per); if (o.prevM > 0.0005) continue;
+      const nm = it.isSp ? `${it.parent.line} / ${it.code}` : it.line;
+      zero.push(!(it.m > 0) ? `${nm}: sem comprimento cadastrado (0 m)` : `${nm}: já previsto até ${f1(o.ps)}% em outro mês`); }
+    const zd = zero.slice(0, 3).join(' · ') + (zero.length > 3 ? ` · e mais ${zero.length - 3}` : '');
+    toast(`${ch.size} ${ch.size === 1 ? 'item previsto' : 'itens previstos'} na ${perLabel(per)}.${why.length ? ` Ficaram de fora: ${det}.` : ''}${zero.length ? ` Atenção, ${zero.length} com 0 m (não saem no Excel nem no PPU): ${zd}.` : ''}`, zero.length > 0); }
   catch (err) { toast('Não foi possível salvar: ' + err.message, true); }
 }
 $('#pvBody').addEventListener('click', e => {
