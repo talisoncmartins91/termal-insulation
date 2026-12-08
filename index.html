@@ -1241,7 +1241,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
           <div class="muted" id="ppuInfo" style="font-size:13px;align-self:flex-end;padding-bottom:9px"></div>
           <div class="spacer"></div>
           <button class="btn" id="ppuXlsx">Exportar extrato (Excel)</button>
-          <button class="btn" id="ppuLnBtn" title="Extrato de todas as linhas com o item PPU, o medido e o previsto; o administrador troca o item PPU em lote">Item PPU por linha</button>
+          <button class="btn" id="ppuLnBtn" title="Extrato de todas as linhas e spools com o item PPU, o medido e o previsto; o administrador troca o item PPU em lote">Item PPU por linha e spool</button>
           <button class="btn" id="ppuIIBBtn" hidden title="Atualiza as quantidades e preços do contrato pela planilha de preços (Anexo IIB)">Atualizar quantidades (Anexo IIB)</button>
           <input type="file" id="ppuIIBFile" accept=".xlsx" hidden>
           <button class="btn primary" id="ppuImpBtn" hidden>Importar fechamento EAC (.xlsx)</button>
@@ -1424,7 +1424,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
             <label><span id="baseFileL">Arquivo da base (base_escopo.json)</span><input class="input" type="file" id="baseFile" accept=".json,application/json,.xlsx"></label>
             <div class="err" id="baseErr"></div>
             <div><button class="btn" id="btTpl" type="button" title="Planilha com a base atual (linhas e spools) para preencher os dados novos">Baixar base (modelo .xlsx)</button> <button class="btn primary" id="baseGo">Atualizar base</button> <span class="muted">Antes de gravar, o painel compara com a base atual: linhas já medidas são mantidas e as alterações aparecem num relatório.</span></div>
-            <div class="m-noeq" style="border-top:1px solid var(--line2);padding-top:12px;margin-top:4px"><button class="btn primary" id="ppfGo" type="button" title="Extrato de todas as linhas e troca do item PPU em lote">Item PPU por linha</button> <span class="muted">Extrato completo de todas as linhas e troca do item PPU em lote (pela tela ou por planilha). Medições, previsões, Financeiro e Itens de PPU passam a usar o item novo.</span></div>
+            <div class="m-noeq" style="border-top:1px solid var(--line2);padding-top:12px;margin-top:4px"><button class="btn primary" id="ppfGo" type="button" title="Extrato de todas as linhas e spools e troca do item PPU em lote">Item PPU por linha e spool</button> <span class="muted">Extrato completo de todas as linhas com os spools e troca do item PPU em lote, spool a spool (pela tela ou por planilha). Medições, previsões, Financeiro e Itens de PPU passam a usar o item novo.</span></div>
             <div class="m-noeq" style="border-top:1px solid var(--line2);padding-top:12px;margin-top:4px"><button class="btn" id="mdGo" type="button" title="Lê a planilha Situação Geral de Spools (ControlTUB) e grava o diâmetro de cada spool">Diâmetros pelo Mapa de Spools</button><input type="file" id="mdFile" accept=".xlsx" hidden> <span class="muted">Envie a planilha <b>Situação Geral de Spools</b> do ControlTUB (aba Mapa de Spools). O painel pega o Ø de cada spool pela Linha + Spool e grava só o diâmetro, sem mexer em comprimento, avanço ou medição.</span></div>
           </div>
         </div>
@@ -1542,15 +1542,15 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
 
 <div class="modal" id="ppfModal" role="dialog" aria-modal="true" aria-labelledby="ppfT">
   <div class="box wide" style="width:min(1240px,100%);max-height:95vh;overflow:auto">
-    <div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><div class="muted" style="font-size:12.5px">Tubulação · todas as linhas</div><h3 id="ppfT">Item PPU por linha</h3><p class="muted" style="margin:2px 0 10px;font-size:13px">Filtre e marque as linhas, escolha o item PPU (só os itens que já existem no site) e clique em <b>Aplicar às marcadas</b>. Ou baixe o extrato, preencha a coluna <b>PPU NOVO</b> e envie de volta. Nada é gravado até clicar em <b>Gravar alterações</b>.</p></div><button class="btn ghost" id="ppfClose" aria-label="Fechar">✕</button></div>
+    <div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><div class="muted" style="font-size:12.5px">Tubulação · todas as linhas e spools</div><h3 id="ppfT">Item PPU por linha e spool</h3><p class="muted" style="margin:2px 0 10px;font-size:13px">Cada spool tem o seu item PPU (pelo Ø do spool). Filtre (por exemplo pelo Ø), marque, escolha o item PPU (só os que já existem no site) e clique em <b>Aplicar às marcadas</b>. Ou baixe o extrato, preencha a coluna <b>PPU NOVO</b> e envie de volta. Nada é gravado até clicar em <b>Gravar alterações</b>.</p></div><button class="btn ghost" id="ppfClose" aria-label="Fechar">✕</button></div>
     <div id="ppfSum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px"></div>
     <div class="filters" style="padding:0;margin-bottom:8px;flex-wrap:wrap">
-      <input class="input" id="ppfQ" type="search" placeholder="Buscar linha, STH ou spool" style="flex:1;min-width:200px">
+      <input class="input" id="ppfQ" type="search" placeholder="Buscar linha, spool ou STH" style="flex:1;min-width:200px">
       <select class="input" id="ppfSop"><option value="">Todas as SOPs</option></select>
       <select class="input" id="ppfCur"><option value="">Qualquer PPU atual</option></select>
       <select class="input" id="ppfDm"><option value="">Qualquer Ø</option></select>
       <select class="input" id="ppfEs"><option value="">Qualquer espessura</option></select>
-      <select class="input" id="ppfShow"><option value="all">Todas as linhas</option><option value="chg">Com alteração pendente</option><option value="med">Só as medidas</option><option value="nmed">Só as não medidas</option></select>
+      <select class="input" id="ppfShow"><option value="all">Todas as linhas</option><option value="chg">Com alteração pendente</option><option value="med">Só as medidas</option><option value="nmed">Só as não medidas</option><option value="mix">Linhas com spools em itens diferentes</option></select>
     </div>
     <div class="bulk on" id="ppfBar" style="position:static;margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <b id="ppfSelN">0 linhas marcadas</b>
@@ -1560,7 +1560,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
       <button class="btn primary sm" id="ppfApply">Aplicar às marcadas</button>
       <button class="btn sm" id="ppfUndo" title="Volta as marcadas para o item que está gravado">Desfazer nas marcadas</button>
     </div>
-    <div class="tbl-wrap" style="max-height:50vh;overflow:auto"><table><thead><tr><th><input type="checkbox" id="ppfAll" aria-label="Marcar a página"></th><th>Linha</th><th>SOP</th><th class="num">Spools</th><th>Ø</th><th class="num">Esp.</th><th class="num">Metros</th><th class="num">Medido (m)</th><th class="num">Previsto (m)</th><th>PPU atual</th><th>PPU novo</th></tr></thead><tbody id="ppfBody"></tbody></table></div>
+    <div class="tbl-wrap" style="max-height:50vh;overflow:auto"><table><thead><tr><th><input type="checkbox" id="ppfAll" aria-label="Marcar a página"></th><th>Linha</th><th>Spool</th><th>SOP</th><th>Ø</th><th class="num">Esp.</th><th class="num">Metros</th><th class="num">Medido (m)</th><th class="num">Previsto (m)</th><th>PPU atual</th><th>PPU novo</th></tr></thead><tbody id="ppfBody"></tbody></table></div>
     <div class="pager" id="ppfPager"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;align-items:center"><span class="muted" id="ppfN" style="margin-right:auto;font-size:13px"></span><button class="btn" id="ppfXlsx">Extrato completo (Excel)</button><button class="btn" id="ppfImp">Enviar planilha preenchida (lote)</button><input type="file" id="ppfFile" accept=".xlsx" hidden><button class="btn" id="ppfCancel">Fechar</button><button class="btn primary" id="ppfSave">Gravar alterações</button></div>
   </div>
@@ -1664,7 +1664,7 @@ function initBase(b) {
     const arr = ((b.spools && b.spools[x.i]) || []).filter(a => a && a[0]);
     x.sps = arr.map(a => {
       const key = x.line + '§' + a[0], comp = Number(a[1]) || 0, dOwn = normDiam(a[2]);
-      const sp = { key, line: key, code: a[0], comp, len: comp, m: 0, edited: false, parent: x, isSp: true, i: x.i, diamOwn: dOwn, diam: dOwn || x.diam };
+      const sp = { key, line: key, code: a[0], comp, len: comp, m: 0, edited: false, parent: x, isSp: true, i: x.i, diamOwn: dOwn, diam: dOwn || x.diam, ppuOwn: String(a[3] ?? '').trim().replace(/^[A-Za-z]+-/, '') };
       Object.defineProperty(sp, 'seed', { get() { return savedPct(x); } });
       SP.set(key, sp); return sp;
     });
@@ -2314,7 +2314,7 @@ function openLine(i) {
     <dl class="kv">
       <dt>SOP</dt><dd>${esc(x.sop)}</dd><dt>SUBSOP</dt><dd>${esc(x.sub)}</dd><dt>STH</dt><dd>${esc(x.sth)}</dd>
       <dt>Diâmetro</dt><dd>${esc(lineDiamTxt(x))}</dd><dt>Espessura</dt><dd>${esc(x.esp)} mm</dd><dt>Espessura Pyrogel</dt><dd>${esc(x.pyro)} mm</dd>
-      <dt>Tipo</dt><dd>${esc(x.tipo)}</dd><dt>Item PPU</dt><dd>Anexo IIB · ${esc(x.ppu)}</dd><dt>Pintura</dt><dd>${esc(x.pint) || '—'}</dd>
+      <dt>Tipo</dt><dd>${esc(x.tipo)}</dd><dt>Item PPU</dt><dd>Anexo IIB · ${esc(lnPpuLbl(x))}</dd><dt>Pintura</dt><dd>${esc(x.pint) || '—'}</dd>
       <dt>Traço de vapor</dt><dd>${x.traco ? 'Sim' : 'Não'}</dd><dt>TH realizado</dt><dd>${x.th ? 'OK' : 'Não'}</dd>
     </dl>
     <div class="h4">Spools (${x.sps.length}) <span class="muted" style="font-weight:400">${!isAdmin() ? '' : `· ${spRuleTxt(x)}`}</span></div>
@@ -2784,25 +2784,36 @@ async function sendBase(file, errEl) {
   // mantém o contrato e o extrato dos itens de PPU, que ficam gravados na base atual
   try { const cur = await api('/base'); if (cur.base && cur.base.ppu && !b.ppu) b.ppu = cur.base.ppu; } catch (e) {}
   // meses fechados pelo painel: o consumo de cada linha passa para o item PPU que ela tem na base nova
-  try { if (b.ppu) ppuRegroupClosed(b.ppu, b.rows); } catch (e) { console.error(e); }
+  try { if (b.ppu) ppuRegroupClosed(b.ppu, b); } catch (e) { console.error(e); }
   try { await api('/base', { method: 'POST', body: { base: b } }); return true; }
   catch (e) { errEl.textContent = e.message; return false; }
 }
 /* ============ correção do item PPU das linhas (tubulação) ============ */
 // Refaz os meses fechados pelo painel com o item PPU atual de cada linha (as linhas do fechamento ficam gravadas).
 // Meses do fechamento EAC não mudam: são os números do cliente.
-function ppuRegroupClosed(P, rows) {
-  const code = v => String(v ?? '').trim().replace(/^[A-Za-z]+-/, ''), lc = new Map(rows.map(r => [String(r[0]).trim(), code(r[5])]));
+function ppuRegroupClosed(P, b) {
+  const code = v => String(v ?? '').trim().replace(/^[A-Za-z]+-/, '');
+  const lc = new Map(), sc = new Map(), sl = new Map();   // linha -> item; linha§spool -> item; linha§spool -> comprimento
+  b.rows.forEach((r, i) => { const L = String(r[0]).trim(), c = code(r[5]); lc.set(L, c);
+    for (const a of ((b.spools && b.spools[i]) || []).filter(a => a && a[0])) { sc.set(L + '§' + a[0], code(a[3]) || c); sl.set(L + '§' + a[0], Number(a[1]) || 0); } });
   const pu = c => { const it = (P.itens || []).find(i => i.code === c); if (it && Number(it.pu)) return Number(it.pu); const v = fin.prices && fin.prices[c]; return v == null ? 0 : Number(v); };
   const changed = [];
   for (const [k, m] of Object.entries(P.meses || {})) {
     if (!m || m.fonte !== 'painel' || !Array.isArray(m.linhas) || !m.linhas.length) continue;
-    let moved = false; const q = {};
-    m.linhas = m.linhas.map(d => { const nc = lc.get(String(d[1]).trim()) || d[0]; if (nc !== d[0]) moved = true; q[nc] = (q[nc] || 0) + (Number(d[2]) || 0); return [nc, ...d.slice(1)]; });
+    let moved = false; const q = {}, out = [];
+    for (const d of m.linhas) {
+      const L = String(d[1]).trim(), qty = Number(d[2]) || 0, sps = String(d[3] ?? '').split(',').map(t => t.trim()).filter(Boolean);
+      // com spools: reparte a quantidade pelo item de cada spool, na proporção do comprimento
+      const g = new Map();
+      if (sps.length) { for (const sp of sps) { const c = sc.get(L + '§' + sp) || lc.get(L) || d[0]; const o = g.get(c) || { w: 0, sps: [] }; o.w += sl.get(L + '§' + sp) || 1; o.sps.push(sp); g.set(c, o); } }
+      else g.set(lc.get(L) || d[0], { w: 1, sps: [] });
+      const W = [...g.values()].reduce((t, o) => t + o.w, 0) || 1;
+      for (const [c, o] of g) { const v = qty * o.w / W; if (c !== d[0]) moved = true; q[c] = (q[c] || 0) + v; out.push([c, d[1], Math.round(v * 1000) / 1000, o.sps.join(', ')]); }
+    }
     if (!moved) continue;
     const r3 = v => Math.round(v * 1000) / 1000, r2 = v => Math.round(v * 100) / 100, v = {};
     for (const c in q) { q[c] = r3(q[c]); v[c] = r2(q[c] * pu(c)); }
-    m.q = q; m.v = v; m.recalc = { at: new Date().toISOString(), by: me ? me.name || me.username : '', motivo: 'item PPU das linhas corrigido' };
+    m.linhas = out; m.q = q; m.v = v; m.recalc = { at: new Date().toISOString(), by: me ? me.name || me.username : '', motivo: 'item PPU das linhas/spools corrigido' };
     changed.push(k);
   }
   return changed.sort();
@@ -2824,67 +2835,66 @@ function ppfEspN(v) {
 }
 const ppfGrpE = e => e == null ? null : e <= 51 + 1e-9 ? 12 : e <= 89 + 1e-9 ? 13 : e >= 102 - 1e-9 ? 14 : null;
 const ppfGrpD = d => d == null ? null : d <= 1.5 + 1e-9 ? 1 : d >= 2 - 1e-9 && d <= 6 + 1e-9 ? 2 : d >= 8 - 1e-9 && d <= 12 + 1e-9 ? 3 : d > 12 + 1e-9 ? 4 : null;
-let ppf = null;   // { rows, pick: Map(linha -> código novo), sel: Set(linha), page }
+let ppf = null;   // { rows (um por spool, ou pela linha sem spool), pick: Map(chave -> código novo), sel: Set(chave), page }
 function ppfItems() {
   const a = PPU() && Array.isArray(PPU().itens) ? PPU().itens.filter(ppuMine) : [];
   return (a.length ? a : PPU_IIB.itens).map(i => ({ code: i.code, desc: i.desc || '' }));
 }
 const ppfLbl = c => { const it = ppfItems().find(i => i.code === c); return it ? `${c} · ${ppuShort(it.desc)}` : c; };
-// medido e previsto de cada linha (metros), mês a mês
-function ppfMeasure(x, pers, op) {
-  let base = 0, fc = 0; const byM = {};
-  for (const it of medItems(x)) base += it.m * baseIt(it) / 100;
-  for (const k of pers) {
-    let r = 0; for (const it of medItems(x)) { const o = medIt(it, k); r += o.realM; if (k >= op && o.t != null) fc += it.m * Math.max(0, o.t - Math.max(o.ps, o.e)) / 100; }
-    byM[k] = r;
-  }
-  const tot = base + Object.values(byM).reduce((t, v) => t + v, 0);
-  return { base, byM, tot, fc };
+// medido (mês a mês) e previsto em aberto de um spool (ou da linha sem spool), em metros
+function ppfMeasure(it, pers, op) {
+  const base = it.m * baseIt(it) / 100, byM = {}; let fc = 0;
+  for (const k of pers) { const o = medIt(it, k); byM[k] = o.realM; if (k >= op && o.t != null) fc += it.m * Math.max(0, o.t - Math.max(o.ps, o.e)) / 100; }
+  return { base, byM, tot: base + Object.values(byM).reduce((t, v) => t + v, 0), fc };
 }
 function ppfBuild() {
   buildHIdx(); buildMedIdx();
   const op = openPeriod(), pers = medPeriods().filter(k => k <= op || Object.keys((med.reals || {})[k] || {}).length);
   const pref = (() => { const m = new Map(); for (const x of R) { const p = (String(x.ppu || '').match(/^[A-Za-z]+-/) || [''])[0]; m.set(p, (m.get(p) || 0) + 1); } return [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'B-'; })();
-  return { pers, pref, rows: R.map(x => ({ x, cur: ppuCode(x), med: bmMeasured(x), ...ppfMeasure(x, pers, op) })) };
+  const rows = [];
+  for (const x of R) { const med0 = bmMeasured(x), mix = lnCodes(x).length > 1;
+    for (const it of medItems(x)) rows.push({ it, x, key: itKey(it), sp: it.isSp ? it.code : '', diam: it.isSp ? it.diam : x.diam, cur: itPpu(it), med: med0, mix, ...ppfMeasure(it, pers, op) }); }
+  return { pers, pref, rows };
 }
-const ppfNew = r => ppf.pick.get(r.x.line);
+const ppfNew = r => ppf.pick.get(r.key);
 const ppfChg = r => { const n = ppfNew(r); return n != null && n !== r.cur; };
 const ppfEspTxt = x => String(x.esp ?? '').trim();
 function ppfFillFilters() {
   const opt = (sel, vals, lbl) => { const v0 = $(sel).value; $(sel).innerHTML = $(sel).options[0].outerHTML + vals.map(v => `<option value="${esc(v)}"${v === v0 ? ' selected' : ''}>${esc(lbl ? lbl(v) : v)}</option>`).join(''); };
-  const uniq = f => [...new Set(R.map(f).filter(v => v !== '' && v != null))];
-  opt('#ppfSop', uniq(x => x.sop).sort());
-  opt('#ppfCur', uniq(ppuCode).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), c => `${c} (${f0(R.filter(x => ppuCode(x) === c).length)} linhas)`);
-  opt('#ppfDm', uniq(x => x.diam).sort((a, b) => (ppfDiamN(a) ?? 999) - (ppfDiamN(b) ?? 999)), diamTxt);
-  opt('#ppfEs', uniq(ppfEspTxt).sort((a, b) => (ppfEspN(a) ?? 999) - (ppfEspN(b) ?? 999)), v => v + ' mm');
+  const uniq = f => [...new Set(ppf.rows.map(f).filter(v => v !== '' && v != null))];
+  opt('#ppfSop', uniq(r => r.x.sop).sort());
+  opt('#ppfCur', uniq(r => r.cur).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), c => `${c} (${f0(ppf.rows.filter(r => r.cur === c).length)} spools/linhas)`);
+  opt('#ppfDm', uniq(r => r.diam).sort((a, b) => (ppfDiamN(a) ?? 999) - (ppfDiamN(b) ?? 999)), d => `Ø ${diamTxt(d)} (${f0(ppf.rows.filter(r => r.diam === d).length)})`);
+  opt('#ppfEs', uniq(r => ppfEspTxt(r.x)).sort((a, b) => (ppfEspN(a) ?? 999) - (ppfEspN(b) ?? 999)), v => v + ' mm');
   $('#ppfTo').innerHTML = ppfItems().map(i => `<option value="${i.code}">${esc(ppfLbl(i.code))}</option>`).join('');
 }
 function ppfList() {
   const q = $('#ppfQ').value.trim().toLowerCase(), sop = $('#ppfSop').value, cur = $('#ppfCur').value, dm = $('#ppfDm').value, es = $('#ppfEs').value, show = $('#ppfShow').value;
-  return ppf.rows.filter(r => { const x = r.x;
-    return (!q || (x.line + ' ' + x.sth).toLowerCase().includes(q) || x.sps.some(sp => sp.code.toLowerCase().includes(q))) && (!sop || x.sop === sop) && (!cur || r.cur === cur) && (!dm || x.diam === dm) && (!es || ppfEspTxt(x) === es)
-      && (show === 'all' || (show === 'chg' && ppfChg(r)) || (show === 'med' && r.med) || (show === 'nmed' && !r.med)); });
+  return ppf.rows.filter(r => (!q || (r.x.line + ' ' + r.sp + ' ' + r.x.sth).toLowerCase().includes(q)) && (!sop || r.x.sop === sop) && (!cur || r.cur === cur) && (!dm || r.diam === dm) && (!es || ppfEspTxt(r.x) === es)
+    && (show === 'all' || (show === 'chg' && ppfChg(r)) || (show === 'med' && r.med) || (show === 'nmed' && !r.med) || (show === 'mix' && r.mix)));
 }
 function ppfRender() {
   const adm = isAdmin(), list = ppfList(), chg = ppf.rows.filter(ppfChg);
-  const by = new Map(); for (const r of ppf.rows) { const c = ppfNew(r) ?? r.cur; const o = by.get(c) || { n: 0, m: 0 }; o.n++; o.m += r.x.m; by.set(c, o); }
-  $('#ppfSum').innerHTML = `<div class="bm-k"><b>${f0(ppf.rows.length)}</b>linhas na base</div><div class="bm-k"><b>${f0(by.size)}</b>itens PPU em uso${chg.length ? ' (com as alterações)' : ''}</div><div class="bm-k${chg.length ? ' bad' : ''}"><b>${f0(chg.length)}</b>linhas com alteração pendente</div>` +
-    [...by.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([c, o]) => `<div class="bm-k"><b>${f0(o.n)}</b>${esc(c)} · ${f2(o.m)} m</div>`).join('');
-  const PG = 200, pages = Math.max(1, Math.ceil(list.length / PG)); ppf.page = Math.min(ppf.page, pages - 1);
+  const by = new Map(); for (const r of ppf.rows) { const c = ppfNew(r) ?? r.cur; const o = by.get(c) || { n: 0, m: 0 }; o.n++; o.m += r.it.m; by.set(c, o); }
+  const nL = new Set(ppf.rows.map(r => r.x.line)).size, nS = ppf.rows.filter(r => r.sp).length;
+  $('#ppfSum').innerHTML = `<div class="bm-k"><b>${f0(nL)}</b>linhas · ${f0(nS)} spools</div><div class="bm-k${chg.length ? ' bad' : ''}"><b>${f0(chg.length)}</b>spools/linhas com alteração pendente</div>` +
+    [...by.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([c, o]) => `<div class="bm-k"><b>${f2(o.m)} m</b>${esc(c)} · ${f0(o.n)} itens</div>`).join('');
+  const PG = 250, pages = Math.max(1, Math.ceil(list.length / PG)); ppf.page = Math.min(ppf.page, pages - 1);
   const page = list.slice(ppf.page * PG, ppf.page * PG + PG); ppf.vis = list; ppf.pg = page;
-  $('#ppfBody').innerHTML = page.map(r => { const n = ppfNew(r), c = ppfChg(r);
-    return `<tr class="${c ? 'changed' : ''}">${adm ? `<td><input type="checkbox" data-ppfon="${esc(r.x.line)}" ${ppf.sel.has(r.x.line) ? 'checked' : ''}></td>` : '<td></td>'}<td>${esc(r.x.line)}${r.med ? ' <span class="tag s2">Medida</span>' : ''}</td><td>${esc(r.x.sop)}</td><td class="num">${r.x.sps.length || '—'}</td><td>${esc(lineDiamTxt(r.x))}</td><td class="num">${esc(ppfEspTxt(r.x) || '—')}</td><td class="num">${f2(r.x.m)}</td><td class="num">${r.tot > 0.0005 ? f2(r.tot) : '—'}</td><td class="num">${r.fc > 0.0005 ? f2(r.fc) : '—'}</td><td>${esc(r.cur)}</td><td>${c ? `<b>${esc(n)}</b>` : '<span class="muted">—</span>'}</td></tr>`; }).join('') || `<tr><td colspan="11" class="muted" style="padding:14px">Nenhuma linha com esse filtro.</td></tr>`;
-  $('#ppfAll').checked = page.length > 0 && page.every(r => ppf.sel.has(r.x.line));
-  $('#ppfPager').innerHTML = `<span>${f0(list.length)} linhas filtradas · ${f2(list.reduce((t, r) => t + r.x.m, 0))} m</span><span class="spacer"></span><button class="btn sm" id="ppfPrev" ${ppf.page ? '' : 'disabled'}>Anterior</button><span>Página ${ppf.page + 1} de ${pages}</span><button class="btn sm" id="ppfNext" ${ppf.page < pages - 1 ? '' : 'disabled'}>Próxima</button>`;
+  let lastL = null;
+  $('#ppfBody').innerHTML = page.map(r => { const n = ppfNew(r), c = ppfChg(r), first = r.x.line !== lastL; lastL = r.x.line;
+    return `<tr class="${c ? 'changed' : ''}"${first ? ' style="border-top:2px solid var(--line2)"' : ''}>${adm ? `<td><input type="checkbox" data-ppfon="${esc(r.key)}" ${ppf.sel.has(r.key) ? 'checked' : ''}></td>` : '<td></td>'}<td>${first ? `<b>${esc(r.x.line)}</b>${r.med ? ' <span class="tag s2">Medida</span>' : ''}${r.mix ? ' <small class="nsp">itens diferentes</small>' : ''}` : `<span class="muted">${esc(r.x.line)}</span>`}</td><td>${r.sp ? esc(r.sp) : '<span class="muted">(linha inteira)</span>'}</td><td>${esc(r.x.sop)}</td><td>${esc(diamTxt(r.diam))}</td><td class="num">${esc(ppfEspTxt(r.x) || '—')}</td><td class="num">${f2(r.it.m)}</td><td class="num">${r.tot > 0.0005 ? f2(r.tot) : '—'}</td><td class="num">${r.fc > 0.0005 ? f2(r.fc) : '—'}</td><td>${esc(r.cur)}</td><td>${c ? `<b>${esc(n)}</b>` : '<span class="muted">—</span>'}</td></tr>`; }).join('') || `<tr><td colspan="11" class="muted" style="padding:14px">Nada com esse filtro.</td></tr>`;
+  $('#ppfAll').checked = page.length > 0 && page.every(r => ppf.sel.has(r.key));
+  $('#ppfPager').innerHTML = `<span>${f0(list.length)} spools/linhas filtrados · ${f2(list.reduce((t, r) => t + r.it.m, 0))} m</span><span class="spacer"></span><button class="btn sm" id="ppfPrev" ${ppf.page ? '' : 'disabled'}>Anterior</button><span>Página ${ppf.page + 1} de ${pages}</span><button class="btn sm" id="ppfNext" ${ppf.page < pages - 1 ? '' : 'disabled'}>Próxima</button>`;
   $('#ppfPrev').onclick = () => { ppf.page--; ppfRender(); }; $('#ppfNext').onclick = () => { ppf.page++; ppfRender(); };
   const ns = ppf.sel.size;
-  $('#ppfSelN').textContent = `${f0(ns)} ${ns === 1 ? 'linha marcada' : 'linhas marcadas'}`;
-  $('#ppfN').textContent = chg.length ? `${f0(chg.length)} ${chg.length === 1 ? 'linha' : 'linhas'} com item PPU novo, ainda não gravado (${f0(chg.filter(r => r.med).length)} já medidas).` : 'Nenhuma alteração pendente.';
+  $('#ppfSelN').textContent = `${f0(ns)} ${ns === 1 ? 'item marcado' : 'itens marcados'}`;
+  $('#ppfN').textContent = chg.length ? `${f0(chg.length)} spools/linhas com item PPU novo, ainda não gravado (${f0(new Set(chg.map(r => r.x.line)).size)} linhas, ${f0(new Set(chg.filter(r => r.med).map(r => r.x.line)).size)} já medidas).` : 'Nenhuma alteração pendente.';
   $('#ppfSave').disabled = !chg.length;
   $('#ppfBar').style.display = adm ? 'flex' : 'none'; $('#ppfImp').hidden = !adm; $('#ppfSave').hidden = !adm; $('#ppfAll').hidden = !adm;
 }
 function ppfOpen() {
-  if (EQP) return toast('O item PPU por linha é da tubulação.', true);
+  if (EQP) return toast('O item PPU por spool é da tubulação.', true);
   if (!BASE || !R.length) return toast('A base ainda não carregou.', true);
   const b = ppfBuild(); ppf = { rows: b.rows, pers: b.pers, pref: b.pref, pick: new Map(), sel: new Set(), page: 0 };
   ppfFillFilters(); ppfRender(); $('#ppfModal').classList.add('on');
@@ -2896,28 +2906,28 @@ $('#ppfClose').onclick = $('#ppfCancel').onclick = ppfCloseM;
 $('#ppfQ').addEventListener('input', () => { ppf.page = 0; ppfRender(); });
 ['#ppfSop', '#ppfCur', '#ppfDm', '#ppfEs', '#ppfShow'].forEach(k => $(k).onchange = () => { ppf.page = 0; ppfRender(); });
 $('#ppfBody').addEventListener('change', e => { const c = e.target.closest('[data-ppfon]'); if (c) { c.checked ? ppf.sel.add(c.dataset.ppfon) : ppf.sel.delete(c.dataset.ppfon); ppfRender(); } });
-$('#ppfAll').onchange = e => { for (const r of ppf.pg || []) e.target.checked ? ppf.sel.add(r.x.line) : ppf.sel.delete(r.x.line); ppfRender(); };
-$('#ppfSelAll').onclick = () => { for (const r of ppf.vis || []) ppf.sel.add(r.x.line); ppfRender(); };
+$('#ppfAll').onchange = e => { for (const r of ppf.pg || []) e.target.checked ? ppf.sel.add(r.key) : ppf.sel.delete(r.key); ppfRender(); };
+$('#ppfSelAll').onclick = () => { for (const r of ppf.vis || []) ppf.sel.add(r.key); ppfRender(); };
 $('#ppfSelNone').onclick = () => { ppf.sel.clear(); ppfRender(); };
 $('#ppfApply').onclick = () => {
   const to = $('#ppfTo').value; if (!to) return;
-  if (!ppf.sel.size) return toast('Marque as linhas primeiro (use os filtros e "Marcar as filtradas").', true);
-  let n = 0; for (const r of ppf.rows) if (ppf.sel.has(r.x.line)) { if (to === r.cur) ppf.pick.delete(r.x.line); else { ppf.pick.set(r.x.line, to); n++; } }
-  ppf.sel.clear(); ppfRender(); toast(`${f0(n)} ${n === 1 ? 'linha passa' : 'linhas passam'} para o item ${to}. Clique em Gravar alterações para salvar.`);
+  if (!ppf.sel.size) return toast('Marque os spools/linhas primeiro (use os filtros e "Marcar as filtradas").', true);
+  let n = 0; for (const r of ppf.rows) if (ppf.sel.has(r.key)) { if (to === r.cur) ppf.pick.delete(r.key); else { ppf.pick.set(r.key, to); n++; } }
+  ppf.sel.clear(); ppfRender(); toast(`${f0(n)} ${n === 1 ? 'item passa' : 'itens passam'} para o item ${to}. Clique em Gravar alterações para salvar.`);
 };
-$('#ppfUndo').onclick = () => { for (const l of ppf.sel) ppf.pick.delete(l); ppf.sel.clear(); ppfRender(); };
-// extrato completo: todas as linhas, medido mês a mês, previsto e item PPU (atual e novo, para preencher)
+$('#ppfUndo').onclick = () => { for (const k of ppf.sel) ppf.pick.delete(k); ppf.sel.clear(); ppfRender(); };
+// extrato completo: uma linha da planilha por spool (linha sem spool = linha inteira)
 $('#ppfXlsx').onclick = () => {
-  const adm = isAdmin(), pers = ppf.pers, U = 'm';
-  const head = ['LINHA', 'SOP', 'SUBSOP', 'STH', 'SPOOLS', 'DIÂMETRO', 'ESPESSURA (mm)', 'PYROGEL (mm)', `METROS (${U})`, 'AVANÇO FÍSICO (%)', 'MEDIÇÕES ANTERIORES (m)', ...pers.map(k => `MEDIDO ${perShort(k)} (m)`), 'TOTAL MEDIDO (m)', 'PREVISTO EM ABERTO (m)', 'PPU ATUAL', 'PPU NOVO', ...(adm ? ['R$/m ATUAL', 'VALOR MEDIDO ATUAL (R$)'] : [])];
-  const rows = ppf.rows.map(r => { const x = r.x, n = ppfNew(r), pr = priceOf(x) ?? 0, rd = v => Math.round(v * 1000) / 1000;
-    return [x.line, x.sop, x.sub, x.sth, x.sps.length, lineDiamTxt(x), ppfEspTxt(x), String(x.pyro ?? ''), rd(x.m), Math.round(pct(x) * 100) / 100, rd(r.base), ...pers.map(k => rd(r.byM[k] || 0)), rd(r.tot), rd(r.fc), r.cur, n != null && n !== r.cur ? n : '', ...(adm ? [pr, Math.round(r.tot * pr * 100) / 100] : [])]; });
-  const ns = {}; const numIdx = [8, 10, ...pers.map((_, i) => 11 + i), 11 + pers.length, 12 + pers.length]; numIdx.forEach(i => ns[i] = 2); if (adm) ns[head.length - 1] = 3;
-  const blob = XL.book('Linhas PPU', head.map((h, i) => i === 0 ? 34 : Math.max(11, Math.min(26, h.length + 2))), head, rows, ns);
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Extrato_linhas_PPU_${new Date().toISOString().slice(0, 10)}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  toast(`Extrato de ${f0(rows.length)} linhas exportado. Para trocar em lote, preencha a coluna PPU NOVO e envie em "Enviar planilha preenchida".`);
+  const adm = isAdmin(), pers = ppf.pers, rd = v => Math.round(v * 1000) / 1000;
+  const head = ['LINHA', 'SPOOL', 'SOP', 'SUBSOP', 'STH', 'DIÂMETRO', 'ESPESSURA (mm)', 'PYROGEL (mm)', 'METROS', 'AVANÇO FÍSICO (%)', 'MEDIÇÕES ANTERIORES (m)', ...pers.map(k => `MEDIDO ${perShort(k)} (m)`), 'TOTAL MEDIDO (m)', 'PREVISTO EM ABERTO (m)', 'PPU ATUAL', 'PPU NOVO', ...(adm ? ['R$/m ATUAL', 'VALOR MEDIDO ATUAL (R$)'] : [])];
+  const rows = ppf.rows.map(r => { const x = r.x, n = ppfNew(r), pr = itPrice(r.it);
+    return [x.line, r.sp || '(linha inteira)', x.sop, x.sub, x.sth, diamTxt(r.diam), ppfEspTxt(x), String(x.pyro ?? ''), rd(r.it.m), Math.round(pct(r.it) * 100) / 100, rd(r.base), ...pers.map(k => rd(r.byM[k] || 0)), rd(r.tot), rd(r.fc), 'B-' + r.cur, n != null && n !== r.cur ? 'B-' + n : '', ...(adm ? [pr, Math.round(r.tot * pr * 100) / 100] : [])]; });
+  const ns = {}; [8, 10, ...pers.map((_, i) => 11 + i), 11 + pers.length, 12 + pers.length].forEach(i => ns[i] = 2); if (adm) ns[head.length - 1] = 3;
+  const blob = XL.book('Linhas e spools PPU', head.map((h, i) => i === 0 ? 34 : i === 1 ? 22 : Math.max(11, Math.min(26, h.length + 2))), head, rows, ns);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Extrato_linhas_spools_PPU_${new Date().toISOString().slice(0, 10)}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(`Extrato exportado: ${f0(new Set(rows.map(r => r[0])).size)} linhas, ${f0(rows.length)} spools/linhas. Para trocar em lote, preencha a coluna PPU NOVO e envie em "Enviar planilha preenchida".`);
 };
-// lote por planilha: coluna LINHA + coluna PPU NOVO (aceita "B-4.3.5.12.1" ou "4.3.5.12.1")
+// lote por planilha: LINHA + SPOOL + PPU NOVO ("B-4.3.5.12.1" ou "4.3.5.12.1"); SPOOL vazio ou "(linha inteira)" = todos os spools da linha
 $('#ppfImp').onclick = () => { $('#ppfFile').value = ''; $('#ppfFile').click(); };
 $('#ppfFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -2925,37 +2935,47 @@ $('#ppfFile').onchange = async e => {
     const rows = await readXlsxRows(await f.arrayBuffer());
     const hi = rows.findIndex(r => r.some(c => normH(c) === 'LINHA') && r.some(c => normH(c) === 'PPU NOVO'));
     if (hi < 0) throw new Error('não achei as colunas LINHA e PPU NOVO (use o Extrato completo como modelo)');
-    const H = rows[hi].map(normH), cl = H.indexOf('LINHA'), cp = H.indexOf('PPU NOVO');
-    const valid = new Set(ppfItems().map(i => i.code)), byL = new Map(ppf.rows.map(r => [r.x.line, r]));
+    const H = rows[hi].map(normH), cl = H.indexOf('LINHA'), cs = H.indexOf('SPOOL'), cp = H.indexOf('PPU NOVO');
+    const valid = new Set(ppfItems().map(i => i.code)), byK = new Map(ppf.rows.map(r => [r.x.line + '§' + r.sp, r])), byL = new Map();
+    for (const r of ppf.rows) { if (!byL.has(r.x.line)) byL.set(r.x.line, []); byL.get(r.x.line).push(r); }
     let n = 0, same = 0; const miss = [], bad = [];
     for (const r of rows.slice(hi + 1)) {
-      const line = String(r[cl] ?? '').trim(), v = String(r[cp] ?? '').trim().replace(/^[A-Za-z]+-/, ''); if (!line || !v) continue;
-      const row = byL.get(line); if (!row) { miss.push(line); continue; }
-      if (!valid.has(v)) { bad.push(`${line} (${v})`); continue; }
-      if (v === row.cur) { ppf.pick.delete(line); same++; } else { ppf.pick.set(line, v); n++; }
+      const line = String(r[cl] ?? '').trim(), sp0 = cs >= 0 ? String(r[cs] ?? '').trim() : '', v = String(r[cp] ?? '').trim().replace(/^[A-Za-z]+-/, ''); if (!line || !v) continue;
+      const sp = /^\(?linha inteira\)?$/i.test(sp0) ? '' : sp0;
+      const targets = sp ? [byK.get(line + '§' + sp)].filter(Boolean) : (byL.get(line) || []);
+      if (!targets.length) { miss.push(sp ? `${line} / ${sp}` : line); continue; }
+      if (!valid.has(v)) { bad.push(`${line}${sp ? ' / ' + sp : ''} (${v})`); continue; }
+      for (const t of targets) { if (v === t.cur) { ppf.pick.delete(t.key); same++; } else { ppf.pick.set(t.key, v); n++; } }
     }
     $('#ppfShow').value = 'chg'; ppf.page = 0; ppfRender();
-    const msg = [`${f0(n)} ${n === 1 ? 'linha' : 'linhas'} com item novo`, same ? `${f0(same)} já estavam nesse item` : '', miss.length ? `${f0(miss.length)} não estão na base (${miss.slice(0, 3).join(', ')}${miss.length > 3 ? '…' : ''})` : '', bad.length ? `${f0(bad.length)} com item que não existe no site (${bad.slice(0, 3).join(', ')}${bad.length > 3 ? '…' : ''})` : ''].filter(Boolean).join(' · ');
+    const msg = [`${f0(n)} spools/linhas com item novo`, same ? `${f0(same)} já estavam nesse item` : '', miss.length ? `${f0(miss.length)} não estão na base (${miss.slice(0, 3).join(', ')}${miss.length > 3 ? '…' : ''})` : '', bad.length ? `${f0(bad.length)} com item que não existe no site (${bad.slice(0, 3).join(', ')}${bad.length > 3 ? '…' : ''})` : ''].filter(Boolean).join(' · ');
     toast(`Planilha lida: ${msg}. Confira e clique em Gravar alterações.`, !!(miss.length || bad.length));
   } catch (err) { toast('Planilha: ' + err.message, true); }
 };
 $('#ppfSave').onclick = async () => {
-  const ch = new Map(); for (const r of ppf.rows) if (ppfChg(r)) ch.set(r.x.line, ppf.pref + ppfNew(r));
-  if (!ch.size) return;
-  const nMed = ppf.rows.filter(r => ch.has(r.x.line) && r.med).length;
-  if (!confirm(`Gravar o item PPU novo em ${f0(ch.size)} ${ch.size === 1 ? 'linha' : 'linhas'}${nMed ? ` (${f0(nMed)} já medidas)` : ''}?\n\nMuda junto:\n• Medições anteriores, medições realizadas e previsões passam a contar no item novo (Financeiro, Excel da previsão, Itens de PPU).\n• Meses fechados pelo painel no extrato dos Itens de PPU são refeitos com o item novo de cada linha.\n• Meses do fechamento EAC não mudam (são os números do cliente).\n\nAvanço, comprimentos e % medidos não mudam.`)) return;
+  const ch = ppf.rows.filter(ppfChg); if (!ch.length) return;
+  const nL = new Set(ch.map(r => r.x.line)).size, nMed = new Set(ch.filter(r => r.med).map(r => r.x.line)).size;
+  if (!confirm(`Gravar o item PPU novo em ${f0(ch.length)} spools/linhas (${f0(nL)} linhas${nMed ? `, ${f0(nMed)} já medidas` : ''})?\n\nMuda junto:\n• Medições anteriores, medições realizadas e previsões de cada spool passam a contar no item novo (Financeiro, Excel da previsão e da medição, Itens de PPU).\n• Meses fechados pelo painel no extrato dos Itens de PPU são refeitos spool a spool.\n• Meses do fechamento EAC não mudam (são os números do cliente).\n\nAvanço, comprimentos e % medidos não mudam.`)) return;
   const btn = $('#ppfSave'); btn.disabled = true; btn.textContent = 'Gravando…';
   try {
-    const cur = await api('/base'), b = JSON.parse(JSON.stringify(cur.base)); let n = 0;
-    for (const r of b.rows) { const nv = ch.get(String(r[0]).trim()); if (nv != null && String(r[5] ?? '').trim() !== nv) { r[5] = nv; n++; } }
-    const meses = b.ppu ? ppuRegroupClosed(b.ppu, b.rows) : [];
-    b.ppuFix = (b.ppuFix || []).concat([{ at: new Date().toISOString(), by: me ? me.name || me.username : '', linhas: n, meses, itens: [...ch.entries()].slice(0, 3000) }]).slice(-30);
+    const cur = await api('/base'), b = JSON.parse(JSON.stringify(cur.base)); b.spools = b.spools || {}; let n = 0;
+    const idx = new Map(b.rows.map((r, i) => [String(r[0]).trim(), i])), miss = [];
+    for (const r of ch) {
+      const i = idx.get(r.x.line), nv = ppf.pref + ppfNew(r); if (i == null) { miss.push(r.x.line); continue; }
+      if (!r.sp) { if (String(b.rows[i][5] ?? '').trim() !== nv) { b.rows[i][5] = nv; n++; } continue; }
+      const a = (b.spools[i] || []).find(a => a && String(a[0]) === r.sp); if (!a) { miss.push(`${r.x.line} / ${r.sp}`); continue; }
+      while (a.length < 3) a.push(''); a[3] = nv; n++;
+    }
+    // spool com o mesmo item da linha não precisa guardar o próprio
+    b.rows.forEach((row, i) => { for (const a of (b.spools[i] || [])) if (a && a[3] != null && String(a[3]).trim().replace(/^[A-Za-z]+-/, '') === String(row[5] ?? '').trim().replace(/^[A-Za-z]+-/, '')) a.length = Math.min(a.length, 3); });
+    const meses = b.ppu ? ppuRegroupClosed(b.ppu, b) : [];
+    b.ppuFix = (b.ppuFix || []).concat([{ at: new Date().toISOString(), by: me ? me.name || me.username : '', itens: n, meses }]).slice(-30);
     await api('/base', { method: 'POST', body: { base: b } });
     const fresh = await api('/base');
     BASE_INFO = { updated_at: fresh.updated_at, updated_by: fresh.updated_by };
     initBase(fresh.base); medIdx = null; hIdxSrc = null; ppuCache = null; renderAll();
     ppf.pick.clear(); $('#ppfModal').classList.remove('on');
-    toast(`Item PPU gravado em ${f0(n)} ${n === 1 ? 'linha' : 'linhas'}.${meses.length ? ` Meses fechados refeitos: ${meses.map(perShort).join(', ')}.` : ''}`);
+    toast(`Item PPU gravado em ${f0(n)} spools/linhas.${meses.length ? ` Meses fechados refeitos: ${meses.map(perShort).join(', ')}.` : ''}${miss.length ? ` Não encontrados na base: ${miss.slice(0, 3).join(', ')}.` : ''}`, miss.length > 0);
   } catch (e) { toast('Não foi possível gravar: ' + e.message, true); }
   finally { btn.textContent = 'Gravar alterações'; btn.disabled = false; }
 };
@@ -2978,7 +2998,11 @@ function bmMerge(nb) {
   const oldIdx = new Map(); BASE.rows.forEach((r, i) => oldIdx.set(String(r[0]).trim(), i));
   const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
   const diamOf = arr => new Map(arr.map(s => [String(s[0]), normDiam(s[2])]));
-  const withDiam = (oldSps, newSps) => { const d = diamOf(newSps); return oldSps.map(a => { const nd = d.get(String(a[0])); const o = a.slice(0, 2); const v = nd != null ? nd : normDiam(a[2]); return v ? [...o, v] : o; }); };
+  const ppOf = arr => new Map(arr.filter(s => String(s[3] ?? '').trim()).map(s => [String(s[0]), String(s[3]).trim()]));
+  // spools da linha medida: comprimento atual; Ø e item PPU do spool vêm da base nova quando ela traz
+  const withDiam = (oldSps, newSps) => { const d = diamOf(newSps), pp = ppOf(newSps); return oldSps.map(a => { const nd = d.get(String(a[0])); const v = nd != null ? nd : normDiam(a[2]); const pu = pp.get(String(a[0])) || String(a[3] ?? '').trim(); return pu ? [a[0], a[1], v || '', pu] : v ? [a[0], a[1], v] : a.slice(0, 2); }); };
+  // linha não medida: spools da base nova; item PPU do spool que não vier na base nova continua o atual
+  const keepPpu = (oldSps, newSps) => { const op = ppOf(oldSps); return newSps.map(a => { const pu = String(a[3] ?? '').trim() || op.get(String(a[0])); return pu ? [a[0], a[1], a[2] ?? '', pu] : a.slice(); }); };
   const spDiff = (a, b) => {
     const ma = new Map(a.map(s => [String(s[0]), Number(s[1]) || 0])), mb = new Map(b.map(s => [String(s[0]), Number(s[1]) || 0]));
     const out = [], plus = [...mb.keys()].filter(k => !ma.has(k)), minus = [...ma.keys()].filter(k => !mb.has(k));
@@ -3002,7 +3026,7 @@ function bmMerge(nb) {
       else rep.keptOk++;
       return;
     }
-    push(r, nb, spOf(nb, i));
+    push(r, nb, keepPpu(spOf(BASE, oi), spOf(nb, i)));
     if (!changed) { rep.same++; return; }
     const lost = d.minus.filter(c => { const sp = SP.get(x.line + '§' + c); return sp && pct(sp) > 0; });
     rep.upd.push({ line, sop: x.sop, mOld: r2(oR[1]), mCur: r2(x.m), mNew: r2(r[1]), dif: r2(dm), obs: [d.txt, lost.length ? `ATENÇÃO: spools com avanço que saíram: ${lost.join(', ')}` : ''].filter(Boolean).join('; '), av: pct(x) > 0 });
@@ -4174,6 +4198,12 @@ function perRangeTxt(k) {
 }
 const ppuCode = x => x.ppu.replace(/^[A-Za-z]+-/, '');
 const ppuLbl = x => (EQP ? '' : 'B-') + ppuCode(x);
+// item PPU de cada spool: o do próprio spool (se cadastrado) ou o da linha
+const itPpu = it => it && it.isSp ? (it.ppuOwn || ppuCode(it.parent)) : ppuCode(it);
+const itLbl = it => (EQP ? '' : 'B-') + itPpu(it);
+const itPrice = it => { if (EQP) return priceOf(it.isSp ? it.parent : it) ?? 0; const v = fin.prices[itPpu(it)]; return v == null ? 0 : Number(v); };
+const lnCodes = x => [...new Set((x.sps && x.sps.length ? x.sps : [x]).map(itPpu))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+const lnPpuLbl = x => lnCodes(x).map(c => (EQP ? '' : 'B-') + c).join(' / ');
 const priceOf = x => { const v = fin.prices[EQP ? x.line : ppuCode(x)]; return v == null ? null : Number(v); };
 
 let hIdx = new Map(), hIdxSrc = null;
@@ -4199,13 +4229,21 @@ function finRows(per) {
   buildHIdx(); buildMedIdx();
   const monthly = per !== 'prev' && per !== 'all';
   return R.map(x => {
-    const pr = priceOf(x) ?? 0, vp = x.m * pr;
-    let pS, pE, pPlan, tgt = null, fcM = 0;
-    if (per === 'prev') { pS = 0; pE = medLine(x, '0000-00').s; pPlan = pE; }
-    else if (per === 'all') { pS = 0; pE = medLine(x, '9999-12').e; pPlan = pE; }
-    else { const L = medLine(x, per); pS = L.s; pE = L.e; pPlan = L.ps; tgt = L.tgt; fcM = L.prevM; }
-    const fc = fcM * pr, accS = x.m * pS / 100 * pr, accE = x.m * pE / 100 * pr;
-    return { x, pr, vp, pS, pE, pPlan, planS: x.m * pPlan / 100 * pr, accS, accE, real: accE - accS, realM: x.m * (pE - pS) / 100, tgt, fc };
+    let pS, pE, pPlan, tgt = null, L, f;
+    if (per === 'prev') { L = medLine(x, '0000-00'); pS = 0; pE = L.s; pPlan = pE; f = o => [0, o.s, o.s, 0]; }
+    else if (per === 'all') { L = medLine(x, '9999-12'); pS = 0; pE = L.e; pPlan = pE; f = o => [0, o.e, o.e, 0]; }
+    else { L = medLine(x, per); pS = L.s; pE = L.e; pPlan = L.ps; tgt = L.tgt; f = o => [o.s, o.e, o.ps, o.prevM]; }
+    // cada spool entra no seu item PPU, com o seu preço
+    const parts = {}, T = { vp: 0, accS: 0, accE: 0, planS: 0, fc: 0, realM: 0 };
+    for (const o of L.its) {
+      const [a, b, pl, fm] = f(o), m = o.it.m, pr = o.pr, c = o.code;
+      const v = { vp: m * pr, accS: m * a / 100 * pr, accE: m * b / 100 * pr, planS: m * pl / 100 * pr, fc: fm * pr, realM: m * (b - a) / 100, m };
+      const P = parts[c] = parts[c] || { vp: 0, accS: 0, accE: 0, planS: 0, fc: 0, realM: 0, m: 0, n: 0 };
+      for (const k in v) { P[k] += v[k]; if (k in T) T[k] += v[k]; }
+      P.n = 1; P.tgt = tgt;
+    }
+    for (const c in parts) parts[c].real = parts[c].accE - parts[c].accS;
+    return { x, pr: x.m ? T.vp / x.m : 0, vp: T.vp, pS, pE, pPlan, planS: T.planS, accS: T.accS, accE: T.accE, real: T.accE - T.accS, realM: T.realM, tgt, fc: T.fc, parts };
   });
 }
 function sumRows(rows) {
@@ -4217,7 +4255,7 @@ let finSel = null, finGrp = 'sop', fiPage = 0;
 function fillFinFilters() {
   if ($('#fiSop').options.length > 1) return;
   $('#fiSop').insertAdjacentHTML('beforeend', BASE.sops.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''));
-  const codes = [...new Set(R.map(ppuCode))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const codes = [...new Set(R.flatMap(lnCodes))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   $('#fiPpu').insertAdjacentHTML('beforeend', codes.map(c => `<option value="${esc(c)}">${EQP ? '' : 'B-'}${esc(c)}</option>`).join(''));
 }
 function renderFin() {
@@ -4238,7 +4276,7 @@ function renderFin() {
   const tot = rows.reduce((s, r) => s + r.vp, 0);
 
   // aviso de preços
-  const missing = [...new Set(R.filter(x => priceOf(x) == null).map(ppuCode))];
+  const missing = EQP ? [...new Set(R.filter(x => priceOf(x) == null).map(ppuCode))] : [...new Set(R.flatMap(lnCodes))].filter(c => fin.prices[c] == null);
   $('#finWarn').innerHTML = missing.length ? `<div class="warn">⚠ ${missing.length === new Set(R.map(ppuCode)).size ? 'Nenhum preço cadastrado ainda.' : `${missing.length} ${missing.length === 1 ? 'item PPU sem preço' : 'itens PPU sem preço'}: ${missing.map(c => (EQP ? '' : 'B-') + c).join(', ')}.`} ${EQP ? 'Os preços dos equipamentos vêm da planilha base: envie a planilha de novo com o PREÇO UNITÁRIO preenchido.' : 'Cadastre na Tabela de preços PPU, no fim desta página.'}</div>` : '';
   $('#finPrices').open = !EQP && ($('#finPrices').open || missing.length > 0);
 
@@ -4296,7 +4334,7 @@ $('#finChart').addEventListener('click', e => { const r = e.target.closest('[dat
 function renderFinPlan(pers) {
   let lastK = nextKey(nextKey(openPeriod())); const lf = lastFcPeriod(); if (lf && lf > lastK) lastK = lf;
   const keys = [...pers]; for (let k = nextKey(openPeriod()); k <= lastK; k = nextKey(k)) keys.push(k);
-  const tot = R.reduce((s, x) => s + x.m * (priceOf(x) ?? 0), 0);
+  const tot = R.reduce((s, x) => s + medItems(x).reduce((t, it) => t + it.m * itPrice(it), 0), 0);
   const prev = sumRows(finRows('prev')).real;
   let accReal = prev, accPlan = prev;
   const rows = keys.map(k => {
@@ -4317,8 +4355,9 @@ function renderFinPlan(pers) {
 $('#finPlan').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { changePer(b.dataset.plan); $('#finKpis').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 function renderFinPpu(rows) {
   const g = new Map();
-  for (const r of rows) { const c = ppuCode(r.x); if (!g.has(c)) g.set(c, []); g.get(c).push(r); }
-  const list = [...g.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([c, rs]) => ({ c, pr: EQP ? (() => { const m = rs.reduce((t, r) => t + r.x.m, 0); return m ? rs.reduce((t, r) => t + r.vp, 0) / m : 0; })() : priceOf(rs[0].x), ...sumRows(rs) }));
+  // soma por item PPU spool a spool (uma linha pode ter spools em itens diferentes)
+  for (const r of rows) for (const [c, P] of Object.entries(r.parts || {})) { const o = g.get(c) || { vp: 0, accS: 0, accE: 0, planS: 0, real: 0, realM: 0, fc: 0, m: 0 }; for (const k in o) o[k] += P[k] || 0; g.set(c, o); }
+  const list = [...g.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([c, o]) => ({ c, pr: EQP ? (o.m ? o.vp / o.m : 0) : (fin.prices[c] == null ? null : Number(fin.prices[c])), ...o }));
   const T = sumRows(rows);
   $('#finPpu').innerHTML = `<table><thead><tr><th>Item</th><th class="money">R$/m</th><th class="num">Metros</th><th class="money">Previsto</th><th class="money">Nesta seleção</th><th class="money">Acumulado</th><th class="num">%</th></tr></thead><tbody>${
     list.map(p => `<tr><td>${EQP ? '' : 'B-'}${esc(p.c)}</td><td class="money">${p.pr == null ? '<span class="neg">sem preço</span>' : nf2.format(p.pr)}</td><td class="num">${f2(p.m)}</td><td class="money">${brl(p.vp)}</td><td class="money ${p.real < 0 ? 'neg' : ''}">${brl(p.real)}</td><td class="money">${brl(p.accE)}</td><td class="num">${pctTxt(p.vp ? p.accE / p.vp * 100 : 0)}</td></tr>`).join('')
@@ -4348,7 +4387,7 @@ $('#finGrpMov').onchange = () => renderFin();
 let fiFiltered = [];
 function renderFinItems(rows, monthly) {
   const q = $('#fiQ').value.trim().toLowerCase(), sop = $('#fiSop').value, ppu = $('#fiPpu').value, show = $('#fiShow').value;
-  fiFiltered = rows.filter(r => (!q || (r.x.line + ' ' + r.x.sth).toLowerCase().includes(q)) && (!sop || r.x.sop === sop) && (!ppu || ppuCode(r.x) === ppu) &&
+  fiFiltered = rows.filter(r => (!q || (r.x.line + ' ' + r.x.sth).toLowerCase().includes(q)) && (!sop || r.x.sop === sop) && (!ppu || !!(r.parts && r.parts[ppu])) &&
     (show === 'all' || (show === 'real' && Math.abs(r.realM) > 1e-9) || (show === 'fc' && r.tgt != null) || (show === 'mov' && (Math.abs(r.realM) > 1e-9 || r.tgt != null))));
   fiFiltered.sort((a, b) => a.x.sop.localeCompare(b.x.sop) || a.x.line.localeCompare(b.x.line));
   $('#fiBulk').style.display = 'none';
@@ -4358,7 +4397,7 @@ function renderFinItems(rows, monthly) {
   const pages = Math.max(1, Math.ceil(fiFiltered.length / PAGE)); fiPage = Math.min(fiPage, pages - 1);
   const page = fiFiltered.slice(fiPage * PAGE, fiPage * PAGE + PAGE);
   $('#fiBody').innerHTML = page.length ? page.map(r => `<tr>
-      <td><button class="lname" data-line="${r.x.i}">${esc(r.x.line)}</button></td><td>${esc(r.x.sop)}</td><td>${esc(ppuLbl(r.x))}</td>
+      <td><button class="lname" data-line="${r.x.i}">${esc(r.x.line)}</button></td><td>${esc(r.x.sop)}</td><td>${esc(lnPpuLbl(r.x))}</td>
       <td class="money">${r.pr ? nf2.format(r.pr) : '—'}</td><td class="num">${f2(r.x.m)}</td><td class="num">${f1(isFuture(finSel) ? r.pPlan : r.pS)}%</td><td class="num">${f1(r.pE)}%</td>
       <td class="num ${r.realM < 0 ? 'neg' : ''}">${f2(r.realM)}</td><td class="money ${r.real < 0 ? 'neg' : ''}">${brl(r.real)}</td>
       ${monthly ? `<td class="num">${r.tgt == null ? '—' : f0(r.tgt) + '%'}</td><td class="money">${r.tgt == null ? '—' : brl(r.fc)}</td>` : ''}</tr>`).join('')
@@ -4398,7 +4437,7 @@ $('#fcSave').onclick = async () => {
 };
 function renderFinPrices() {
   const g = new Map();
-  for (const x of R) { const c = ppuCode(x); const o = g.get(c) || { n: 0, m: 0 }; o.n++; o.m += x.m; g.set(c, o); }
+  for (const x of R) { const cs = new Set(); for (const it of medItems(x)) { const c = itPpu(it); const o = g.get(c) || { n: 0, m: 0 }; if (!cs.has(c)) { o.n++; cs.add(c); } o.m += it.m; g.set(c, o); } }
   for (const c of Object.keys(fin.prices)) if (!g.has(c)) g.set(c, { n: 0, m: 0 });
   const codes = [...g.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const cur = {}; document.querySelectorAll('#finPriceTbl [data-price]').forEach(i => cur[i.dataset.price] = i.value);
@@ -4440,7 +4479,7 @@ $('#finCsv').onclick = () => {
   const monthly = finSel !== 'prev' && finSel !== 'all';
   const rows = finRows(finSel).filter(r => Math.abs(r.realM) > 1e-9 || r.tgt != null);
   const head = ['Medição', 'LINHA', 'SOP', 'SUBSOP', 'STH', 'Item PPU', 'Preço unitário (R$/m)', 'Metros da linha', '% início', '% fim', 'Metros medidos', 'Valor medido (R$)', ...(monthly ? ['Previsão (%)', 'Valor previsto (R$)'] : [])];
-  const lines = rows.map(r => [perLabel(finSel), r.x.line, r.x.sop, r.x.sub, r.x.sth, ppuLbl(r.x), f2(r.pr), f2(r.x.m), f2(r.pS), f2(r.pE), f2(r.realM), f2(r.real), ...(monthly ? [r.tgt == null ? '' : f2(r.tgt), f2(r.fc)] : [])]);
+  const lines = rows.map(r => [perLabel(finSel), r.x.line, r.x.sop, r.x.sub, r.x.sth, lnPpuLbl(r.x), f2(r.pr), f2(r.x.m), f2(r.pS), f2(r.pE), f2(r.realM), f2(r.real), ...(monthly ? [r.tgt == null ? '' : f2(r.tgt), f2(r.fc)] : [])]);
   const T = sumRows(rows);
   lines.push(['TOTAL', '', '', '', '', '', '', '', '', '', f2(T.realM), f2(T.real), ...(monthly ? ['', f2(T.fc)] : [])]);
   const csv = '\ufeff' + [head, ...lines].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
@@ -4492,7 +4531,7 @@ function planStart(it, per) {
 }
 function medIt(it, per) {
   const s = realCum(it, per, false), ps = planStart(it, per), t = fcOfIt(it, per), r = rzOfIt(it, per), e = realCum(it, per, true);
-  return { it, key: itKey(it), s, ps, t, r, e, isReal: r != null, phys: pct(it),
+  return { it, key: itKey(it), s, ps, t, r, e, isReal: r != null, phys: pct(it), pr: itPrice(it), code: itPpu(it),
     prevM: t == null ? 0 : it.m * Math.max(0, t - ps) / 100, realM: it.m * Math.max(0, e - s) / 100,
     toReal: t != null && t > s + 1e-6 && !(r && Math.abs(Number(r.pct) - t) < 1e-6) };
 }
@@ -4501,7 +4540,9 @@ function medLine(x, per) {
   const fcs = its.filter(o => o.t != null), rzs = its.filter(o => o.isReal);
   return { x, its, fcs, rzs, s: W(o => o.s), e: W(o => o.e), phys: W(o => o.phys), ps: W(o => o.ps),
     tgt: fcs.length ? W(o => o.t == null ? o.ps : Math.max(o.t, o.ps)) : null,
-    prevM: its.reduce((t, o) => t + o.prevM, 0), realM: its.reduce((t, o) => t + o.realM, 0), pr: priceOf(x) ?? 0 };
+    prevM: its.reduce((t, o) => t + o.prevM, 0), realM: its.reduce((t, o) => t + o.realM, 0),
+    prevV: its.reduce((t, o) => t + o.prevM * o.pr, 0), realV: its.reduce((t, o) => t + o.realM * o.pr, 0), accV: its.reduce((t, o) => t + o.it.m * o.e / 100 * o.pr, 0),
+    vp: its.reduce((t, o) => t + o.it.m * o.pr, 0), get pr() { return x.m ? this.vp / x.m : 0; } };
 }
 function medPeriods() {
   const out = new Set(); let k = FIRST_PERIOD; const end = futurePeriods().slice(-1)[0];
@@ -4561,7 +4602,7 @@ function renderPv() {
   // indicadores
   const nS = withFc.reduce((t, L) => t + L.fcs.filter(o => o.it.isSp).length, 0), pM = withFc.reduce((t, L) => t + L.prevM, 0);
   const rItems = withFc.flatMap(L => L.fcs.filter(o => o.isReal)), rM = rItems.reduce((t, o) => t + o.realM, 0), nR = rItems.length, nF = withFc.reduce((t, L) => t + L.fcs.length, 0);
-  const val = withFc.reduce((t, L) => t + L.prevM * L.pr, 0), rVal = withFc.reduce((t, L) => t + L.fcs.filter(o => o.isReal).reduce((u, o) => u + o.realM, 0) * L.pr, 0);
+  const val = withFc.reduce((t, L) => t + L.prevV, 0), rVal = withFc.reduce((t, L) => t + L.fcs.filter(o => o.isReal).reduce((u, o) => u + o.realM * o.pr, 0), 0);
   const cards = [
     { l: 'Itens previstos', v: f0(withFc.length) + (withFc.length === 1 ? ' linha' : ' linhas'), s: `${f0(nS)} ${nS === 1 ? 'spool' : 'spools'} na ${perLabel(pvSel).toLowerCase()}`, ic: 'layers', c: 'navy' },
     { l: 'Metros previstos', v: f2(pM) + ' m', s: 'a medir no mês', ic: 'calendar', c: 'gold', hl: !isAdmin() },
@@ -4580,7 +4621,7 @@ function renderPv() {
   $('#pvHead').innerHTML = `<tr>${adm ? '<th><input type="checkbox" id="pvAllPage" aria-label="Selecionar página"></th>' : ''}<th>Linha</th><th>SOP</th><th class="num">Spools</th><th class="num">Metros</th><th class="num" title="Acumulado medido antes desta medição">Medido antes</th><th class="num">Físico atual</th><th class="num">Previsto até</th><th class="num">Previsto (m)</th>${isAdmin() ? '<th class="money">Valor previsto</th>' : ''}<th>Situação</th>${adm ? '<th></th>' : ''}</tr>`;
   const spTr = (L, o) => `<tr class="sp-row${pvSelS.has(o.key) ? ' changed' : ''}">${adm ? `<td><input type="checkbox" data-pvs="${esc(o.key)}" ${pvSelS.has(o.key) ? 'checked' : ''} aria-label="Selecionar spool"></td>` : ''}
     <td class="sp-name">↳ ${esc(o.it.code)}${spDTag(o.it)}</td><td></td><td></td><td class="num">${f2(o.it.m)}</td><td class="num">${f1(o.s)}%</td><td class="num">${f1(o.phys)}%</td>
-    <td class="num">${o.t == null ? '<span class="muted">—</span>' : `<b>${f1(o.t)}%</b>`}</td><td class="num">${o.t == null ? '—' : f2(o.prevM)}</td>${isAdmin() ? `<td class="money">${o.t == null ? '—' : brl(o.prevM * L.pr)}</td>` : ''}
+    <td class="num">${o.t == null ? '<span class="muted">—</span>' : `<b>${f1(o.t)}%</b>`}</td><td class="num">${o.t == null ? '—' : f2(o.prevM)}</td>${isAdmin() ? `<td class="money">${o.t == null ? '—' : brl(o.prevM * o.pr)}</td>` : ''}
     <td>${pvSit(o)}</td>${adm ? `<td><span class="acts">${o.toReal ? `<button class="btn sm primary" data-pvreal="${esc(o.key)}">Tornar real</button>` : ''}${o.isReal ? `<button class="btn sm" data-pvund="${esc(o.key)}" title="Desfaz a medição realizada; a previsão continua">Desfazer</button>` : ''}${o.t != null && !o.isReal ? `<button class="btn sm ghost" data-pvrm="${esc(o.key)}">Remover</button>` : ''}</span></td>` : ''}</tr>`;
   $('#pvBody').innerHTML = page.length ? page.map(L => {
     const x = L.x, hasSp = x.sps.length > 0, op = hasSp && (pvOpen.has(x.i) || (matchSpQ(L, q) && !matchQ(L, q))), o0 = L.its[0], nTo = L.its.filter(o => o.toReal).length;
@@ -4589,7 +4630,7 @@ function renderPv() {
       <td><span class="lcell">${hasSp ? `<button class="spt${op ? ' open' : ''}" data-pvt="${x.i}" aria-expanded="${op}" title="${op ? 'Ocultar' : 'Mostrar'} os spools">▸</button>` : '<span class="spt-ph"></span>'}<button class="lname" data-line="${x.i}">${esc(x.line)}</button>${hasSp ? '' : '<small class="nsp none">sem spool</small>'}${(() => { const o = fcPers(x).filter(p => p !== pvSel); return o.length ? `<small class="nsp" title="Também prevista em outra(s) medição(ões)">prevista em ${o.map(perShort).join(', ')}</small>` : ''; })()}</span></td>
       <td>${esc(x.sop)}</td><td class="num">${hasSp ? `${f0(L.fcs.length)} de ${f0(x.sps.length)}` : '—'}</td><td class="num">${f2(x.m)}</td>
       <td class="num">${f1(L.s)}%</td><td class="num">${f1(L.phys)}%</td><td class="num">${L.tgt == null ? '<span class="muted">—</span>' : `<b>${f1(L.tgt)}%</b>`}</td>
-      <td class="num">${L.fcs.length ? f2(L.prevM) : '—'}</td>${isAdmin() ? `<td class="money">${L.fcs.length ? brl(L.prevM * L.pr) : '—'}</td>` : ''}<td>${pvSitL(L)}</td>
+      <td class="num">${L.fcs.length ? f2(L.prevM) : '—'}</td>${isAdmin() ? `<td class="money">${L.fcs.length ? brl(L.prevV) : '—'}</td>` : ''}<td>${pvSitL(L)}</td>
       ${adm ? `<td><span class="acts">${nTo ? `<button class="btn sm primary" ${hasSp ? `data-pvreall="${x.i}"` : `data-pvreal="${esc(o0.key)}"`}>Tornar real</button>` : ''}${L.rzs.length ? `<button class="btn sm" ${hasSp ? `data-pvundl="${x.i}"` : `data-pvund="${esc(o0.key)}"`} title="Desfaz a medição realizada; a previsão continua">Desfazer</button>` : ''}${L.fcs.some(o => !o.isReal) ? `<button class="btn sm ghost" ${hasSp ? `data-pvrml="${x.i}"` : `data-pvrm="${esc(o0.key)}"`}>Remover</button>` : ''}</span></td>` : ''}</tr>
       ${op ? L.its.map(o => spTr(L, o)).join('') : ''}`;
   }).join('') : `<tr><td colspan="${cols}"><div class="empty"><b>${show === 'fc' ? 'Nenhuma previsão nesta medição' : 'Nenhuma linha nesta visão'}</b>${show === 'fc' && adm ? '<br><button class="btn primary sm" data-pvaddmode style="margin-top:10px">+ Adicionar linhas à previsão</button>' : 'Ajuste a busca ou os filtros.'}</div></td></tr>`;
@@ -4627,7 +4668,7 @@ $('#pvBody').addEventListener('change', e => {
 });
 async function pvMakeReal(its) {
   const per = pvSel, ch = new Map(); let m = 0, v = 0;
-  for (const it of its) { const o = medIt(it, per); if (!o.toReal) continue; ch.set(o.key, o.t); m += it.m * Math.max(0, o.t - o.s) / 100; v += it.m * Math.max(0, o.t - o.s) / 100 * (priceOf(itLine(it)) ?? 0); }
+  for (const it of its) { const o = medIt(it, per); if (!o.toReal) continue; ch.set(o.key, o.t); m += it.m * Math.max(0, o.t - o.s) / 100; v += it.m * Math.max(0, o.t - o.s) / 100 * o.pr; }
   if (!ch.size) return toast('Nenhum dos itens tem previsão a tornar real nesta medição.', true);
   if (!confirm(`Tornar real ${ch.size} ${ch.size === 1 ? 'item' : 'itens'} na ${perLabel(per)}?\n\n${f2(m)} m · ${brl(v)}\n\nA medição realizada passa a contar no Financeiro. Item com avanço físico abaixo do medido também avança no físico (executado).`)) return;
   try {
@@ -4769,7 +4810,7 @@ $('#pvCsv').onclick = () => {
   buildMedIdx(); const adm = isAdmin();
   const head = ['Medição', 'LINHA', 'SPOOL', 'Diâmetro', 'SOP', 'Item PPU', 'Metros', 'Medido antes (%)', 'Físico atual (%)', 'Previsto até (%)', 'Previsto (m)', ...(adm ? ['R$/m', 'Valor previsto (R$)'] : []), 'Situação'];
   const out = [];
-  for (const x of R) { const L = medLine(x, pvSel); for (const o of L.fcs) out.push([perLabel(pvSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', diamTxt(o.it.isSp ? o.it.diam : x.diam), x.sop, ppuLbl(x), f2(o.it.m), f2(o.s), f2(o.phys), f2(o.t), f2(o.prevM), ...(adm ? [f2(L.pr), f2(o.prevM * L.pr)] : []), o.isReal ? 'Real' : 'Previsto']); }
+  for (const x of R) { const L = medLine(x, pvSel); for (const o of L.fcs) out.push([perLabel(pvSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', diamTxt(o.it.isSp ? o.it.diam : x.diam), x.sop, itLbl(o.it), f2(o.it.m), f2(o.s), f2(o.phys), f2(o.t), f2(o.prevM), ...(adm ? [f2(o.pr), f2(o.prevM * o.pr)] : []), o.isReal ? 'Real' : 'Previsto']); }
   downloadCsv(head, out, `previsao_medicao_${pvSel}.csv`);
 };
 
@@ -4833,19 +4874,19 @@ function medTag(it) {
   return n ? `${base}-${n.padStart(3, '0').slice(-3)}` : `${base}-${it.code}`;
 }
 // Etapa do critério de medição: B-4.3.5.12.1 → 6.13.21 … B-4.3.5.14.4 → 6.13.32 (4 itens por grupo)
-function medEtapa(x) {
+function medEtapa(x, code) {
   if (EQP) return x.etapa || x.crit || 'A DEFINIR';
-  const m = ppuCode(x).match(/^4\.3\.5\.(\d+)\.(\d+)$/); if (!m) return 'A DEFINIR';
+  const m = String(code ?? ppuCode(x)).match(/^4\.3\.5\.(\d+)\.(\d+)$/); if (!m) return 'A DEFINIR';
   const g = +m[1], k = +m[2];
   return g >= 12 && g <= 14 && k >= 1 && k <= 4 ? `6.13.${20 + (g - 12) * 4 + k}` : 'A DEFINIR';
 }
 // critério no Excel: equipamentos usam só os 3 primeiros níveis (6.13.22.1 → 6.13.22), como na planilha modelo
-function pvEtapaXlsx(x) { const e = String(medEtapa(x) || ''); if (!EQP) return e; const m = e.match(/^\s*(\d+\.\d+\.\d+)(?:\.\d+)*\s*$/); return m ? m[1] : e; }
+function pvEtapaXlsx(x, code) { const e = String(medEtapa(x, code) || ''); if (!EQP) return e; const m = e.match(/^\s*(\d+\.\d+\.\d+)(?:\.\d+)*\s*$/); return m ? m[1] : e; }
 function pvXlsxRows(per) {
   buildHIdx(); buildMedIdx();
   const adm = isAdmin(), rows = [];
   for (const x of R) { const L = medLine(x, per); for (const o of L.fcs) { if (!(o.prevM > 0.0005)) continue;
-    rows.push([medTag(o.it), 'B-' + ppuCode(x), pvEtapaXlsx(x), Math.round(o.prevM * 1000) / 1000, null, 'A DEFINIR', 'Serviço', null, EQP ? 'Equipamento' : (isCoat(x.line) ? 'COATING' : null)]); } }
+    rows.push([medTag(o.it), 'B-' + itPpu(o.it), pvEtapaXlsx(x, itPpu(o.it)), Math.round(o.prevM * 1000) / 1000, null, 'A DEFINIR', 'Serviço', null, EQP ? 'Equipamento' : (isCoat(x.line) ? 'COATING' : null)]); } }
   return rows.sort((a, b) => a[0].localeCompare(b[0]));
 }
 function pvXlsxSave(rows, name) {
@@ -4884,7 +4925,7 @@ function renderRz() {
   $('#rzRange').textContent = perRangeTxt(rzSel); medNote($('#rzNote'));
   const q = $('#rzQ').value.trim().toLowerCase(), sop = $('#rzSop').value;
   const all = R.map(x => medLine(x, rzSel)), done = all.filter(L => L.rzs.length);
-  const ns = done.reduce((t, L) => t + L.rzs.filter(o => o.it.isSp).length, 0), mM = done.reduce((t, L) => t + L.realM, 0), val = done.reduce((t, L) => t + L.realM * L.pr, 0);
+  const ns = done.reduce((t, L) => t + L.rzs.filter(o => o.it.isSp).length, 0), mM = done.reduce((t, L) => t + L.realM, 0), val = done.reduce((t, L) => t + L.realV, 0);
   const cards = [
     { l: 'Itens medidos', v: f0(done.length) + (done.length === 1 ? ' linha' : ' linhas'), s: `${f0(ns)} ${ns === 1 ? 'spool' : 'spools'} na ${perLabel(rzSel).toLowerCase()}`, ic: 'layers', c: 'navy' },
     { l: 'Metros medidos', v: f2(mM) + ' m', s: 'nesta medição', ic: 'ruler', c: 'blue', hl: !isAdmin() },
@@ -4899,17 +4940,17 @@ function renderRz() {
   const reg = r => r ? `${when(r.at)}<br><small class="muted">${esc(r.by || '')}</small>` : '<span class="muted">—</span>';
   const lastR = L => L.rzs.map(o => o.r).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
   const spTr = (L, o) => `<tr class="sp-row"><td class="sp-name">↳ ${esc(o.it.code)}${spDTag(o.it)}</td><td></td><td></td><td></td><td class="num">${f2(o.realM)}</td><td class="num">${f1(o.s)}%</td><td class="num">${f1(o.e)}%</td>
-    ${isAdmin() ? `<td class="money">${nf2.format(L.pr)}</td><td class="money">${brl(o.realM * L.pr)}</td>` : ''}<td>${reg(o.r)}</td>${adm ? `<td><button class="btn sm ghost" data-rzun="${esc(o.key)}">Desfazer</button></td>` : ''}</tr>`;
+    ${isAdmin() ? `<td class="money">${nf2.format(o.pr)}</td><td class="money">${brl(o.realM * o.pr)}</td>` : ''}<td>${reg(o.r)}</td>${adm ? `<td><button class="btn sm ghost" data-rzun="${esc(o.key)}">Desfazer</button></td>` : ''}</tr>`;
   $('#rzBody').innerHTML = page.length ? page.map(L => {
     const x = L.x, hasSp = x.sps.length > 0, op = hasSp && (rzOpen.has(x.i) || (matchSpQ(L, q) && !matchQ(L, q)));
     return `<tr class="${hasSp ? 'pg-grp' : ''}${op ? ' sp-open' : ''}" ${hasSp ? `data-rzo="${x.i}"` : ''}>
       <td><span class="lcell">${hasSp ? `<button class="spt${op ? ' open' : ''}" data-rzt="${x.i}" aria-expanded="${op}">▸</button>` : '<span class="spt-ph"></span>'}<button class="lname" data-line="${x.i}">${esc(x.line)}</button></span></td>
-      <td>${esc(x.sop)}</td><td>${esc(ppuLbl(x))}</td><td class="num">${hasSp ? `${f0(L.rzs.length)} de ${f0(x.sps.length)}` : '—'}</td><td class="num"><b>${f2(L.realM)}</b></td><td class="num">${f1(L.s)}%</td><td class="num">${f1(L.e)}%</td>
-      ${isAdmin() ? `<td class="money">${L.pr ? nf2.format(L.pr) : '<span class="neg">sem preço</span>'}</td><td class="money"><b>${brl(L.realM * L.pr)}</b></td>` : ''}<td>${reg(lastR(L))}</td>
+      <td>${esc(x.sop)}</td><td>${esc(lnPpuLbl(x))}</td><td class="num">${hasSp ? `${f0(L.rzs.length)} de ${f0(x.sps.length)}` : '—'}</td><td class="num"><b>${f2(L.realM)}</b></td><td class="num">${f1(L.s)}%</td><td class="num">${f1(L.e)}%</td>
+      ${isAdmin() ? `<td class="money">${L.pr ? nf2.format(L.pr) : '<span class="neg">sem preço</span>'}</td><td class="money"><b>${brl(L.realV)}</b></td>` : ''}<td>${reg(lastR(L))}</td>
       ${adm ? `<td><button class="btn sm ghost" ${hasSp ? `data-rzunl="${x.i}"` : `data-rzun="${esc(L.rzs[0].key)}"`}>Desfazer</button></td>` : ''}</tr>${op ? L.rzs.map(o => spTr(L, o)).join('') : ''}`;
   }).join('') : `<tr><td colspan="${cols}"><div class="empty"><b>Nenhuma medição realizada em ${esc(perLabel(rzSel))}</b>Na aba Previsão de medição, use "Tornar real" nos itens previstos.</div></td></tr>`;
   const multi = page.filter(L => L.x.sps.length), allOpen = multi.length && multi.every(L => rzOpen.has(L.x.i));
-  $('#rzPager').innerHTML = `<span>${f0(list.length)} ${list.length === 1 ? 'linha' : 'linhas'} · ${f2(list.reduce((t, L) => t + L.realM, 0))} m${isAdmin() ? ' · ' + brl(list.reduce((t, L) => t + L.realM * L.pr, 0)) : ''}</span><span class="spacer"></span>
+  $('#rzPager').innerHTML = `<span>${f0(list.length)} ${list.length === 1 ? 'linha' : 'linhas'} · ${f2(list.reduce((t, L) => t + L.realM, 0))} m${isAdmin() ? ' · ' + brl(list.reduce((t, L) => t + L.realV, 0)) : ''}</span><span class="spacer"></span>
     ${multi.length ? `<button class="btn sm" id="rzAll">${allOpen ? 'Recolher' : 'Abrir'} spools da página</button>` : ''}
     <button class="btn sm" id="rzPrev" ${rzPage ? '' : 'disabled'}>Anterior</button><span>Página ${rzPage + 1} de ${pages}</span><button class="btn sm" id="rzNext" ${rzPage < pages - 1 ? '' : 'disabled'}>Próxima</button>`;
   $('#rzPrev').onclick = () => { rzPage--; renderRz(); };
@@ -4935,8 +4976,8 @@ $('#rzCsv').onclick = () => {
   buildMedIdx(); const adm = isAdmin();
   const head = ['Medição', 'LINHA', 'SPOOL', 'Diâmetro', 'SOP', 'SUBSOP', 'STH', 'Item PPU', 'Metros do item', '% antes', '% depois', 'Metros medidos', ...(adm ? ['R$/m', 'Valor medido (R$)'] : []), 'Registrado em', 'Por'];
   const out = []; let tm = 0, tv = 0;
-  for (const x of R) { const L = medLine(x, rzSel); for (const o of L.rzs) { tm += o.realM; tv += o.realM * L.pr;
-    out.push([perLabel(rzSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', diamTxt(o.it.isSp ? o.it.diam : x.diam), x.sop, x.sub, x.sth, ppuLbl(x), f2(o.it.m), f2(o.s), f2(o.e), f2(o.realM), ...(adm ? [f2(L.pr), f2(o.realM * L.pr)] : []), when(o.r.at), o.r.by || '']); } }
+  for (const x of R) { const L = medLine(x, rzSel); for (const o of L.rzs) { tm += o.realM; tv += o.realM * o.pr;
+    out.push([perLabel(rzSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', diamTxt(o.it.isSp ? o.it.diam : x.diam), x.sop, x.sub, x.sth, itLbl(o.it), f2(o.it.m), f2(o.s), f2(o.e), f2(o.realM), ...(adm ? [f2(o.pr), f2(o.realM * o.pr)] : []), when(o.r.at), o.r.by || '']); } }
   out.push(['TOTAL', '', '', '', '', '', '', '', '', '', '', f2(tm), ...(adm ? ['', f2(tv)] : []), '', '']);
   downloadCsv(head, out, `medicao_realizada_${rzSel}.csv`);
 };
@@ -5117,7 +5158,7 @@ function inOther(fn) {
 function scopeSum(per) {
   buildHIdx(); buildMedIdx();
   const t = { fcM: 0, fcV: 0, rzM: 0, rzV: 0, accM: 0, accV: 0, totM: 0, totV: 0 };
-  for (const x of R) { const L = medLine(x, per); t.fcM += L.prevM; t.fcV += L.prevM * L.pr; t.rzM += L.realM; t.rzV += L.realM * L.pr; const em = x.m * L.e / 100; t.accM += em; t.accV += em * L.pr; t.totM += x.m; t.totV += x.m * L.pr; }
+  for (const x of R) { const L = medLine(x, per); t.fcM += L.prevM; t.fcV += L.prevV; t.rzM += L.realM; t.rzV += L.realV; const em = x.m * L.e / 100; t.accM += em; t.accV += L.accV; t.totM += x.m; t.totV += L.vp; }
   return t;
 }
 function jtPerOf(view) { if (view === 'previsao') return pvSel || openPeriod(); if (view === 'realizada') return rzSel || openPeriod(); return /^\d{4}-\d{2}$/.test(finSel || '') ? finSel : openPeriod(); }
@@ -5125,7 +5166,7 @@ function jtPerOf(view) { if (view === 'previsao') return pvSel || openPeriod(); 
 function rzXlsxRows(per) {
   buildHIdx(); buildMedIdx(); const rows = [];
   for (const x of R) { const L = medLine(x, per); for (const o of L.rzs) { if (!(o.realM > 0.0005)) continue;
-    rows.push([medTag(o.it), ppuLbl(x), medEtapa(x), Math.round(o.realM * 1000) / 1000, Math.round(o.realM * L.pr * 100) / 100]); } }
+    rows.push([medTag(o.it), itLbl(o.it), medEtapa(x, itPpu(o.it)), Math.round(o.realM * 1000) / 1000, Math.round(o.realM * o.pr * 100) / 100]); } }
   return rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
 }
 const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
@@ -5258,16 +5299,17 @@ const ppuSrcTxt = s => s === 'EAC' ? 'Fechamento EAC importado' : s === 'fechado
 function ppuLive(per) {
   const q = {}, r = {}, a = {}, det = {};
   for (const x of R) {
-    const L = medLine(x, per); let lr = 0, lp = 0; const sps = [];
+    const L = medLine(x, per), g = new Map();   // item PPU -> { r, p, sps }
     for (const o of L.its) {
       const rm = o.realM > 0.0005 ? o.realM : 0;
       const pm = o.t == null ? 0 : o.it.m * Math.max(0, o.t - Math.max(o.ps, o.e)) / 100;
-      if (rm + pm > 0.0005 && o.it.isSp) sps.push(o.it.code);
-      lr += rm; lp += pm > 0.0005 ? pm : 0;
+      if (!(rm + pm > 0.0005)) continue;
+      const G = g.get(o.code) || { r: 0, p: 0, sps: [] }; G.r += rm; G.p += pm > 0.0005 ? pm : 0; if (o.it.isSp) G.sps.push(o.it.code); g.set(o.code, G);
     }
-    if (!(lr + lp > 0.0005)) continue;
-    const c = ppuCode(x); r[c] = (r[c] || 0) + lr; a[c] = (a[c] || 0) + lp; q[c] = (q[c] || 0) + lr + lp;
-    (det[c] = det[c] || []).push([x.line, Math.round((lr + lp) * 1000) / 1000, sps.join(', ')]);
+    for (const [c, G] of g) {
+      r[c] = (r[c] || 0) + G.r; a[c] = (a[c] || 0) + G.p; q[c] = (q[c] || 0) + G.r + G.p;
+      (det[c] = det[c] || []).push([x.line, Math.round((G.r + G.p) * 1000) / 1000, G.sps.join(', ')]);
+    }
   }
   return { q, r, a, det };
 }
@@ -5737,9 +5779,9 @@ function ppuLancs(code) {
   for (const m of C.months) {
     if (m.src === 'aberto') {
       for (const x of R) {
-        if (ppuCode(x) !== code) continue;
+        if (!lnCodes(x).includes(code)) continue;
         const L = medLine(x, m.k);
-        for (const o of L.fcs) if (o.prevM > 0.0005) out.push({ id: `fc|${m.k}|${o.key}`, t: 'fc', per: m.k, key: o.key, line: x.line, sp: o.it.isSp ? o.it.code : '', m: o.prevM, real: o.isReal });
+        for (const o of L.fcs) if (o.code === code && o.prevM > 0.0005) out.push({ id: `fc|${m.k}|${o.key}`, t: 'fc', per: m.k, key: o.key, line: x.line, sp: o.it.isSp ? o.it.code : '', m: o.prevM, real: o.isReal });
       }
     } else if (m.src === 'fechado' && Array.isArray(m.det)) {
       m.det.forEach((d, i) => { if (d[0] === code && Number(d[2]) > 0.0005) out.push({ id: `fe|${m.k}|${i}`, t: 'fe', per: m.k, idx: i, line: d[1], sp: d[3] || '', m: Number(d[2]) }); });
@@ -6221,14 +6263,14 @@ function btExport() {
   });
   L.cols([34, 14, 12, 14, 12, 18, 16, 18, 30, 12, 10, 10, 14, 12, 12, 18, 10, 26, 14]).freeze(1).autoFilter(`A1:S${BASE.rows.length + 1}`);
   const P = Sheet('SPOOLS'); let n = 1;
-  P.row(1, 0, ['LINHA', 'SPOOL', 'COMPRIMENTO NO MAPA (m)', 'DIÂMETRO DO SPOOL', 'COMPRIMENTO NO PAINEL (só consulta)'], S.head).h(1, 34);
-  BASE.rows.forEach((r, i) => { const x = R[i]; for (const a of ((BASE.spools && BASE.spools[i]) || []).filter(a => a && a[0])) { n++; const sp = SP.get(x.line + '§' + a[0]), z = n % 2 === 1; P.row(n, 0, [x.line, String(a[0]), Number(a[1]) || 0, normDiam(a[2]) || '', sp ? Math.round(sp.m * 100) / 100 : null], [z ? S.txtZ : S.txt, z ? S.txtZ : S.txt, z ? S.numZ : S.num, z ? S.txtZ : S.txt, z ? S.numZ : S.num]); } });
-  P.cols([34, 22, 18, 18, 22]).freeze(1).autoFilter(`A1:E${n}`);
+  P.row(1, 0, ['LINHA', 'SPOOL', 'COMPRIMENTO NO MAPA (m)', 'DIÂMETRO DO SPOOL', 'COMPRIMENTO NO PAINEL (só consulta)', 'ITEM PPU DO SPOOL'], S.head).h(1, 34);
+  BASE.rows.forEach((r, i) => { const x = R[i]; for (const a of ((BASE.spools && BASE.spools[i]) || []).filter(a => a && a[0])) { n++; const sp = SP.get(x.line + '§' + a[0]), z = n % 2 === 1; P.row(n, 0, [x.line, String(a[0]), Number(a[1]) || 0, normDiam(a[2]) || '', sp ? Math.round(sp.m * 100) / 100 : null, String(a[3] ?? '').trim()], [z ? S.txtZ : S.txt, z ? S.txtZ : S.txt, z ? S.numZ : S.num, z ? S.txtZ : S.txt, z ? S.numZ : S.num, z ? S.txtZ : S.txt]); } });
+  P.cols([34, 22, 18, 18, 22, 20]).freeze(1).autoFilter(`A1:F${n}`);
   const I = Sheet('INSTRUÇÕES');
   ['Como atualizar a base',
    '1. Na aba LINHAS, altere, inclua ou apague linhas. Não mude o nome das colunas. A LINHA é a chave: é por ela que o painel liga avanço e medições.',
    '2. METROS (ESCOPO) é o comprimento da linha. SOP, SUBSOP e STH podem ser digitados como texto.',
-   '3. Na aba SPOOLS, uma linha por spool: LINHA (igual à aba LINHAS), SPOOL, COMPRIMENTO NO MAPA e DIÂMETRO DO SPOOL (ex.: 20, 12, 3/4, 1.1/2; vazio = diâmetro da linha). Linha sem spool: não coloque nada nesta aba.',
+   '3. Na aba SPOOLS, uma linha por spool: LINHA (igual à aba LINHAS), SPOOL, COMPRIMENTO NO MAPA, DIÂMETRO DO SPOOL (ex.: 20, 12, 3/4, 1.1/2; vazio = diâmetro da linha) e ITEM PPU DO SPOOL (vazio = item PPU da linha). Linha sem spool: não coloque nada nesta aba.',
    '4. As colunas marcadas "só consulta" são ignoradas no envio.',
    '5. Salve como .xlsx e envie em ADM > Base do escopo > Atualizar base. O painel mostra a comparação antes de gravar.',
    '6. Linhas já MEDIDAS não são alteradas, mesmo que você mude aqui. Se o comprimento delas mudar, o painel avisa na comparação.',
@@ -6269,13 +6311,13 @@ async function btFromXlsx(buf) {
   const SH = (sRows[0] || []).map(normH);
   if (SH.includes('SPOOL')) {
     const cl = SH.indexOf('LINHA'), cs = SH.indexOf('SPOOL'), cm = SH.indexOf(normH('COMPRIMENTO NO MAPA (m)')), miss = new Set();
-    const cd = SH.findIndex(h => /^(DIAMETRO|DIÂMETRO|Ø|DIAM)/.test(h) || h === normH('DIÂMETRO DO SPOOL'));
+    const cd = SH.findIndex(h => /^(DIAMETRO|DIÂMETRO|Ø|DIAM)/.test(h) || h === normH('DIÂMETRO DO SPOOL')), cpu = SH.findIndex(h => h === normH('ITEM PPU DO SPOOL') || h === 'ITEM PPU');
     for (const r of sRows.slice(1)) {
       const line = String(r[cl] ?? '').trim(), code = String(r[cs] ?? '').trim(); if (!line || !code) continue;
       const i = seen.get(line); if (i == null) { miss.add(line); continue; }
       const t = String(r[cm] ?? '').trim(), m = Number.isFinite(Number(t)) ? Number(t) : parseNum(t);
-      const dm = cd >= 0 ? normDiam(r[cd]) : '';
-      (out.spools[i] = out.spools[i] || []).push(dm ? [code, m || 0, dm] : [code, m || 0]);
+      const dm = cd >= 0 ? normDiam(r[cd]) : '', pu = cpu >= 0 ? String(r[cpu] ?? '').trim() : '';
+      (out.spools[i] = out.spools[i] || []).push(pu ? [code, m || 0, dm, pu] : dm ? [code, m || 0, dm] : [code, m || 0]);
     }
     if (miss.size) throw new Error(`a aba SPOOLS tem spools de linhas que não estão na aba LINHAS: ${[...miss].slice(0, 8).join(', ')}${miss.size > 8 ? '…' : ''}`);
   }
@@ -6528,7 +6570,7 @@ function mapaMatch(b, rows) {
       const old = normDiam(a[2]);
       if (old === d) { rep.same++; return; }
       rep.chg++; rep.lines.add(line);
-      arr[k] = [a[0], a[1], d];
+      { const n = a.slice(); n[2] = d; arr[k] = n; }
     });
     const ds = new Set(arr.filter(a => a && a[2]).map(a => a[2])); if (ds.size > 1) rep.multi.add(line);
   });
@@ -6804,7 +6846,7 @@ function incApply(b0) {
     const mode = incLenMode || (old.length ? 'soma' : 'todos'), esc0 = Number(b.rows[i][1]) || 0, s = add.reduce((t, a) => t + a[1], 0);
     let sps = old.map(a => a.slice()), nEsc = esc0;
     if (mode === 'soma') {
-      const f = incFitRaw(sps, esc0); if (f.rule && f.rule !== 'igual') sps = sps.map((a, k) => a[2] ? [a[0], f.ms[k], a[2]] : [a[0], f.ms[k]]);   // congela o comprimento atual dos spools
+      const f = incFitRaw(sps, esc0); if (f.rule && f.rule !== 'igual') sps = sps.map((a, k) => { const n = a.slice(); n[1] = f.ms[k]; return n; });   // congela o comprimento atual dos spools
       nEsc = esc0 + s;
     } else if (mode === 'todos') nEsc = sps.reduce((t, a) => t + (Number(a[1]) || 0), 0) + s;
     b.spools[i] = sps.concat(add); b.rows[i][1] = Math.round(nEsc * 1000) / 1000;
