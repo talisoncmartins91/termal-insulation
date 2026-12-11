@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<!-- PPU-EXCEDENTE v1 (11/12/2026): excedente de PPU fica na previsão sem somar (item trava em 100%), aba Excedentes, card de excedente, Excel medível ou só excedente, Mapa do contrato -->
 <!-- EXPORT-EXCEL-ESTRUTURA v2 (09/11/2026): botão Exportar Excel na aba SOP, SUBSOP e STH -->
 <!-- GESTOR+COATING v4 (11/11/2026): perfil Gestor e filtro Só Coating nos comprimentos -->
 <!-- SPOOLS-CSV+COAT-LEN v5 (12/11/2026): Exportar CSV de Linhas com os spools; barra Coating em Comprimento dos spools -->
@@ -834,6 +835,54 @@ tr.tot td{background:#F4F7FA;border-top:1px solid var(--line)}
 details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margin-top:4px}
 .ppu-link{background:none;border:0;color:var(--brand);font-weight:650;cursor:pointer;padding:0;font:inherit;font-weight:650}
 .ppu-link:hover{text-decoration:underline}
+
+/* ===== Excedentes de PPU (v1 11/12/2026) ===== */
+.ppu-card.st4::before{background:repeating-linear-gradient(180deg,var(--danger) 0 6px,#E07A7A 6px 12px)}
+.ppu-chip.full{background:#FDEFE3;color:#B4561A}.ppu-chip.exc{background:var(--danger);color:#fff}
+.ppu-card.st3::before{background:#E0661B}
+.ppu-card .pc-x{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--danger);background:var(--danger-soft);border-radius:8px;padding:5px 9px;margin-top:2px}
+.ppu-card .pc-x svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ppu-xcard{cursor:default;background:linear-gradient(160deg,#FFF6F6 0%,#FFFFFF 55%);border-color:#EBC3C3}
+.ppu-xcard::before{background:var(--danger)!important}
+.ppu-xcard:hover{transform:none;border-color:#E2A9A9}
+.ppu-xcard .xc-big{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.ppu-xcard .xc-big b{font-size:24px;color:var(--danger);letter-spacing:-.02em}
+.ppu-xcard .xc-big span{font-size:12.5px;color:var(--danger);font-weight:600}
+.ppu-xcard .xc-g{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px}
+.ppu-xcard .xc-g small{display:block;color:var(--muted);font-size:11px}.ppu-xcard .xc-g b{font-size:14px}
+.ppu-xcard .xc-acts{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #F1D6D6;padding-top:8px;margin-top:2px}
+.xbar{position:relative;height:12px;border-radius:999px;background:#EEF2F5;display:flex;overflow:visible;margin:4px 0 2px}
+.xbar i{display:block;height:100%}.xbar i:first-child{border-radius:999px 0 0 999px}
+.xbar .in{background:linear-gradient(90deg,#86C46B,#4E9A3A)}
+.xbar .ex{background:repeating-linear-gradient(45deg,#C94848 0 5px,#E58A8A 5px 10px);border-radius:0 999px 999px 0}
+.xbar .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:#152330;border-radius:2px}
+.xs-tag{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:650;background:var(--danger-soft);color:var(--danger);white-space:nowrap;vertical-align:1px}
+.xs-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+td .xs-old{display:block;font-size:11px;color:var(--muted);text-decoration:line-through}
+tr.xs-row>td{background:#FFF8F8}
+.pv-xnote{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:12px 16px;border-radius:10px;border:1px solid #EBC3C3;background:linear-gradient(90deg,#FFF1F1,#FFFFFF);font-size:13px;color:#7A2525}
+.pv-xnote svg{width:22px;height:22px;flex:none;stroke:var(--danger);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-xnote b{color:var(--danger)}.pv-xnote .spacer{flex:1}
+.nav .count.ex-count,.nav button[aria-current="page"] .count.ex-count{background:var(--danger);color:#fff!important;border-radius:999px;padding:0 7px;font-weight:700}
+/* Mapa do contrato (treemap) */
+.ppu-tm{padding:12px 20px 4px}.ppu-tm svg{width:100%;height:auto;display:block}
+.ppu-tm g.tl{cursor:pointer}.ppu-tm g.tl:hover rect.bg{stroke:#152330;stroke-width:2}
+.ppu-tm text{pointer-events:none}
+/* Termômetro do contrato (Excedentes) */
+.ex-th{padding:10px 20px 6px}.ex-th svg{width:100%;height:auto;display:block}
+.ex-th g.r{cursor:pointer}.ex-th g.r:hover rect.hv{fill:rgba(43,134,191,.06)}
+.ex-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.9fr);gap:16px;margin-top:16px}
+@media (max-width:1100px){.ex-hero{grid-template-columns:1fr}}
+.ex-donut{display:flex;align-items:center;gap:18px;padding:18px 20px}
+.ex-donut svg{width:150px;height:150px;flex:none}
+.ex-donut ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.ex-donut li{display:flex;align-items:center;gap:8px}.ex-donut li i{width:11px;height:11px;border-radius:3px;flex:none}
+.ex-donut li b{margin-left:auto;padding-left:12px;white-space:nowrap}
+.ex-tbl td:first-child{min-width:230px}.ex-tbl td.exc,.ex-tbl th.exc{color:var(--danger)}
+.ex-tbl tbody tr{cursor:default}
+.ex-empty{padding:40px 22px;text-align:center}
+.ex-empty .ok-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:var(--done-soft)}
+.ex-empty .ok-ic svg{width:30px;height:30px;stroke:#4E9A3A;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body class="locked">
@@ -869,6 +918,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
       <button data-v="previsao"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v3l2 1.5"/></svg>Previsão de medição</button>
       <button data-v="realizada"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9.5 14l2 2 4-4"/></svg>Medição realizada</button>
       <button data-v="ppu" class="m-noeq"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Itens de PPU<span class="count ppu-xcount" id="nPpuX" hidden title="Itens de PPU excedidos"></span></button>
+      <button data-v="excedentes" class="m-noeq"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.6v.1"/></svg>Excedentes de PPU<span class="count ex-count" id="nExc" hidden></span></button>
       <button data-v="visual"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Acompanhamento visual<span class="count" id="nVis"></span></button>
       <button data-v="historico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
       <button data-v="financeiro" id="navFin" hidden><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Financeiro</button>
@@ -1182,18 +1232,20 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
           <div class="spacer"></div>
           <button class="btn" id="pvWeeks" hidden>Trazer da programação semanal</button>
           <label class="period"><span>Disciplina do Excel</span><select class="input" id="pvXlsxDisc"><option value="jt">Tubulação + Equipamentos</option><option value="tub">Só tubulação</option><option value="eqp">Só equipamentos</option></select></label>
+          <label class="period"><span>O que exportar</span><select class="input" id="pvXlsxWhat"><option value="ok">Quantidade medível (dentro do PPU)</option><option value="exc">Só o excedente de PPU</option></select></label>
           <button class="btn primary" id="pvXlsx">Exportar Excel</button>
           <button class="btn" id="pvCsv">CSV</button>
         </div>
         <div class="len-note err" id="pvNote" hidden style="margin-bottom:12px;border-radius:8px"></div>
         <div class="kpis" id="pvKpis"></div>
+        <div id="pvExc"></div>
         <div class="panel mt">
           <div class="panel-h"><div><h2>Previsão por linha e spool</h2><p>Escolha o mês da medição acima, em qualquer dia. A previsão é por spool: clique na linha para ver os spools.</p></div><div class="tools"><button class="btn primary" id="pvAddMode" hidden>+ Adicionar linhas à previsão</button></div></div>
           <div class="len-note" id="pvHelp" hidden></div>
           <div class="filters">
             <input class="input" id="pvQ" type="search" placeholder="Buscar linha, spool ou STH" style="flex:1;min-width:200px">
             <select class="input" id="pvSop"><option value="">Todas as SOPs</option></select>
-            <select class="input" id="pvShow"><option value="fc">Com previsão no mês</option><option value="anyfc">Com previsão em qualquer mês</option><option value="real">Com medição realizada no mês</option><option value="none">Sem previsão (não medidas por completo)</option><option value="all">Todas as linhas</option></select>
+            <select class="input" id="pvShow"><option value="fc">Com previsão no mês</option><option value="anyfc">Com previsão em qualquer mês</option><option value="real">Com medição realizada no mês</option><option value="none">Sem previsão (não medidas por completo)</option><option value="all">Todas as linhas</option><option value="exc">Com excedente de PPU no mês</option></select>
           </div>
           <div class="bulk" id="pvBar">
             <b id="pvBarN"></b>
@@ -1248,6 +1300,18 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
           <input type="file" id="ppuImpFile" accept=".xlsx" hidden>
         </div>
         <div id="ppuBody"></div>
+      </section>
+
+      <!-- EXCEDENTES DE PPU -->
+      <section class="view m-noeq" id="v-excedentes">
+        <div class="fin-top">
+          <label class="period"><span>Mês da previsão</span><select class="input" id="exMes"></select></label>
+          <div class="muted" id="exInfo" style="font-size:13px;align-self:flex-end;padding-bottom:9px"></div>
+          <div class="spacer"></div>
+          <button class="btn" id="exList" title="Lista completa: itens de PPU e linhas/spools com excedente">Exportar lista (Excel)</button>
+          <button class="btn primary" id="exXlsx" title="Planilha no modelo da medição, só com o excedente do mês escolhido">Excel de medição · só excedente</button>
+        </div>
+        <div id="exBody"></div>
       </section>
 
       <!-- ACOMPANHAMENTO VISUAL -->
@@ -1638,7 +1702,7 @@ details.ppu-det summary{cursor:pointer;font-size:12.5px;color:var(--brand);margi
 /* ============ configuração ============ */
 const API_URL = 'https://bold-night-0842.talisonc-martins91.workers.dev'; // URL do Worker
 const TZ = 'America/Recife';
-const APP_BUILD = '07/12/2026 08:35'; // versão deste arquivo
+const APP_BUILD = '11/12/2026 09:45'; // versão deste arquivo
 const TOKEN_KEY = 'ti_isol_token';
 
 /* ============ base do escopo ============ */
@@ -1822,7 +1886,7 @@ function setSync() {
 setInterval(async () => { if (!BASE || !me || document.body.classList.contains('locked') || pending.size || document.hidden) return; try { await loadData(); renderAll(); setSync(); } catch (e) {} }, 60000);
 
 /* ============ navegação ============ */
-const TITLES = { painel: 'Painel', estrutura: 'SOP, SUBSOP e STH', linhas: 'Linhas', comprimentos: 'Comprimento dos spools', visual: 'Acompanhamento visual', historico: 'Histórico', programacao: 'Programação semanal', previsao: 'Previsão de medição', realizada: 'Medição realizada', ppu: 'Itens de PPU', financeiro: 'Financeiro', usuarios: 'Usuários' };
+const TITLES = { painel: 'Painel', estrutura: 'SOP, SUBSOP e STH', linhas: 'Linhas', comprimentos: 'Comprimento dos spools', visual: 'Acompanhamento visual', historico: 'Histórico', programacao: 'Programação semanal', previsao: 'Previsão de medição', realizada: 'Medição realizada', ppu: 'Itens de PPU', excedentes: 'Excedentes de PPU', financeiro: 'Financeiro', usuarios: 'Usuários' };
 function go(v) {
   if (!TITLES[v] || (v === 'usuarios' && !isUserAdmin()) || (v === 'financeiro' && !isAdmin()) || (v === 'comprimentos' && !canEdit())) v = 'painel';
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
@@ -1831,6 +1895,7 @@ function go(v) {
   $('#title').textContent = TITLES[v]; const nc = document.getElementById('navCur'); if (nc) nc.textContent = TITLES[v];
   if (location.hash !== '#' + v) history_replace(v);
   if (v === 'ppu' && BASE) { try { renderPpu(); } catch (e) { console.error(e); } }
+  if (v === 'excedentes' && BASE) { try { renderExc(); } catch (e) { console.error(e); } }
   window.scrollTo(0, 0);
 }
 function history_replace(v) { try { window.history.replaceState(null, '', '#' + v); } catch (e) {} }
@@ -4232,7 +4297,7 @@ function finRows(per) {
     let pS, pE, pPlan, tgt = null, L, f;
     if (per === 'prev') { L = medLine(x, '0000-00'); pS = 0; pE = L.s; pPlan = pE; f = o => [0, o.s, o.s, 0]; }
     else if (per === 'all') { L = medLine(x, '9999-12'); pS = 0; pE = L.e; pPlan = pE; f = o => [0, o.e, o.e, 0]; }
-    else { L = medLine(x, per); pS = L.s; pE = L.e; pPlan = L.ps; tgt = L.tgt; f = o => [o.s, o.e, o.ps, o.prevM]; }
+    else { L = medLine(x, per); pS = L.s; pE = L.e; pPlan = L.ps; tgt = L.tgt; f = o => [o.s, o.e, o.ps, Math.max(0, o.prevM - ppuExcOf(per, o.key))]; }   // excedente de PPU não soma no programado
     // cada spool entra no seu item PPU, com o seu preço
     const parts = {}, T = { vp: 0, accS: 0, accE: 0, planS: 0, fc: 0, realM: 0 };
     for (const o of L.its) {
@@ -4561,7 +4626,7 @@ async function reloadMed() {
   renderPv(); renderRz(); if (isAdmin()) renderFin();
   // itens de PPU acompanham a previsão e a medição realizada
   ppuCache = null;
-  try { if ($('#v-ppu').classList.contains('on')) renderPpu(); else { const nb = $('#nPpuX'), n = !EQP && ppuItems().length ? ppuCalc().rows.filter(r => r.exc > 0).length : 0; nb.hidden = !n; nb.textContent = n || ''; } } catch (e) { console.error(e); }
+  try { if ($('#v-ppu').classList.contains('on')) renderPpu(); else if ($('#v-excedentes').classList.contains('on')) renderExc(); else ppuBadges(); } catch (e) { console.error(e); }
 }
 async function saveFc(per, changes) {
   // previsão antiga gravada na linha: passa a ser gravada spool a spool
@@ -4599,41 +4664,55 @@ function renderPv() {
   $('#pvHelp').innerHTML = '<b>Adicionar à previsão:</b> marque as linhas (ou abra em ▸ e marque só os spools), informe até quantos % medir na barra azul e clique em <b>Prever</b>. Ou use <b>Até o avanço físico</b> para prever o que já foi executado.';
   const q = $('#pvQ').value.trim().toLowerCase(), sop = $('#pvSop').value, show = $('#pvShow').value;
   const all = R.map(x => medLine(x, pvSel)), withFc = all.filter(L => L.fcs.length);
+  // excedente de PPU de cada spool/linha nesta medição: fica na previsão, mas não soma (metros medíveis, valor e Excel)
+  const ppuOn = ppuItems().length > 0, XB = ppuOn ? ppuCalc().alloc.by : null;
+  const xOf = o => { const e = XB && XB.get(pvSel + '|' + o.key); return e ? e.exc : 0; };
+  const xCode = o => (EQP ? '' : 'B-') + o.code;
+  const lnX = L => L.fcs.reduce((t, o) => t + xOf(o), 0);
   // indicadores
-  const nS = withFc.reduce((t, L) => t + L.fcs.filter(o => o.it.isSp).length, 0), pM = withFc.reduce((t, L) => t + L.prevM, 0);
+  const nS = withFc.reduce((t, L) => t + L.fcs.filter(o => o.it.isSp).length, 0), pMg = withFc.reduce((t, L) => t + L.prevM, 0);
+  const xM = withFc.reduce((t, L) => t + lnX(L), 0), xV = withFc.reduce((t, L) => t + L.fcs.reduce((u, o) => u + xOf(o) * o.pr, 0), 0), pM = Math.max(0, pMg - xM);
+  const xIts = withFc.flatMap(L => L.fcs.filter(o => xOf(o) > 0.0005)), xCodes = [...new Set(xIts.map(xCode))];
   const rItems = withFc.flatMap(L => L.fcs.filter(o => o.isReal)), rM = rItems.reduce((t, o) => t + o.realM, 0), nR = rItems.length, nF = withFc.reduce((t, L) => t + L.fcs.length, 0);
-  const val = withFc.reduce((t, L) => t + L.prevV, 0), rVal = withFc.reduce((t, L) => t + L.fcs.filter(o => o.isReal).reduce((u, o) => u + o.realM * o.pr, 0), 0);
+  const val = withFc.reduce((t, L) => t + L.prevV, 0) - xV, rVal = withFc.reduce((t, L) => t + L.fcs.filter(o => o.isReal).reduce((u, o) => u + o.realM * o.pr, 0), 0);
   const cards = [
     { l: 'Itens previstos', v: f0(withFc.length) + (withFc.length === 1 ? ' linha' : ' linhas'), s: `${f0(nS)} ${nS === 1 ? 'spool' : 'spools'} na ${perLabel(pvSel).toLowerCase()}`, ic: 'layers', c: 'navy' },
-    { l: 'Metros previstos', v: f2(pM) + ' m', s: 'a medir no mês', ic: 'calendar', c: 'gold', hl: !isAdmin() },
-    ...(isAdmin() ? [{ l: 'Valor previsto', v: brl(val), s: 'preço PPU × metros previstos', ic: 'wallet', c: 'gold', hl: true }] : []),
-    { l: 'Tornado real', v: isAdmin() ? brl(rVal) : f2(rM) + ' m', s: `${f0(nR)} de ${f0(nF)} itens · ${isAdmin() ? f2(rM) + ' m' : pctTxt(pM ? rM / pM * 100 : 0) + ' do previsto'}`, ic: 'check', c: 'green', frac: nF ? nR / nF : null }
+    { l: xM > 0.0005 ? 'Metros medíveis (dentro do PPU)' : 'Metros previstos', v: f2(pM) + ' m', s: xM > 0.0005 ? `de ${f2(pMg)} m previstos` : 'a medir no mês', ic: 'calendar', c: 'gold', hl: !isAdmin() },
+    ...(isAdmin() ? [{ l: 'Valor previsto', v: brl(val), s: xM > 0.0005 ? 'só o que cabe no contrato (sem o excedente)' : 'preço PPU × metros previstos', ic: 'wallet', c: 'gold', hl: true }] : []),
+    ...(ppuOn ? [{ l: 'Excedente de PPU', v: isAdmin() && xM > 0.0005 ? brl(xV) : f2(xM) + ' m', s: xM > 0.0005 ? `${isAdmin() ? f2(xM) + ' m · ' : ''}${f0(xIts.length)} ${xIts.length === 1 ? 'item' : 'itens'} · não soma` : 'nada passa do contratado', ic: 'flame', c: xM > 0.0005 ? 'orange' : 'slate' }] : []),
+    { l: 'Tornado real', v: isAdmin() ? brl(rVal) : f2(rM) + ' m', s: `${f0(nR)} de ${f0(nF)} itens · ${isAdmin() ? f2(rM) + ' m' : pctTxt(pMg ? rM / pMg * 100 : 0) + ' do previsto'}`, ic: 'check', c: 'green', frac: nF ? nR / nF : null }
   ];
+  $('#pvExc').innerHTML = xM > 0.0005 ? `<div class="pv-xnote"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4M12 17v.1"/></svg>
+    <span><b>${f0(xIts.length)} ${xIts.length === 1 ? 'item desta medição estoura' : 'itens desta medição estouram'} o PPU</b> (${xCodes.map(esc).join(', ')}): <b>${f2(xM)} m</b>${isAdmin() ? ` · <b>${brl(xV)}</b>` : ''} ficam na previsão como excedente. Não somam no item, no valor nem no Excel de medição.</span>
+    <span class="spacer"></span><button class="btn sm" type="button" data-pvxshow>Ver só os itens com excedente</button><button class="btn sm primary" type="button" data-go="excedentes">Aba Excedentes</button></div>` : '';
   $('#pvKpis').style.gridTemplateColumns = `repeat(${cards.length},minmax(0,1fr))`;
   $('#pvKpis').innerHTML = cards.map(scard).join('');
   // tabela
   const list = all.filter(L => (matchQ(L, q) || matchSpQ(L, q)) && (!sop || L.x.sop === sop) &&
-    (show === 'all' || (show === 'fc' && L.fcs.length) || (show === 'anyfc' && fcPers(L.x).length) || (show === 'real' && L.rzs.length) || (show === 'none' && !L.fcs.length && L.s < 100 - 1e-6)))
+    (show === 'all' || (show === 'fc' && L.fcs.length) || (show === 'anyfc' && fcPers(L.x).length) || (show === 'real' && L.rzs.length) || (show === 'none' && !L.fcs.length && L.s < 100 - 1e-6) || (show === 'exc' && lnX(L) > 0.0005)))
     .sort((a, b) => a.x.sop.localeCompare(b.x.sop) || a.x.line.localeCompare(b.x.line));
   const pages = Math.max(1, Math.ceil(list.length / PAGE)); pvPage = Math.min(pvPage, pages - 1);
   const page = list.slice(pvPage * PAGE, pvPage * PAGE + PAGE);
   const cols = adm ? 12 : 9;
   $('#pvHead').innerHTML = `<tr>${adm ? '<th><input type="checkbox" id="pvAllPage" aria-label="Selecionar página"></th>' : ''}<th>Linha</th><th>SOP</th><th class="num">Spools</th><th class="num">Metros</th><th class="num" title="Acumulado medido antes desta medição">Medido antes</th><th class="num">Físico atual</th><th class="num">Previsto até</th><th class="num">Previsto (m)</th>${isAdmin() ? '<th class="money">Valor previsto</th>' : ''}<th>Situação</th>${adm ? '<th></th>' : ''}</tr>`;
-  const spTr = (L, o) => `<tr class="sp-row${pvSelS.has(o.key) ? ' changed' : ''}">${adm ? `<td><input type="checkbox" data-pvs="${esc(o.key)}" ${pvSelS.has(o.key) ? 'checked' : ''} aria-label="Selecionar spool"></td>` : ''}
+  const xCell = (prev, x, code) => x > 0.0005 ? `<b>${f2(Math.max(0, prev - x))}</b><span class="xs-tag" title="Passa do contratado de ${esc(code)}: não soma e não sai no Excel de medição">+${f2(x)} excede ${esc(code)}</span>` : f2(prev);
+  const xVal = (v, xv) => xv > 0.005 ? `${brl(Math.max(0, v - xv))}<span class="xs-old" title="Valor do excedente (não soma)">${brl(xv)} excedente</span>` : brl(v);
+  const spTr = (L, o) => `<tr class="sp-row${pvSelS.has(o.key) ? ' changed' : ''}${xOf(o) > 0.0005 ? ' xs-row' : ''}">${adm ? `<td><input type="checkbox" data-pvs="${esc(o.key)}" ${pvSelS.has(o.key) ? 'checked' : ''} aria-label="Selecionar spool"></td>` : ''}
     <td class="sp-name">↳ ${esc(o.it.code)}${spDTag(o.it)}</td><td></td><td></td><td class="num">${f2(o.it.m)}</td><td class="num">${f1(o.s)}%</td><td class="num">${f1(o.phys)}%</td>
-    <td class="num">${o.t == null ? '<span class="muted">—</span>' : `<b>${f1(o.t)}%</b>`}</td><td class="num">${o.t == null ? '—' : f2(o.prevM)}</td>${isAdmin() ? `<td class="money">${o.t == null ? '—' : brl(o.prevM * o.pr)}</td>` : ''}
+    <td class="num">${o.t == null ? '<span class="muted">—</span>' : `<b>${f1(o.t)}%</b>`}</td><td class="num">${o.t == null ? '—' : xCell(o.prevM, xOf(o), xCode(o))}</td>${isAdmin() ? `<td class="money">${o.t == null ? '—' : xVal(o.prevM * o.pr, xOf(o) * o.pr)}</td>` : ''}
     <td>${pvSit(o)}</td>${adm ? `<td><span class="acts">${o.toReal ? `<button class="btn sm primary" data-pvreal="${esc(o.key)}">Tornar real</button>` : ''}${o.isReal ? `<button class="btn sm" data-pvund="${esc(o.key)}" title="Desfaz a medição realizada; a previsão continua">Desfazer</button>` : ''}${o.t != null && !o.isReal ? `<button class="btn sm ghost" data-pvrm="${esc(o.key)}">Remover</button>` : ''}</span></td>` : ''}</tr>`;
   $('#pvBody').innerHTML = page.length ? page.map(L => {
     const x = L.x, hasSp = x.sps.length > 0, op = hasSp && (pvOpen.has(x.i) || (matchSpQ(L, q) && !matchQ(L, q))), o0 = L.its[0], nTo = L.its.filter(o => o.toReal).length;
-    return `<tr class="${hasSp ? 'pg-grp' : ''}${op ? ' sp-open' : ''}${pvSelL.has(x.i) ? ' changed' : ''}" ${hasSp ? `data-pvo="${x.i}"` : ''}>
+    const lx = lnX(L), lxV = L.fcs.reduce((t, o) => t + xOf(o) * o.pr, 0), lxC = [...new Set(L.fcs.filter(o => xOf(o) > 0.0005).map(xCode))].join(', ');
+    return `<tr class="${hasSp ? 'pg-grp' : ''}${op ? ' sp-open' : ''}${pvSelL.has(x.i) ? ' changed' : ''}${lx > 0.0005 ? ' xs-row' : ''}" ${hasSp ? `data-pvo="${x.i}"` : ''}>
       ${adm ? `<td><input type="checkbox" data-pvl="${x.i}" ${pvSelL.has(x.i) ? 'checked' : ''} aria-label="Selecionar ${esc(x.line)}"></td>` : ''}
       <td><span class="lcell">${hasSp ? `<button class="spt${op ? ' open' : ''}" data-pvt="${x.i}" aria-expanded="${op}" title="${op ? 'Ocultar' : 'Mostrar'} os spools">▸</button>` : '<span class="spt-ph"></span>'}<button class="lname" data-line="${x.i}">${esc(x.line)}</button>${hasSp ? '' : '<small class="nsp none">sem spool</small>'}${(() => { const o = fcPers(x).filter(p => p !== pvSel); return o.length ? `<small class="nsp" title="Também prevista em outra(s) medição(ões)">prevista em ${o.map(perShort).join(', ')}</small>` : ''; })()}</span></td>
       <td>${esc(x.sop)}</td><td class="num">${hasSp ? `${f0(L.fcs.length)} de ${f0(x.sps.length)}` : '—'}</td><td class="num">${f2(x.m)}</td>
       <td class="num">${f1(L.s)}%</td><td class="num">${f1(L.phys)}%</td><td class="num">${L.tgt == null ? '<span class="muted">—</span>' : `<b>${f1(L.tgt)}%</b>`}</td>
-      <td class="num">${L.fcs.length ? f2(L.prevM) : '—'}</td>${isAdmin() ? `<td class="money">${L.fcs.length ? brl(L.prevV) : '—'}</td>` : ''}<td>${pvSitL(L)}</td>
+      <td class="num">${L.fcs.length ? xCell(L.prevM, lx, lxC) : '—'}</td>${isAdmin() ? `<td class="money">${L.fcs.length ? xVal(L.prevV, lxV) : '—'}</td>` : ''}<td>${pvSitL(L)}</td>
       ${adm ? `<td><span class="acts">${nTo ? `<button class="btn sm primary" ${hasSp ? `data-pvreall="${x.i}"` : `data-pvreal="${esc(o0.key)}"`}>Tornar real</button>` : ''}${L.rzs.length ? `<button class="btn sm" ${hasSp ? `data-pvundl="${x.i}"` : `data-pvund="${esc(o0.key)}"`} title="Desfaz a medição realizada; a previsão continua">Desfazer</button>` : ''}${L.fcs.some(o => !o.isReal) ? `<button class="btn sm ghost" ${hasSp ? `data-pvrml="${x.i}"` : `data-pvrm="${esc(o0.key)}"`}>Remover</button>` : ''}</span></td>` : ''}</tr>
       ${op ? L.its.map(o => spTr(L, o)).join('') : ''}`;
-  }).join('') : `<tr><td colspan="${cols}"><div class="empty"><b>${show === 'fc' ? 'Nenhuma previsão nesta medição' : 'Nenhuma linha nesta visão'}</b>${show === 'fc' && adm ? '<br><button class="btn primary sm" data-pvaddmode style="margin-top:10px">+ Adicionar linhas à previsão</button>' : 'Ajuste a busca ou os filtros.'}</div></td></tr>`;
+  }).join('') : `<tr><td colspan="${cols}"><div class="empty"><b>${show === 'fc' ? 'Nenhuma previsão nesta medição' : show === 'exc' ? 'Nenhum item desta medição passa do contratado do PPU' : 'Nenhuma linha nesta visão'}</b>${show === 'fc' && adm ? '<br><button class="btn primary sm" data-pvaddmode style="margin-top:10px">+ Adicionar linhas à previsão</button>' : 'Ajuste a busca ou os filtros.'}</div></td></tr>`;
   const multi = page.filter(L => L.x.sps.length), allOpen = multi.length && multi.every(L => pvOpen.has(L.x.i));
   $('#pvPager').innerHTML = `<span>${f0(list.length)} ${list.length === 1 ? 'linha' : 'linhas'}</span><span class="spacer"></span>
     ${multi.length ? `<button class="btn sm" id="pvAll">${allOpen ? 'Recolher' : 'Abrir'} spools da página</button>` : ''}
@@ -4770,7 +4849,10 @@ async function pvSetTarget(its, fn, what, phys) {
       const nm = it.isSp ? `${it.parent.line} / ${it.code}` : it.line;
       zero.push(!(it.m > 0) ? `${nm}: sem comprimento cadastrado (0 m)` : `${nm}: já previsto até ${f1(o.ps)}% em outro mês`); }
     const zd = zero.slice(0, 3).join(' · ') + (zero.length > 3 ? ` · e mais ${zero.length - 3}` : '');
-    toast(`${ch.size} ${ch.size === 1 ? 'item previsto' : 'itens previstos'} na ${perLabel(per)}.${why.length ? ` Ficaram de fora: ${det}.` : ''}${zero.length ? ` Atenção, ${zero.length} com 0 m (não saem no Excel nem no PPU): ${zd}.` : ''}`, zero.length > 0); }
+    // excedente de PPU criado pela previsão: entra na previsão, mas não soma
+    const xs = new Map(); for (const k of ch.keys()) { const xv = ppuExcOf(per, k); if (xv > 0.0005) { const it = itemOf(k); const c = (EQP ? '' : 'B-') + (it ? itPpu(it) : '?'); xs.set(c, (xs.get(c) || 0) + xv); } }
+    const xt = xs.size ? ` Excedente de PPU (entra na previsão, mas não soma nem sai no Excel de medição): ${[...xs].map(([c, v]) => `${c} +${f2(v)} m`).join(', ')}.` : '';
+    toast(`${ch.size} ${ch.size === 1 ? 'item previsto' : 'itens previstos'} na ${perLabel(per)}.${why.length ? ` Ficaram de fora: ${det}.` : ''}${zero.length ? ` Atenção, ${zero.length} com 0 m (não saem no Excel nem no PPU): ${zd}.` : ''}${xt}`, zero.length > 0 || xs.size > 0); }
   catch (err) { toast('Não foi possível salvar: ' + err.message, true); }
 }
 $('#pvBody').addEventListener('click', e => {
@@ -4793,6 +4875,7 @@ $('#pvRmAllSel').onclick = () => pvRemoveAll(pvSelItems());
 $('#pvUndoSel').onclick = () => pvUndoReal(pvSelItems());
 const pvToggleAdd = () => { $('#pvShow').value = $('#pvShow').value === 'none' ? 'fc' : 'none'; pvPage = 0; pvSelL.clear(); pvSelS.clear(); renderPv(); if ($('#pvShow').value === 'none') $('#pvQ').focus(); };
 $('#pvAddMode').onclick = pvToggleAdd;
+document.addEventListener('click', e => { if (e.target.closest('[data-pvxshow]')) { $('#pvShow').value = 'exc'; pvPage = 0; renderPv(); } });
 document.addEventListener('click', e => { if (e.target.closest('[data-pvaddmode]')) pvToggleAdd(); });
 $('#pvClear').onclick = () => { pvSelL.clear(); pvSelS.clear(); renderPv(); };
 $('#pvWeeks').onclick = () => {
@@ -4808,9 +4891,10 @@ $('#pvWeeks').onclick = () => {
 };
 $('#pvCsv').onclick = () => {
   buildMedIdx(); const adm = isAdmin();
-  const head = ['Medição', 'LINHA', 'SPOOL', 'Diâmetro', 'SOP', 'Item PPU', 'Metros', 'Medido antes (%)', 'Físico atual (%)', 'Previsto até (%)', 'Previsto (m)', ...(adm ? ['R$/m', 'Valor previsto (R$)'] : []), 'Situação'];
+  const head = ['Medição', 'LINHA', 'SPOOL', 'Diâmetro', 'SOP', 'Item PPU', 'Metros', 'Medido antes (%)', 'Físico atual (%)', 'Previsto até (%)', 'Previsto (m)', 'Dentro do PPU (m)', 'Excedente PPU (m)', ...(adm ? ['R$/m', 'Valor previsto (R$)', 'Valor excedente (R$)'] : []), 'Situação'];
   const out = [];
-  for (const x of R) { const L = medLine(x, pvSel); for (const o of L.fcs) out.push([perLabel(pvSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', diamTxt(o.it.isSp ? o.it.diam : x.diam), x.sop, itLbl(o.it), f2(o.it.m), f2(o.s), f2(o.phys), f2(o.t), f2(o.prevM), ...(adm ? [f2(o.pr), f2(o.prevM * o.pr)] : []), o.isReal ? 'Real' : 'Previsto']); }
+  for (const x of R) { const L = medLine(x, pvSel); for (const o of L.fcs) { const xv = ppuExcOf(pvSel, o.key), ok = Math.max(0, o.prevM - xv);
+    out.push([perLabel(pvSel), x.line, o.it.isSp ? o.it.code : '(linha inteira)', diamTxt(o.it.isSp ? o.it.diam : x.diam), x.sop, itLbl(o.it), f2(o.it.m), f2(o.s), f2(o.phys), f2(o.t), f2(o.prevM), f2(ok), f2(xv), ...(adm ? [f2(o.pr), f2(ok * o.pr), f2(xv * o.pr)] : []), o.isReal ? 'Real' : 'Previsto']); } }
   downloadCsv(head, out, `previsao_medicao_${pvSel}.csv`);
 };
 
@@ -4882,34 +4966,40 @@ function medEtapa(x, code) {
 }
 // critério no Excel: equipamentos usam só os 3 primeiros níveis (6.13.22.1 → 6.13.22), como na planilha modelo
 function pvEtapaXlsx(x, code) { const e = String(medEtapa(x, code) || ''); if (!EQP) return e; const m = e.match(/^\s*(\d+\.\d+\.\d+)(?:\.\d+)*\s*$/); return m ? m[1] : e; }
-function pvXlsxRows(per) {
+// what = 'ok': só a quantidade medível (o que cabe no contratado do PPU); 'exc': só o excedente de PPU
+function pvXlsxRows(per, what = 'ok') {
   buildHIdx(); buildMedIdx();
-  const adm = isAdmin(), rows = [];
+  const rows = []; let left = 0;
   for (const x of R) { const L = medLine(x, per); for (const o of L.fcs) { if (!(o.prevM > 0.0005)) continue;
-    rows.push([medTag(o.it), 'B-' + itPpu(o.it), pvEtapaXlsx(x, itPpu(o.it)), Math.round(o.prevM * 1000) / 1000, null, 'A DEFINIR', 'Serviço', null, EQP ? 'Equipamento' : (isCoat(x.line) ? 'COATING' : null)]); } }
-  return rows.sort((a, b) => a[0].localeCompare(b[0]));
+    const xv = Math.min(o.prevM, ppuExcOf(per, o.key)), q = what === 'exc' ? xv : o.prevM - xv;
+    if (what !== 'exc') left += xv;
+    if (!(q > 0.0005)) continue;
+    const obs = EQP ? 'Equipamento' : (isCoat(x.line) ? 'COATING' : null);
+    rows.push([medTag(o.it), 'B-' + itPpu(o.it), pvEtapaXlsx(x, itPpu(o.it)), Math.round(q * 1000) / 1000, null, 'A DEFINIR', 'Serviço', null, what === 'exc' ? ['EXCEDENTE PPU', obs].filter(Boolean).join(' · ') : obs]); } }
+  rows.sort((a, b) => a[0].localeCompare(b[0])); rows.left = left;
+  return rows;
 }
-function pvXlsxSave(rows, name) {
-  if (!rows.length) return toast(`Nenhum item com quantidade prevista na ${perLabel(pvSel)}.`, true);
+function pvXlsxSave(rows, name, what = 'ok', left = 0) {
+  if (!rows.length) return toast(what === 'exc' ? `Nenhum excedente de PPU na ${perLabel(pvSel)}: tudo o que está previsto cabe no contratado.` : `Nenhum item com quantidade medível na ${perLabel(pvSel)}.`, true);
   const blob = XL.book('Medição', [31.25, 16.83, 14.83, 12.83, 14.83, 24.83, 12.83, 9.83, 28.83],
     ['TAG', 'Item PPU', 'Etapa Critério', 'Quantidade', 'Valor (R$)', 'Taxonomia do Relatório', 'Categoria', 'Semana', 'Observação'], rows, { 3: 2, 4: 3 });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  toast(`Planilha da ${perLabel(pvSel)} exportada: ${rows.length} ${rows.length === 1 ? 'item' : 'itens'}.`);
+  toast(`Planilha da ${perLabel(pvSel)} exportada${what === 'exc' ? ' (só o excedente de PPU)' : ''}: ${rows.length} ${rows.length === 1 ? 'item' : 'itens'}.${left > 0.0005 ? ` ${f2(left)} de excedente de PPU ficaram de fora; para baixar só ele, escolha "Só o excedente de PPU".` : ''}`, left > 0.0005);
 }
 // Exportar Excel: só tubulação, só equipamentos ou as duas disciplinas na mesma planilha (tubulação primeiro)
 $('#pvXlsx').onclick = async () => {
-  const btn = $('#pvXlsx'), per = pvSel, disc = ($('#pvXlsxDisc') || {}).value || 'jt'; btn.disabled = true;
-  const cur = EQP ? 'eqp' : 'tub', nome = { tub: 'tubulação', eqp: 'equipamentos' };
+  const btn = $('#pvXlsx'), per = pvSel, disc = ($('#pvXlsxDisc') || {}).value || 'jt', what = ($('#pvXlsxWhat') || {}).value || 'ok'; btn.disabled = true;
+  const cur = EQP ? 'eqp' : 'tub', nome = { tub: 'tubulação', eqp: 'equipamentos' }, suf = what === 'exc' ? '_EXCEDENTE_PPU' : '';
   try {
-    const rowsOf = sc => sc === cur ? pvXlsxRows(per) : (async () => { await otherLoad(true); return inOther(() => pvXlsxRows(per)); })();
+    const rowsOf = sc => sc === cur ? pvXlsxRows(per, what) : (async () => { await otherLoad(true); const r = inOther(() => { ppuCache = null; return pvXlsxRows(per, what); }); ppuCache = null; return r; })();
     if (disc !== 'jt') {
       const rows = await rowsOf(disc);
       if (!rows) return toast(`Não foi possível carregar o escopo de ${nome[disc]}.`, true);
-      return pvXlsxSave(rows, `Previsao_Medicao_${per}_${disc === 'eqp' ? 'equipamentos' : 'tubulacao'}.xlsx`);
+      return pvXlsxSave(rows, `Previsao_Medicao_${per}_${disc === 'eqp' ? 'equipamentos' : 'tubulacao'}${suf}.xlsx`, what, rows.left || 0);
     }
     const tub = await rowsOf('tub'), eqp = await rowsOf('eqp');
     if (!tub || !eqp) toast(`Não foi possível carregar o escopo de ${!tub ? nome.tub : nome.eqp}; a planilha sai só com ${!tub ? nome.eqp : nome.tub}.`, true);
-    pvXlsxSave([...(tub || []), ...(eqp || [])], `Previsao_Medicao_${per}_tubulacao_e_equipamentos.xlsx`);
+    pvXlsxSave([...(tub || []), ...(eqp || [])], `Previsao_Medicao_${per}_tubulacao_e_equipamentos${suf}.xlsx`, what, ((tub && tub.left) || 0) + ((eqp && eqp.left) || 0));
   } catch (e) { toast('Não foi possível exportar: ' + e.message, true); }
   finally { btn.disabled = false; }
 };
@@ -5327,9 +5417,47 @@ function ppuMonths() {
   }
   return out.sort((a, b) => a.k.localeCompare(b.k));
 }
+// Distribui o contratado de cada item PPU pelo consumo, em ordem: meses fechados (EAC / painel) e depois os meses em aberto.
+// Em cada mês em aberto: primeiro o que já foi tornado real; depois a previsão (itens já executados no físico primeiro, depois por linha/spool).
+// O que passa do contratado é EXCEDENTE: continua na previsão, mas não soma no item, no valor nem no Excel de medição.
+function ppuAllocCalc(its, months) {
+  const rem = new Map(), closedExc = new Map(), by = new Map(), list = [];
+  for (const it of its) {
+    const tq = Number(it.qtd) || 0; let c = 0;
+    for (const m of months) if (m.src !== 'aberto') c += Number(m.q[it.code] || 0);
+    rem.set(it.code, tq - c); if (c - tq > 0.0005) closedExc.set(it.code, c - tq);
+  }
+  const take = (code, q) => { if (!(q > 0)) return [0, 0]; if (!rem.has(code)) return [q, 0]; const r = rem.get(code), ok = Math.max(0, Math.min(q, r)); rem.set(code, r - q); return [ok, q - ok > 0.0005 ? q - ok : 0]; };
+  for (const m of months) {
+    if (m.src !== 'aberto') continue;
+    const ents = [];
+    for (const x of R) {
+      const L = medLine(x, m.k);
+      for (const o of L.its) {
+        const rm = o.realM > 0.0005 ? o.realM : 0, p0 = o.t == null ? 0 : o.it.m * Math.max(0, o.t - Math.max(o.ps, o.e)) / 100, pm = p0 > 0.0005 ? p0 : 0;
+        if (!(rm + pm > 0.0005)) continue;
+        ents.push({ per: m.k, key: o.key, x, o, code: o.code, rm, pm, pr: o.pr, exe: o.t != null && o.phys >= o.t - 1e-6 ? 1 : 0, nm: x.line + ' ' + (o.it.isSp ? o.it.code : '') });
+      }
+    }
+    ents.sort((a, b) => (b.exe - a.exe) || a.nm.localeCompare(b.nm, undefined, { numeric: true }));
+    for (const e of ents) [e.okR, e.excR] = take(e.code, e.rm);
+    for (const e of ents) [e.okP, e.excP] = take(e.code, e.pm);
+    for (const e of ents) { e.ok = e.okR + e.okP; e.exc = e.excR + e.excP; by.set(m.k + '|' + e.key, e); if (e.exc > 0.0005) list.push(e); }
+  }
+  return { by, list, closedExc };
+}
+// excedente de PPU de um spool/linha numa medição (0 se não houver contrato carregado)
+function ppuExcOf(per, key) { try { if (!ppuItems().length) return 0; const e = ppuCalc().alloc.by.get(per + '|' + key); return e ? e.exc : 0; } catch (err) { return 0; } }
+const ppuExcCount = () => { try { return ppuItems().length ? ppuCalc().rows.filter(r => r.exc > 0).length : 0; } catch (e) { return 0; } };
+function ppuBadges() {
+  const n = ppuExcCount();
+  for (const id of ['nPpuX', 'nExc']) { const nb = document.getElementById(id); if (nb) { nb.hidden = !n; nb.textContent = n || ''; } }
+}
 function ppuCalc() {
   if (ppuCache && ppuCache.src === med && ppuCache.base === BASE) return ppuCache;
   const its = ppuItems(), months = ppuMonths(), codes = new Set(((PPU() || {}).itens || []).map(i => i.code));
+  const alloc = ppuAllocCalc(its, months), xR = {}, xP = {}, xN = {};
+  for (const e of alloc.list) { xR[e.code] = (xR[e.code] || 0) + e.excR; xP[e.code] = (xP[e.code] || 0) + e.excP; xN[e.code] = (xN[e.code] || 0) + 1; }
   const extra = new Map();   // consumo em itens que não estão no contrato
   for (const m of months) for (const c in m.q) if (!codes.has(c) && m.q[c] > 0.0005) extra.set(c, (extra.get(c) || 0) + Number(m.q[c]));
   const closed = months.filter(m => m.src !== 'aberto');
@@ -5347,19 +5475,26 @@ function ppuCalc() {
     const tq = Number(it.qtd) || 0, tv = tq * (Number(it.pu) || 0), cq = fq + aq;
     // ritmo: média dos últimos 3 meses fechados
     const lastC = closed.slice(-3), rit = lastC.length ? lastC.reduce((t, m) => t + Number(m.q[it.code] || 0), 0) / lastC.length : 0;
-    const sq = tq - cq, pct = tq ? cq / tq * 100 : (cq > 0 ? 999 : 0);
-    const st = pct >= 100 ? 3 : pct >= 85 ? 2 : cq > 0.0005 ? 1 : 0;
-    const exc = Math.max(0, cq - tq), excF = Math.max(0, fq - tq);   // excedido: total e só no medido (fechado)
-    return { ...it, tq, tv, fq, fv, aq, av, cq, cv: fv + av, sq, sv: tv - fv - av, pct, pctF: tq ? fq / tq * 100 : 0, pctA: tq ? aq / tq * 100 : 0, pm, rit, dur: rit > 0.0005 && sq > 0 ? sq / rit : null, st, exc: exc > 0.005 ? exc : 0, excF: excF > 0.005 ? excF : 0 };
+    // o item trava no contratado: o que passa vira excedente (medido = real / meses fechados; programado = só previsão)
+    const pu = Number(it.pu) || ppuPU(it.code), pctRaw = tq ? cq / tq * 100 : (cq > 0 ? 999 : 0);
+    let excM = (alloc.closedExc.get(it.code) || 0) + (xR[it.code] || 0), excP = xP[it.code] || 0;
+    const exc0 = Math.max(0, cq - tq); if (Math.abs(excM + excP - exc0) > 0.01) { excP = Math.max(0, exc0 - excM); }   // segurança de arredondamento
+    const exc = excM + excP > 0.005 ? excM + excP : 0, excF = Math.max(0, fq - tq);
+    const fqIn = Math.max(0, fq - excM), aqIn = Math.max(0, aq - excP), cqIn = Math.min(cq, tq), sq = tq - cqIn;
+    const pct = tq ? Math.min(100, cqIn / tq * 100) : 0;
+    const st = exc > 0 ? 4 : pctRaw >= 100 - 1e-9 && cq > 0.0005 ? 3 : pctRaw >= 85 ? 2 : cq > 0.0005 ? 1 : 0;
+    return { ...it, tq, tv, fq: fqIn, fv: fqIn * pu, aq: aqIn, av: aqIn * pu, cq: cqIn, cv: (fqIn + aqIn) * pu, sq, sv: sq * pu, pct, pctRaw, pctF: tq ? fqIn / tq * 100 : 0, pctA: tq ? aqIn / tq * 100 : 0,
+      cqG: cq, fqG: fq, aqG: aq, cvG: fv + av, pm, rit, dur: rit > 0.0005 && sq > 0 ? sq / rit : null, st,
+      exc, excM: exc ? excM : 0, excP: exc ? excP : 0, excV: exc * pu, excN: xN[it.code] || 0, excF: excF > 0.005 ? excF : 0 };
   });
-  ppuCache = { src: med, base: BASE, rows, months, extra: [...extra.entries()] };
+  ppuCache = { src: med, base: BASE, rows, months, alloc, extra: [...extra.entries()] };
   return ppuCache;
 }
-const PPU_ST = [['zero', 'Sem consumo'], ['ok', 'Em consumo'], ['warn', 'Atenção (≥ 85%)'], ['bad', 'Contrato estourado']];
+const PPU_ST = [['zero', 'Sem consumo'], ['ok', 'Em consumo'], ['warn', 'Atenção (≥ 85%)'], ['full', 'Contrato esgotado (100%)'], ['exc', '100% · com excedente']];
 const ppuChip = st => `<span class="ppu-chip ${PPU_ST[st][0]}">${PPU_ST[st][1]}</span>`;
 function ppuBar(r, big) {
   const f = Math.min(100, r.pctF), a = Math.max(0, Math.min(100 - f, r.pctA));
-  return `<div class="ppu-bar${big ? ' big' : ''}${r.pct > 100 ? ' over' : ''}" title="Fechado ${f1(r.pctF)}% · em aberto ${f1(r.pctA)}%"><i class="f" style="width:${f}%"></i><i class="a" style="width:${a}%"></i></div>`;
+  return `<div class="ppu-bar${big ? ' big' : ''}${r.exc > 0 ? ' over' : ''}" title="Medido ${f1(r.pctF)}% · programado ${f1(r.pctA)}%${r.exc > 0 ? ` · excedente ${f2(r.exc)} ${r.un} fora do contrato` : ''}"><i class="f" style="width:${f}%"></i><i class="a" style="width:${a}%"></i></div>`;
 }
 function ppuChartSvg(months, valFn, onKey, W = 760, sel = null) {
   if (!months.length) return '<p class="muted" style="padding:6px 0">Sem consumo registrado.</p>';
@@ -5396,9 +5531,10 @@ const brlK = v => Math.abs(v) >= 1e6 ? 'R$ ' + nf2.format(v / 1e6) + ' mi' : Mat
 function ppuRing(r) {
   const R0 = 30, C0 = 2 * Math.PI * R0, f = Math.min(100, r.pctF), a = Math.max(0, Math.min(100 - f, r.pctA));
   return `<svg class="ppu-ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${R0}" fill="none" stroke="#E7ECF0" stroke-width="9"/>
-    <circle cx="38" cy="38" r="${R0}" fill="none" stroke="${r.pct > 100 ? '#B23B3B' : '#6FAE55'}" stroke-width="9" stroke-dasharray="${C0 * f / 100} ${C0}" transform="rotate(-90 38 38)" stroke-linecap="butt"/>
+    <circle cx="38" cy="38" r="${R0}" fill="none" stroke="#6FAE55" stroke-width="9" stroke-dasharray="${C0 * f / 100} ${C0}" transform="rotate(-90 38 38)" stroke-linecap="butt"/>
     <circle cx="38" cy="38" r="${R0}" fill="none" stroke="#E8B93A" stroke-width="9" stroke-dasharray="${C0 * a / 100} ${C0}" stroke-dashoffset="${-C0 * f / 100}" transform="rotate(-90 38 38)"/>
-    <text x="38" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#152330">${f0(r.pct > 998 ? 0 : r.pct)}%</text></svg>`;
+    ${r.exc > 0 ? `<circle cx="38" cy="38" r="${R0 + 6.5}" fill="none" stroke="#B23B3B" stroke-width="2.5" stroke-dasharray="4 3"/>` : ''}
+    <text x="38" y="${r.exc > 0 ? 40 : 42}" text-anchor="middle" font-size="14" font-weight="700" fill="#152330">${f0(r.pct)}%</text>${r.exc > 0 ? '<text x="38" y="52" text-anchor="middle" font-size="8.5" font-weight="700" fill="#B23B3B">+ EXCED.</text>' : ''}</svg>`;
 }
 function ppuCard(r, adm) {
   const showV = adm && ppuMode === 'v', u = r.un;
@@ -5407,6 +5543,7 @@ function ppuCard(r, adm) {
   return `<button type="button" class="ppu-card st${r.st}" data-ppuit="${esc(r.code)}">
     <div class="pc-h"><span class="ppu-code">${esc(ppuLb(r.code))}</span>${ppuChip(r.st)}</div>
     <div class="pc-n">${esc(ppuShort(r.desc))}</div>
+    ${r.exc > 0 ? `<div class="pc-x"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4M12 17v.1"/></svg>Travado em 100% · excedente de ${f2(r.exc)} ${esc(u)} no card ao lado</div>` : ''}
     <div class="pc-b">${ppuRing(r)}
       <div class="pc-g">
         <div><small>Contratado</small><b>${q(val('tq', 'tv'))}</b></div>
@@ -5415,7 +5552,57 @@ function ppuCard(r, adm) {
         <div><small>Saldo</small><b${r.sq < 0 ? ' style="color:var(--danger)"' : ''}>${q(val('sq', 'sv'))}</b></div>
       </div></div>
     ${adm ? `<div class="pc-f">${showV ? `${f0(r.cq)} ${esc(u)} de ${f0(r.tq)} ${esc(u)}` : `${brlK(r.cv)} de ${brlK(r.tv)}`}<span>Extrato ›</span></div>` : '<div class="pc-f"><span>Extrato ›</span></div>'}
-  </button>`;
+  </button>${r.exc > 0 ? ppuExcCard(r, adm) : ''}`;
+}
+// card à parte com o excedente do item (o que passou do contratado)
+function ppuExcCard(r, adm) {
+  const u = esc(r.un), over = r.tq ? r.exc / r.tq * 100 : 100, lim = 100 / (100 + over) * 100;
+  return `<div class="ppu-card ppu-xcard" role="group" aria-label="Excedente de ${esc(ppuLb(r.code))}">
+    <div class="pc-h"><span class="ppu-code">Excedente · ${esc(ppuLb(r.code))}</span><span class="ppu-chip bad">fora do contrato</span></div>
+    <div class="xc-big"><b>+${f2(r.exc)} ${u}</b><span>+${f1(over)}% acima do contratado</span></div>
+    <div class="xbar" title="Contratado ${f2(r.tq)} ${r.un} · consumo total ${f2(r.cqG)} ${r.un}"><i class="in" style="width:${lim}%"></i><i class="ex" style="width:${100 - lim}%"></i><span class="lim" style="left:calc(${lim}% - 1px)"></span></div>
+    <div class="xc-g">
+      <div><small>Programado (previsão)</small><b>${r.excP > 0.0005 ? f2(r.excP) + ' ' + u : '—'}</b></div>
+      <div><small>Já medido / fechado</small><b>${r.excM > 0.0005 ? f2(r.excM) + ' ' + u : '—'}</b></div>
+      <div><small>Linhas / spools</small><b>${f0(r.excN)}</b></div>
+      ${adm ? `<div><small>Valor do excedente</small><b style="color:var(--danger)">${brl(r.excV)}</b></div>` : `<div><small>Consumo total</small><b>${f2(r.cqG)} ${u}</b></div>`}
+    </div>
+    <div class="muted" style="font-size:11.5px">Não soma no item nem no valor e não sai no Excel de medição.</div>
+    <div class="xc-acts"><button class="btn sm" type="button" data-exgo="${esc(r.code)}">Ver linhas</button>${adm ? `<button class="btn sm ghost" type="button" data-ppuexc="${esc(r.code)}">Tirar o excedente</button>` : ''}</div>
+  </div>`;
+}
+// Mapa do contrato: cada item é um bloco do tamanho do contratado; o "nível" mostra o consumo (medido + programado) e o excedente fica hachurado
+function ppuTreemap(rows, adm) {
+  const showV = adm && ppuMode === 'v';
+  const items = rows.map(r => ({ r, w: showV ? r.tv : r.tq })).filter(i => i.w > 0).sort((a, b) => b.w - a.w);
+  if (!items.length) return '';
+  const W = 1180, H = 320, tot = items.reduce((t, i) => t + i.w, 0), k = W * H / tot, rects = [];
+  let x = 0, y = 0, w = W, h = H, row = [];
+  const worst = (rw, len) => { const sm = rw.reduce((t, i) => t + i.a, 0), mx = Math.max(...rw.map(i => i.a)), mn = Math.min(...rw.map(i => i.a)); return Math.max(len * len * mx / (sm * sm), sm * sm / (len * len * mn)); };
+  const lay = rw => { const sm = rw.reduce((t, i) => t + i.a, 0);
+    if (w >= h) { const cw = sm / h; let yy = y; for (const i of rw) { const ch = i.a / cw; rects.push({ ...i, x, y: yy, w: cw, h: ch }); yy += ch; } x += cw; w -= cw; }
+    else { const rh = sm / w; let xx = x; for (const i of rw) { const cw = i.a / rh; rects.push({ ...i, x: xx, y, w: cw, h: rh }); xx += cw; } y += rh; h -= rh; } };
+  for (const it of items.map(i => ({ ...i, a: i.w * k }))) { const len = Math.min(w, h); if (!row.length || worst([...row, it], len) <= worst(row, len)) row.push(it); else { lay(row); row = [it]; } }
+  if (row.length) lay(row);
+  const g = rects.map(t => {
+    const r = t.r, X = t.x + 2, Y = t.y + 2, Wd = Math.max(0, t.w - 4), Hd = Math.max(0, t.h - 4);
+    const hf = Hd * Math.min(100, r.pctF) / 100, ha = Hd * Math.max(0, Math.min(100 - r.pctF, r.pctA)) / 100;
+    const big = Wd > 86 && Hd > 40, mid = Wd > 60 && Hd > 24, cx = X + 8;
+    const lbl = ppuLb(r.code), short = lbl.length > 13 && Wd < 110 ? '…' + lbl.slice(-9) : lbl;
+    return `<g class="tl" data-ppuit="${esc(r.code)}"><title>${esc(lbl)} · ${esc(ppuShort(r.desc))}\nContratado ${f2(r.tq)} ${esc(r.un)}${adm ? ' · ' + brl(r.tv) : ''}\nMedido ${f2(r.fq)} · programado ${f2(r.aq)} · saldo ${f2(r.sq)}${r.exc > 0 ? `\nEXCEDENTE ${f2(r.exc)} ${esc(r.un)}${adm ? ' · ' + brl(r.excV) : ''}` : ''}</title>
+      <rect class="bg" x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="7" fill="#F1F5F8" stroke="${r.exc > 0 ? '#B23B3B' : '#D5DEE5'}" stroke-width="${r.exc > 0 ? 2 : 1}"/>
+      <clipPath id="tmc${t.x | 0}_${t.y | 0}"><rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="7"/></clipPath>
+      <g clip-path="url(#tmc${t.x | 0}_${t.y | 0})">
+        <rect x="${X}" y="${Y + Hd - hf}" width="${Wd}" height="${hf}" fill="${r.st >= 3 ? '#4E9A3A' : '#7DBB62'}" opacity=".9"/>
+        <rect x="${X}" y="${Y + Hd - hf - ha}" width="${Wd}" height="${ha}" fill="url(#tmP)"/>
+        ${r.exc > 0 ? `<rect x="${X}" y="${Y}" width="${Wd}" height="${Math.min(Hd, 16)}" fill="url(#tmX)"/>` : ''}
+      </g>
+      ${mid ? `<text x="${cx}" y="${Y + (r.exc > 0 ? 31 : 18)}" font-size="${big ? 12 : 10.5}" font-weight="700" fill="#152330">${esc(short)}</text>` : ''}
+      ${big ? `<text x="${cx}" y="${Y + (r.exc > 0 ? 46 : 33)}" font-size="11.5" fill="#152330">${f0(r.pct)}%${r.exc > 0 ? ` · +${f0(r.exc)} ${esc(r.un)}` : ''}</text>` : ''}
+    </g>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa do contrato"><defs>
+    <pattern id="tmP" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F2C14E"/><rect width="3" height="8" fill="#DDAA2E"/></pattern>
+    <pattern id="tmX" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#C94848"/><rect width="3" height="8" fill="#E58A8A"/></pattern></defs>${g}</svg>`;
 }
 function renderPpu() {
   const box = $('#ppuBody'); if (!box || !BASE) return;
@@ -5435,23 +5622,27 @@ function renderPpu() {
   const sum = k => rows.reduce((t, r) => t + (r[k] || 0), 0);
   const U = PPU_U(), mRows = rows, sm = k => mRows.reduce((t, r) => t + (r[k] || 0), 0);
   const open = months.filter(m => m.src === 'aberto'), nCons = rows.filter(r => r.cq > 0.0005).length, nWarn = rows.filter(r => r.st >= 2).length;
+  const xs = rows.filter(r => r.exc > 0), exQ = xs.reduce((t, r) => t + r.exc, 0), exV = xs.reduce((t, r) => t + r.excV, 0);
+  const exCard = { l: 'Excedente (fora do contrato)', v: showV0 => showV0 ? brl(exV) : f2(exQ) + ' ' + U, s: xs.length ? `${f0(xs.length)} ${xs.length === 1 ? 'item' : 'itens'} · não soma no contrato` : 'nenhum item passou do contratado', ic: 'flame', c: xs.length ? 'orange' : 'slate' };
   const showV = adm && ppuMode === 'v';
   const pctOf = (a, b) => b ? a / b * 100 : 0;
   const cards = showV ? [
     { l: 'Valor contratado', v: brl(sum('tv')), s: `${f0(rows.length)} itens de PPU · ${f0(nCons)} com consumo`, ic: 'wallet', c: 'navy' },
     { l: 'Medido', v: brl(sum('fv')), s: `${f1(pctOf(sum('fv'), sum('tv')))}% do contrato`, ic: 'check', c: 'green', frac: sum('tv') ? sum('fv') / sum('tv') : 0, hl: true },
     { l: 'Programado (previsão)', v: brl(sum('av')), s: open.length ? open.map(m => perShort(m.k)).join(', ') : 'nada previsto após o último fechamento', ic: 'calendar', c: 'gold' },
-    { l: 'Saldo do contrato', v: brl(sum('sv')), s: nWarn ? `⚠ ${f0(nWarn)} ${nWarn === 1 ? 'item' : 'itens'} acima de 85%` : 'nenhum item perto do limite', ic: 'target', c: nWarn ? 'orange' : 'blue' }
+    { l: 'Saldo do contrato', v: brl(sum('sv')), s: nWarn ? `⚠ ${f0(nWarn)} ${nWarn === 1 ? 'item' : 'itens'} acima de 85%` : 'nenhum item perto do limite', ic: 'target', c: nWarn ? 'orange' : 'blue' },
+    { ...exCard, v: exCard.v(true) }
   ] : [
     { l: `Contratado (${U})`, v: f2(sm('tq')) + ' ' + U, s: `${f0(rows.length)} itens de PPU · ${f0(nCons)} com consumo`, ic: 'ruler', c: 'navy' },
     { l: 'Medido', v: f2(sm('fq')) + ' ' + U, s: `${f1(pctOf(sm('fq'), sm('tq')))}% do contratado`, ic: 'check', c: 'green', frac: sm('tq') ? sm('fq') / sm('tq') : 0, hl: true },
     { l: 'Programado (previsão)', v: f2(sm('aq')) + ' ' + U, s: open.length ? open.map(m => perShort(m.k)).join(', ') : 'nada previsto após o último fechamento', ic: 'calendar', c: 'gold' },
-    { l: `Saldo (${U})`, v: f2(sm('sq')) + ' ' + U, s: nWarn ? `⚠ ${f0(nWarn)} ${nWarn === 1 ? 'item' : 'itens'} acima de 85%` : 'nenhum item perto do limite', ic: 'target', c: nWarn ? 'orange' : 'blue' }
+    { l: `Saldo (${U})`, v: f2(sm('sq')) + ' ' + U, s: nWarn ? `⚠ ${f0(nWarn)} ${nWarn === 1 ? 'item' : 'itens'} acima de 85%` : 'nenhum item perto do limite', ic: 'target', c: nWarn ? 'orange' : 'blue' },
+    { ...exCard, v: exCard.v(false) }
   ];
   // tabela de itens
   const q = ppuQ.toLowerCase();
   let list = rows.filter(r => (!q || (r.code + ' ' + r.desc).toLowerCase().includes(q)) && (ppuSt === '' || r.st === Number(ppuSt)));
-  const srt = { code: (a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }), pct: (a, b) => b.pct - a.pct, saldo: (a, b) => (a.tq ? a.sq / a.tq : 0) - (b.tq ? b.sq / b.tq : 0), val: (a, b) => b.cv - a.cv }[ppuSort];
+  const srt = { code: (a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }), pct: (a, b) => b.pctRaw - a.pctRaw, saldo: (a, b) => (a.tq ? a.sq / a.tq : 0) - (b.tq ? b.sq / b.tq : 0), val: (a, b) => b.cv - a.cv }[ppuSort];
   list.sort(srt);
   const itRows = list.map(r => ppuCard(r, adm)).join('');
   const extraW = C.extra.length ? `<div class="warn">⚠ Há consumo em ${C.extra.length === 1 ? 'um item' : 'itens'} que não ${C.extra.length === 1 ? 'está' : 'estão'} no contrato: ${C.extra.map(([c, v]) => `${esc(ppuLb(c))} (${f2(v)})`).join(', ')}. Confira o item PPU dessas linhas na base.</div>` : '';
@@ -5459,13 +5650,18 @@ function renderPpu() {
   const tot = m => rows.reduce((t, r) => t + (ppuMode === 'v' ? r.pm[m.k].v : r.pm[m.k].q), 0);
   const mxCell = Math.max(1e-9, ...rows.flatMap(r => months.map(m => ppuMode === 'v' ? r.pm[m.k].v : r.pm[m.k].q)));
   const cellV = (r, m) => { const o = r.pm[m.k], v = ppuMode === 'v' ? o.v : o.q; return `<td class="num hc${m.src === 'aberto' ? ' ab' : ''}" style="--a:${v > 0 ? (0.08 + 0.42 * v / mxCell).toFixed(3) : 0}">${v > 0.0005 ? (ppuMode === 'v' ? brl(v) : f2(v)) : '<span class="muted">·</span>'}</td>`; };
-  const mx = `<div class="tbl-wrap"><table class="ppu-mx"><thead><tr><th>Item</th><th>Un.</th>${months.map(m => `<th class="num mh" data-ppumes="${m.k}" title="Ver o extrato de ${perShort(m.k)}">${perShort(m.k)}<br>${ppuSrcChip(m.src)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0">${esc(ppuLb(r.code))}</button></td><td>${esc(r.un)}</td>${months.map(m => cellV(r, m)).join('')}<td class="num"><b>${ppuMode === 'v' ? brl(r.cv) : f2(r.cq)}</b></td></tr>`).join('')}
+  const mx = `<div class="tbl-wrap"><table class="ppu-mx"><thead><tr><th>Item</th><th>Un.</th>${months.map(m => `<th class="num mh" data-ppumes="${m.k}" title="Ver o extrato de ${perShort(m.k)}">${perShort(m.k)}<br>${ppuSrcChip(m.src)}</th>`).join('')}<th class="num" title="Total dentro do contrato (o excedente aparece embaixo, em vermelho)">Total no contrato</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0">${esc(ppuLb(r.code))}</button></td><td>${esc(r.un)}</td>${months.map(m => cellV(r, m)).join('')}<td class="num"><b>${ppuMode === 'v' ? brl(r.cv) : f2(r.cq)}</b>${r.exc > 0 ? `<br><small style="color:var(--danger);font-weight:600">+${ppuMode === 'v' ? brl(r.excV) : f2(r.exc)} excedente</small>` : ''}</td></tr>`).join('')}
     <tr class="tot"><td><b>Total</b></td><td>${ppuMode === 'v' ? 'R$' : U}</td>${months.map(m => `<td class="num"><b>${ppuMode === 'v' ? brl(tot(m)) : f2(tot(m))}</b></td>`).join('')}<td class="num"><b>${ppuMode === 'v' ? brl(sum('cv')) : f2(sm('cq'))}</b></td></tr>
   </tbody></table></div>`;
   const stOpt = PPU_ST.map(([, t], i) => `<option value="${i}"${String(i) === ppuSt ? ' selected' : ''}>${t}</option>`).join('');
   box.innerHTML = `${ppuIIBBanner(adm)}${ppuExcPanel(rows, adm)}${extraW}
-    <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${cards.map(scard).join('')}</div>
+    <div class="kpis" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cards.map(scard).join('')}</div>
+    <div class="panel mt">
+      <div class="panel-h"><div><h2>Mapa do contrato</h2><p>Cada bloco é um item de PPU, do tamanho ${showV ? 'do valor contratado' : 'da quantidade contratada'}. O nível verde é o medido, o amarelo o programado; a faixa vermelha marca item com excedente. Clique para abrir o extrato.</p></div></div>
+      <div class="ppu-tm">${ppuTreemap(rows, adm)}</div>
+      <div class="ppu-leg"><span><i style="background:#7DBB62"></i>Medido</span><span><i style="background:repeating-linear-gradient(45deg,#F2C14E 0 3px,#DDAA2E 3px 6px)"></i>Programado</span><span><i style="background:#F1F5F8;border:1px solid #D5DEE5"></i>Saldo</span><span><i style="background:repeating-linear-gradient(45deg,#C94848 0 3px,#E58A8A 3px 6px)"></i>Com excedente (fora do contrato)</span></div>
+    </div>
     <div class="panel mt">
       <div class="panel-h"><div><h2>Consumo por mês</h2><p>Meses do fechamento EAC, meses fechados pelo painel e o que está em aberto na Previsão de medição. Clique numa barra para ver o extrato do mês.</p></div>
         <div class="tools">${adm ? `<div class="jt-sw" role="group" aria-label="Unidade"><button type="button" data-ppumode="q" aria-pressed="${ppuMode === 'q'}">${EQP ? 'Área (m²)' : 'Metros'}</button><button type="button" data-ppumode="v" aria-pressed="${ppuMode === 'v'}">Valor (R$)</button></div>` : ''}</div></div>
@@ -5473,7 +5669,7 @@ function renderPpu() {
       <div class="ppu-leg"><span><i style="background:#3B5B7A"></i>Fechamento EAC</span><span><i style="background:#6FAE55"></i>Fechado pelo painel</span><span><i style="background:#E8B93A"></i>Em aberto (medição realizada + previsão)</span></div>
     </div>
     <div class="panel mt">
-      <div class="panel-h"><div><h2>Itens de PPU</h2><p>Contratado, medido, programado e saldo de cada item. Clique no item para abrir o extrato com os detalhes.</p></div></div>
+      <div class="panel-h"><div><h2>Itens de PPU</h2><p>Contratado, medido, programado e saldo de cada item. O item trava em 100% do contratado: o que passar aparece no card vermelho de excedente ao lado. Clique no item para abrir o extrato.</p></div></div>
       <div class="filters">
         <input class="input" id="ppuQ" type="search" placeholder="Buscar item ou descrição" value="${esc(ppuQ)}" style="flex:1;min-width:200px">
         <select class="input" id="ppuSt"><option value="">Todas as situações</option>${stOpt}</select>
@@ -5501,11 +5697,12 @@ function ppuOpenItem(code) {
     const o = r.pm[m.k]; acc += o.q;
     const det = m.det && (Array.isArray(m.det) ? m.det.filter(d => d[0] === code).map(d => d.slice(1)) : (m.det[code] || []));
     const dl = det && det.length ? `<details class="ppu-det"><summary>${f0(det.length)} ${det.length === 1 ? 'linha' : 'linhas'}</summary><ul class="ppu-lines">${det.sort((a, b) => b[1] - a[1]).map(d => `<li><span>${esc(d[0])}${d[2] ? ` <small class="muted">· ${esc(d[2])}</small>` : ''}</span><b>${f2(d[1])}</b></li>`).join('')}</ul></details>` : '';
-    return `<tr class="${m.src === 'aberto' ? 'ab' : ''}"><td><b>${perShort(m.k)}</b><br>${ppuSrcChip(m.src)}</td><td class="num">${o.q > 0.0005 ? f2(o.q) : '<span class="muted">0,00</span>'}${dl}</td>${adm ? `<td class="money">${brl(o.v)}</td>` : ''}<td class="num">${f2(acc)}</td><td class="num"${r.tq - acc < 0 ? ' style="color:var(--danger)"' : ''}><b>${f2(r.tq - acc)}</b></td></tr>`;
+    const xm = Math.max(0, acc - r.tq) - Math.max(0, acc - o.q - r.tq);
+    return `<tr class="${m.src === 'aberto' ? 'ab' : ''}"><td><b>${perShort(m.k)}</b><br>${ppuSrcChip(m.src)}</td><td class="num">${o.q > 0.0005 ? f2(o.q) : '<span class="muted">0,00</span>'}${dl}</td>${adm ? `<td class="money">${brl(o.v)}</td>` : ''}<td class="num">${f2(Math.min(acc, r.tq))}</td><td class="num"><b>${f2(Math.max(0, r.tq - acc))}</b></td><td class="num" style="color:var(--danger)">${xm > 0.0005 ? '+' + f2(xm) : '<span class="muted">—</span>'}</td></tr>`;
   }).join('');
   const html = `<p class="ppu-desc" style="max-width:none;margin:0 0 4px">${esc(r.desc)}</p>
     ${r.crit ? `<p class="muted" style="margin:0 0 10px;font-size:12px">Critério de medição: ${esc(r.crit)} · Unidade: ${esc(r.un)}</p>` : ''}
-    <div style="display:flex;align-items:center;gap:10px;margin:10px 0 4px">${ppuChip(r.st)}<span class="muted" style="font-size:12.5px">${f1(r.pct > 998 ? 0 : r.pct)}% do contratado consumido</span></div>
+    <div style="display:flex;align-items:center;gap:10px;margin:10px 0 4px">${ppuChip(r.st)}<span class="muted" style="font-size:12.5px">${f1(r.pct)}% do contratado consumido${r.exc > 0 ? ` · <b style="color:var(--danger)">excedente de ${ppuQt(r.exc, code)}${adm ? ` (${brl(r.excV)})` : ''} fora do contrato</b>` : ''}</span></div>
     ${ppuBar(r, true)}
     <div class="ppu-stats">
       <div><small>Contratado</small><b>${ppuQt(r.tq, code)}</b>${adm ? `<small>${brl(r.tv)} · ${brl(r.pu)}/${esc(r.un)}</small>` : ''}</div>
@@ -5520,8 +5717,8 @@ function ppuOpenItem(code) {
     <div class="ppu-chart" id="ppuItChart" style="padding:0"></div>
     <div class="ppu-mdet" id="ppuItDet"></div>
     <div class="h4" style="display:flex;align-items:center;gap:8px">Extrato <span class="spacer" style="flex:1"></span><button class="btn sm" data-ppuitx="${esc(code)}">Excel do item</button></div>
-    <div class="tbl-wrap"><table class="ppu-ext"><thead><tr><th>Mês</th><th class="num">Consumo (${esc(r.un)})</th>${adm ? '<th class="money">Valor</th>' : ''}<th class="num">Acumulado</th><th class="num">Saldo</th></tr></thead>
-      <tbody><tr><td colspan="${adm ? 4 : 3}"><b>Contratado</b></td><td class="num"><b>${f2(r.tq)}</b></td></tr>${lines || `<tr><td colspan="5" class="muted">Sem consumo.</td></tr>`}</tbody></table></div>
+    <div class="tbl-wrap"><table class="ppu-ext"><thead><tr><th>Mês</th><th class="num">Consumo (${esc(r.un)})</th>${adm ? '<th class="money">Valor</th>' : ''}<th class="num">Acumulado no contrato</th><th class="num">Saldo</th><th class="num">Excedente</th></tr></thead>
+      <tbody><tr><td colspan="${adm ? 4 : 3}"><b>Contratado</b></td><td class="num"><b>${f2(r.tq)}</b></td><td></td></tr>${lines || `<tr><td colspan="6" class="muted">Sem consumo.</td></tr>`}</tbody></table></div>
     <p class="muted" style="font-size:12px;margin-top:10px">Meses <b>EAC</b> vêm do fechamento importado; <b>FECHADO</b> foi gravado pelo painel; <b>EM ABERTO</b> soma o que já foi tornado real na Medição realizada (entra como medido) e o que ainda está só na Previsão de medição (entra como programado); muda sozinho.</p>`;
   ppuDrawer('Extrato do item PPU', ppuLb(code), html);
   const last = [...C.months].reverse().find(m => r.pm[m.k].q > 0.0005) || C.months[C.months.length - 1];
@@ -5542,7 +5739,7 @@ function ppuItemMonth(code, k) {
   const box = $('#ppuItDet'); if (!box) return; box.hidden = false;
   box.innerHTML = `<h5>${esc(perLabel(k))} ${ppuSrcChip(m.src)}</h5>
     <div class="ppu-stats" style="margin:6px 0 0"><div><small>${lbl} no mês</small><b>${f2(o.q)} ${esc(r.un)}</b>${m.src === 'aberto' ? `<small>medido ${f2(o.r || 0)} · programado ${f2(o.a || 0)}</small>` : ''}${adm ? `<small>${brl(o.v)}</small>` : ''}</div>
-    <div><small>Saldo depois do mês</small><b${r.tq - acc < 0 ? ' style="color:var(--danger)"' : ''}>${f2(r.tq - acc)} ${esc(r.un)}</b><small>acumulado ${f2(acc)} ${esc(r.un)}</small></div></div>${lines}`;
+    <div><small>Saldo depois do mês</small><b>${f2(Math.max(0, r.tq - acc))} ${esc(r.un)}</b><small>${acc > r.tq + 0.0005 ? `<span style="color:var(--danger)">excedente acumulado ${f2(acc - r.tq)} ${esc(r.un)}</span>` : `acumulado ${f2(acc)} ${esc(r.un)}`}</small></div></div>${lines}`;
 }
 // ---------- gaveta: extrato do mês ----------
 function ppuOpenMonth(k) {
@@ -5719,7 +5916,7 @@ function ppuIIBPreview(itens, arquivo) {
   const keep = (P.itens || []).filter(i => ppuMine(i) && !itens.some(n => n.code === i.code));
   let nX = 0, nCh = 0;
   const tr = itens.map(n => {
-    const o = cur.get(n.code), r = byRow.get(n.code), cq = r ? r.cq : 0, fq = r ? r.fq : 0, saldo = n.qtd - cq, x = cq - n.qtd > 0.005;
+    const o = cur.get(n.code), r = byRow.get(n.code), cq = r ? r.cqG : 0, fq = r ? r.fqG : 0, saldo = n.qtd - cq, x = cq - n.qtd > 0.005;
     if (x) nX++;
     const dq = o ? n.qtd - (Number(o.qtd) || 0) : null; if (!o || !ppuSame(dq, 0) || !ppuSame(o.pu, n.pu)) nCh++;
     const cls = dq == null ? '' : dq > 0.0005 ? 'up' : dq < -0.0005 ? 'dn' : '';
@@ -5762,14 +5959,14 @@ async function ppuIIBApply() {
 // ---------- itens excedidos ----------
 function ppuExcPanel(rows, adm) {
   const xs = rows.filter(r => r.exc > 0).sort((a, b) => b.exc * (b.pu || 1) - a.exc * (a.pu || 1));
-  const nb = $('#nPpuX'); if (nb) { nb.hidden = !xs.length; nb.textContent = xs.length || ''; }
+  for (const id of ['nPpuX', 'nExc']) { const nb = document.getElementById(id); if (nb) { nb.hidden = !xs.length; nb.textContent = xs.length || ''; } }
   if (!xs.length) return '';
   return `<div class="panel ppu-xpanel" style="margin-bottom:14px"><div class="panel-h"><div><h2>⚠ ${f0(xs.length)} ${xs.length === 1 ? 'item de PPU excedido' : 'itens de PPU excedidos'}</h2>
-    <p>O consumo (medido + programado na Previsão de medição) passou da quantidade contratada.${adm ? ' Use <b>Tirar o excedente</b> para escolher os lançamentos a excluir.' : ''}</p></div></div>
+    <p>O consumo (medido + programado na Previsão de medição) passou da quantidade contratada. O item fica travado em 100% e o excedente <b>não soma</b> no contrato, no valor nem no Excel de medição.${adm ? ' Use <b>Tirar o excedente</b> para excluir lançamentos, se preferir.' : ''}</p></div><div class="tools"><button class="btn sm primary" data-go="excedentes">Abrir aba Excedentes</button></div></div>
     <div class="ppu-xlist">${xs.map(r => `<div class="ppu-xit"><div class="h"><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0"><b>${esc(ppuLb(r.code))}</b></button><span class="ppu-chip bad">+${f1(r.tq ? r.exc / r.tq * 100 : 100)}%</span></div>
       <div class="ppu-desc" style="margin:0">${esc(ppuShort(r.desc))}</div>
-      <div class="g"><div><small>Contratado</small><b>${f2(r.tq)}</b></div><div><small>Consumido</small><b>${f2(r.cq)}</b></div><div class="exc"><small>Excedido</small><b>${f2(r.exc)} ${esc(r.un)}</b></div></div>
-      <div style="font-size:12px" class="muted">${r.excF ? `Medido já passa ${f2(r.excF)} ${esc(r.un)}` : `Medido ${f2(r.fq)} · programado ${f2(r.aq)}`}${adm ? ` · ${brl(r.exc * (r.pu || 0))}` : ''}</div>
+      <div class="g"><div><small>Contratado</small><b>${f2(r.tq)}</b></div><div><small>Consumo total</small><b>${f2(r.cqG)}</b></div><div class="exc"><small>Excedido</small><b>${f2(r.exc)} ${esc(r.un)}</b></div></div>
+      <div style="font-size:12px" class="muted">${r.excM ? `Já medido além do contrato: ${f2(r.excM)} ${esc(r.un)}` : `Excedente só na previsão: ${f2(r.excP)} ${esc(r.un)}`}${adm ? ` · ${brl(r.excV)}` : ''}</div>
       ${adm ? `<div class="acts"><button class="btn sm primary" data-ppuexc="${esc(r.code)}">Tirar o excedente</button></div>` : ''}</div>`).join('')}</div></div>`;
 }
 // lançamentos do item que podem ser excluídos: Previsão de medição (meses em aberto) e meses fechados pelo painel
@@ -5804,7 +6001,7 @@ function ppuOpenExcess(code, keepSel) {
   const eac = C.months.filter(m => m.src === 'EAC' && Number(m.q[code] || 0) > 0.0005);
   const lab = l => l.t === 'fc' ? (l.real ? '<span class="ppu-src fech">REAL</span>' : '<span class="ppu-src ab">PROGRAMADO</span>') : '<span class="ppu-src fech">FECHADO</span>';
   const html = `<p class="ppu-desc" style="max-width:none;margin:0 0 6px">${esc(r.desc)}</p>
-    <div class="ppu-stats"><div><small>Contratado</small><b>${ppuQt(r.tq, code)}</b></div><div><small>Consumido</small><b>${ppuQt(r.cq, code)}</b><small>medido ${f2(r.fq)} · programado ${f2(r.aq)}</small></div><div><small>Excedido</small><b style="color:var(--danger)">${ppuQt(r.exc, code)}</b><small>${brl(r.exc * (r.pu || 0))}</small></div></div>
+    <div class="ppu-stats"><div><small>Contratado</small><b>${ppuQt(r.tq, code)}</b></div><div><small>Consumo total</small><b>${ppuQt(r.cqG, code)}</b><small>medido ${f2(r.fqG)} · programado ${f2(r.aqG)}</small></div><div><small>Excedido</small><b style="color:var(--danger)">${ppuQt(r.exc, code)}</b>${isAdmin() ? `<small>${brl(r.excV)}</small>` : ''}</div></div>
     <div class="ppu-xsum"><span>Selecionado: <b>${f2(selM)} ${esc(r.un)}</b> em ${f0(ppuExcSel.size)} ${ppuExcSel.size === 1 ? 'lançamento' : 'lançamentos'}</span>
       <span>${rest > 0.005 ? `Ainda excede <b class="bad">${f2(rest)} ${esc(r.un)}</b>` : `<b class="ok">Excedente zerado</b>${rest < -0.005 ? ` <small class="muted">(sobra de ${f2(-rest)} ${esc(r.un)} no saldo)</small>` : ''}`}</span>
       <span class="spacer" style="flex:1"></span><button class="btn sm" data-ppuxsug="${esc(code)}">Sugerir</button><button class="btn sm ghost" data-ppuxnone="${esc(code)}">Limpar</button>
@@ -5877,10 +6074,11 @@ document.addEventListener('click', e => {
 function ppuDl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 function ppuXlsxAll() {
   const C = ppuCalc(), adm = isAdmin(); if (!C.rows.length) return toast('Nenhum item de PPU carregado.', true);
-  const ms = C.months, head = ['ITEM PPU', 'DESCRIÇÃO', 'UN', 'CONTRATADO', ...ms.map(m => `${perShort(m.k)} (${m.src === 'EAC' ? 'EAC' : m.src === 'fechado' ? 'fechado' : 'programado'})`), 'MEDIDO', 'PROGRAMADO', 'SALDO', '% CONSUMIDO', ...(adm ? ['PREÇO UNIT. (R$)', 'VALOR CONTRATADO (R$)', 'VALOR CONSUMIDO (R$)', 'SALDO (R$)'] : [])];
-  const rows = C.rows.map(r => [ppuLb(r.code), r.desc, r.un, r.tq, ...ms.map(m => Math.round(r.pm[m.k].q * 1000) / 1000), r.fq, r.aq, r.sq, Math.round(r.pct * 10) / 10, ...(adm ? [r.pu, r.tv, r.cv, r.sv] : [])]);
-  const fmt = {}; for (let i = 3; i < head.length; i++) fmt[i] = 2; if (adm) for (let i = head.length - 4; i < head.length; i++) fmt[i] = 3;
-  ppuDl(XL.book('Itens de PPU', [16, 60, 6, 14, ...ms.map(() => 16), 16, 14, 14, 12, ...(adm ? [16, 20, 20, 18] : [])], head, rows, fmt), `Itens_PPU_extrato_${openPeriod()}.xlsx`);
+  const ms = C.months, head = ['ITEM PPU', 'DESCRIÇÃO', 'UN', 'CONTRATADO', ...ms.map(m => `${perShort(m.k)} (${m.src === 'EAC' ? 'EAC' : m.src === 'fechado' ? 'fechado' : 'programado'})`), 'MEDIDO', 'PROGRAMADO', 'SALDO', '% CONSUMIDO', 'EXCEDENTE', ...(adm ? ['PREÇO UNIT. (R$)', 'VALOR CONTRATADO (R$)', 'VALOR CONSUMIDO (R$)', 'SALDO (R$)', 'VALOR EXCEDENTE (R$)'] : [])];
+  const r3x = v => Math.round(v * 1000) / 1000, r2x = v => Math.round(v * 100) / 100;
+  const rows = C.rows.map(r => [ppuLb(r.code), r.desc, r.un, r.tq, ...ms.map(m => r3x(r.pm[m.k].q)), r3x(r.fq), r3x(r.aq), r3x(r.sq), Math.round(r.pct * 10) / 10, r3x(r.exc), ...(adm ? [r.pu, r2x(r.tv), r2x(r.cv), r2x(r.sv), r2x(r.excV)] : [])]);
+  const fmt = {}; for (let i = 3; i < head.length; i++) fmt[i] = 2; if (adm) for (let i = head.length - 5; i < head.length; i++) fmt[i] = 3;
+  ppuDl(XL.book('Itens de PPU', [16, 60, 6, 14, ...ms.map(() => 16), 16, 14, 14, 12, 14, ...(adm ? [16, 20, 20, 18, 20] : [])], head, rows, fmt), `Itens_PPU_extrato_${openPeriod()}.xlsx`);
 }
 function ppuXlsxItem(code) {
   const C = ppuCalc(), r = C.rows.find(x => x.code === code), adm = isAdmin(); if (!r) return;
@@ -5916,7 +6114,127 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('[data-ppuit]'))) return ppuOpenItem(b.dataset.ppuit);
 });
 
-function renderAll() { if (!BASE) return; ppuCache = null; if ($('#v-ppu').classList.contains('on')) renderPpu(); else try { const nb = $('#nPpuX'), n = !EQP && ppuItems().length ? ppuCalc().rows.filter(r => r.exc > 0).length : 0; nb.hidden = !n; nb.textContent = n || ''; } catch (e) {} renderWho(); renderPending(); renderPainel(); renderEstrutura(); renderLinhas(); renderVisual(); renderHist(); renderUsers(); renderBaseInfo(); renderSite(); renderProg(); renderLen(); renderPv(); renderRz(); if (isAdmin()) renderFin(); ['previsao', 'realizada', 'financeiro'].forEach(renderJt); renderScopeUi(); if ((!isAdmin() && (location.hash === '#usuarios' || location.hash === '#financeiro')) || (!canEdit() && location.hash === '#comprimentos')) go('painel'); }
+/* ============ aba Excedentes de PPU ============ */
+let exMes = 'all', exQ = '', exCode = '';
+function exDonut(rows, adm) {
+  const fq = rows.reduce((t, r) => t + (adm && ppuMode === 'v' ? r.fv : r.fq), 0), aq = rows.reduce((t, r) => t + (adm && ppuMode === 'v' ? r.av : r.aq), 0);
+  const sq = rows.reduce((t, r) => t + (adm && ppuMode === 'v' ? r.sv : r.sq), 0), xq = rows.reduce((t, r) => t + (adm && ppuMode === 'v' ? r.excV : r.exc), 0);
+  const tot = fq + aq + sq + xq || 1, R0 = 56, C = 2 * Math.PI * R0, U = PPU_U(), showV = adm && ppuMode === 'v', fmt = v => showV ? brlK(v) : f2(v) + ' ' + U;
+  const seg = [['Medido', fq, '#5FA347'], ['Programado', aq, '#E8B93A'], ['Saldo do contrato', sq, '#D5DEE5'], ['Excedente', xq, '#C94848']];
+  let off = 0; const arcs = seg.map(([, v, c]) => { const L = C * v / tot, a = `<circle cx="75" cy="75" r="${R0}" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${L} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"/>`; off += L; return a; }).join('');
+  const ctr = xq > 0 ? (showV ? brlK(xq) : '+' + f0(xq) + ' ' + U) : '0';
+  return `<div class="ex-donut"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="${R0}" fill="none" stroke="#EEF2F5" stroke-width="20"/>${arcs}
+      <text x="75" y="73" text-anchor="middle" font-size="${ctr.length > 9 ? 15 : 20}" font-weight="700" fill="${xq > 0 ? '#B23B3B' : '#4E9A3A'}">${ctr}</text><text x="75" y="91" text-anchor="middle" font-size="10.5" fill="#617384">${xq > 0 ? 'de excedente' : 'sem excedente'}</text></svg>
+    <ul>${seg.map(([l, v, c]) => `<li><i style="background:${c}"></i>${l}<b>${fmt(v)}</b></li>`).join('')}</ul></div>`;
+}
+// Termômetro do contrato: barra até 100% (contratado) e o que passa em vermelho hachurado
+function exThermo(rows, adm) {
+  const list = rows.filter(r => r.exc > 0 || r.pctRaw >= 85).sort((a, b) => b.pctRaw - a.pctRaw).slice(0, 14);
+  if (!list.length) return '<p class="muted" style="padding:6px 20px 14px">Nenhum item acima de 85% do contratado.</p>';
+  const W = 760, L0 = 118, R0 = 230, rh = 32, H = list.length * rh + 30, maxR = Math.max(1.12, ...list.map(r => r.tq ? r.cqG / r.tq : 1)), bw = W - L0 - R0, sx = v => bw * v / maxR, lim = L0 + sx(1);
+  const g = list.map((r, i) => {
+    const y = 14 + i * rh, tq = r.tq || 1, a = sx(r.fq / tq), b = sx(r.aq / tq), xm = sx(r.excM / tq), xp = sx(r.excP / tq);
+    return `<g class="r" data-ppuit="${esc(r.code)}"><rect class="hv" x="0" y="${y - 4}" width="${W}" height="${rh}" fill="transparent"/><title>${esc(ppuLb(r.code))}: ${f1(r.pctRaw)}% do contratado</title>
+      <text x="${L0 - 10}" y="${y + 14}" text-anchor="end" font-size="12.5" font-weight="650" fill="#152330">${esc(ppuLb(r.code))}</text>
+      <rect x="${L0}" y="${y + 2}" width="${sx(1)}" height="16" rx="4" fill="#EEF2F5"/>
+      <rect x="${L0}" y="${y + 2}" width="${a}" height="16" rx="4" fill="#5FA347"/>
+      <rect x="${L0 + a}" y="${y + 2}" width="${b}" height="16" fill="url(#exP)"/>
+      ${r.exc > 0 ? `<rect x="${lim}" y="${y + 2}" width="${xm}" height="16" fill="#9E2F2F"/><rect x="${lim + xm}" y="${y + 2}" width="${xp}" height="16" rx="3" fill="url(#exX)"/>` : ''}
+      <text x="${L0 + sx(r.cqG / tq) + 8}" y="${y + 15}" font-size="12" font-weight="${r.exc > 0 ? 700 : 500}" fill="${r.exc > 0 ? '#B23B3B' : '#34495A'}">${r.exc > 0 ? `+${f2(r.exc)} ${esc(r.un)} (+${f1(r.exc / tq * 100)}%)${adm ? ' · ' + brlK(r.excV) : ''}` : `${f1(r.pctRaw)}%`}</text></g>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Termômetro do contrato"><defs>
+    <pattern id="exP" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F2C14E"/><rect width="3" height="8" fill="#DDAA2E"/></pattern>
+    <pattern id="exX" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#C94848"/><rect width="3" height="8" fill="#E58A8A"/></pattern></defs>${g}
+    <line x1="${lim}" x2="${lim}" y1="4" y2="${H - 14}" stroke="#152330" stroke-width="2" stroke-dasharray="5 3"/><text x="${lim}" y="${H - 2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#152330">100% contratado</text></svg>`;
+}
+function exEnts(C) { return C.alloc.list.filter(e => (exMes === 'all' || e.per === exMes) && (!exCode || e.code === exCode)); }
+function renderExc() {
+  const box = $('#exBody'); if (!box || !BASE) return;
+  const adm = isAdmin(), U = PPU_U();
+  ppuBadges();
+  if (!ppuItems().length) {
+    $('#exMes').innerHTML = '<option value="all">—</option>'; $('#exInfo').textContent = '';
+    box.innerHTML = `<div class="panel ex-empty"><h3>Nenhum contrato de PPU carregado</h3><p class="muted">Os excedentes aparecem aqui depois que o contrato for importado na aba Itens de PPU.</p></div>`; return;
+  }
+  const C = ppuCalc(), rows = C.rows, xs = rows.filter(r => r.exc > 0).sort((a, b) => b.excV - a.excV || b.exc - a.exc);
+  const opens = C.months.filter(m => m.src === 'aberto').map(m => m.k);
+  if (exMes !== 'all' && !opens.includes(exMes)) exMes = 'all';
+  $('#exMes').innerHTML = `<option value="all">Todos os meses em aberto</option>${opens.map(k => { const n = C.alloc.list.filter(e => e.per === k).length; return `<option value="${k}"${k === exMes ? ' selected' : ''}>${perLabel(k)}${n ? ` · ${n} com excedente` : ''}</option>`; }).join('')}`;
+  $('#exMes').value = exMes;
+  $('#exInfo').textContent = `O item de PPU trava no contratado. O que passar fica na previsão como excedente: não soma no item, no valor nem no Excel de medição.`;
+  const tq = xs.reduce((t, r) => t + r.exc, 0), tP = xs.reduce((t, r) => t + r.excP, 0), tM = xs.reduce((t, r) => t + r.excM, 0), tV = xs.reduce((t, r) => t + r.excV, 0);
+  const ents = exEnts(C), q = exQ.toLowerCase(), shown = ents.filter(e => !q || (e.x.line + ' ' + (e.o.it.isSp ? e.o.it.code : '') + ' ' + ppuLb(e.code)).toLowerCase().includes(q))
+    .sort((a, b) => a.per.localeCompare(b.per) || a.code.localeCompare(b.code, undefined, { numeric: true }) || a.nm.localeCompare(b.nm, undefined, { numeric: true }));
+  const cards = [
+    { l: 'Itens de PPU excedidos', v: `${f0(xs.length)} de ${f0(rows.length)}`, s: xs.length ? 'travados em 100% do contratado' : 'todos dentro do contratado', ic: 'target', c: xs.length ? 'orange' : 'green' },
+    { l: `Excedente programado (${U})`, v: f2(tP) + ' ' + U, s: 'na Previsão de medição · não sai no Excel', ic: 'calendar', c: 'gold' },
+    { l: `Excedente já medido (${U})`, v: f2(tM) + ' ' + U, s: 'tornado real ou em mês fechado', ic: 'check', c: tM > 0.0005 ? 'orange' : 'slate' },
+    ...(adm ? [{ l: 'Valor do excedente', v: brl(tV), s: `${f2(tq)} ${U} × preço do item`, ic: 'wallet', c: tV > 0.005 ? 'orange' : 'slate', hl: true }] : [{ l: `Excedente total (${U})`, v: f2(tq) + ' ' + U, s: 'fora do contrato', ic: 'flame', c: tq > 0.0005 ? 'orange' : 'slate', hl: true }]),
+    { l: 'Linhas / spools com excedente', v: f0(new Set(C.alloc.list.map(e => e.key)).size), s: opens.length ? `meses em aberto: ${opens.map(perShort).join(', ')}` : 'nenhum mês em aberto', ic: 'layers', c: 'navy' }
+  ];
+  const closedX = rows.filter(r => C.alloc.closedExc.get(r.code));
+  const itTbl = xs.length ? `<div class="tbl-wrap"><table class="ex-tbl"><thead><tr><th>Item PPU</th><th class="num">Contratado</th><th class="num">Consumo total</th><th class="num">Dentro do contrato</th><th class="num exc">Excedente programado</th><th class="num exc">Excedente medido</th><th class="num exc">Excedente total</th><th class="num">Acima do contrato</th>${adm ? '<th class="money exc">Valor do excedente</th>' : ''}<th></th></tr></thead><tbody>
+      ${xs.map(r => `<tr><td><button class="ppu-link" data-ppuit="${esc(r.code)}" style="padding:0">${esc(ppuLb(r.code))}</button><div class="ppu-desc">${esc(ppuShort(r.desc))}</div></td><td class="num">${ppuQt(r.tq, r.code)}</td><td class="num">${ppuQt(r.cqG, r.code)}</td><td class="num">${ppuQt(r.cq, r.code)}</td>
+        <td class="num exc">${r.excP > 0.0005 ? f2(r.excP) : '—'}</td><td class="num exc">${r.excM > 0.0005 ? f2(r.excM) : '—'}</td><td class="num exc"><b>${ppuQt(r.exc, r.code)}</b></td><td class="num"><span class="ppu-chip bad">+${f1(r.tq ? r.exc / r.tq * 100 : 100)}%</span></td>${adm ? `<td class="money exc"><b>${brl(r.excV)}</b></td>` : ''}
+        <td><span class="acts" style="display:flex;gap:6px"><button class="btn sm" data-exgo="${esc(r.code)}">Linhas</button>${adm ? `<button class="btn sm ghost" data-ppuexc="${esc(r.code)}">Tirar</button>` : ''}</span></td></tr>`).join('')}
+      <tr class="tot"><td><b>Total</b></td><td></td><td></td><td></td><td class="num exc"><b>${f2(tP)}</b></td><td class="num exc"><b>${f2(tM)}</b></td><td class="num exc"><b>${f2(tq)} ${U}</b></td><td></td>${adm ? `<td class="money exc"><b>${brl(tV)}</b></td>` : ''}<td></td></tr></tbody></table></div>` : '';
+  const codeOpts = [...new Set(C.alloc.list.map(e => e.code))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const LIM = 400;
+  const lnTbl = `<div class="filters"><input class="input" id="exQ" type="search" placeholder="Buscar linha, spool ou item PPU" value="${esc(exQ)}" style="flex:1;min-width:200px">
+      <select class="input" id="exCode"><option value="">Todos os itens PPU</option>${codeOpts.map(c => `<option value="${esc(c)}"${c === exCode ? ' selected' : ''}>${esc(ppuLb(c))}</option>`).join('')}</select></div>
+    <div class="tbl-wrap"><table class="ex-tbl"><thead><tr><th>Mês</th><th>Linha</th><th>Spool</th><th>Item PPU</th><th class="num">Consumo no mês</th><th class="num">Dentro do PPU</th><th class="num exc">Excedente</th><th>Situação</th>${adm ? '<th class="money exc">Valor do excedente</th>' : ''}</tr></thead><tbody>
+      ${shown.slice(0, LIM).map(e => `<tr><td>${perShort(e.per)}</td><td><button class="lname" data-line="${e.x.i}">${esc(e.x.line)}</button></td><td>${e.o.it.isSp ? esc(e.o.it.code) : '<span class="muted">linha inteira</span>'}</td><td>${esc(ppuLb(e.code))}</td>
+        <td class="num">${f2(e.rm + e.pm)}</td><td class="num">${f2(e.ok)}</td><td class="num exc"><b>${f2(e.exc)}</b></td><td>${e.excR > 0.0005 ? '<span class="tag s3">Medido além do contrato</span>' : e.o.isReal ? '<span class="tag s2">Real</span>' : '<span class="tag s1">Previsto</span>'}</td>${adm ? `<td class="money exc">${brl(e.exc * (ppuIt(e.code) ? ppuPU(e.code) : e.pr))}</td>` : ''}</tr>`).join('')
+        || `<tr><td colspan="${adm ? 9 : 8}"><div class="empty"><b>Nenhuma linha ou spool com excedente${exMes !== 'all' ? ' em ' + perShort(exMes) : ''}${exCode ? ' neste item' : ''}</b></div></td></tr>`}
+    </tbody></table></div>${shown.length > LIM ? `<p class="muted" style="padding:8px 20px;font-size:12.5px">Mostrando ${LIM} de ${f0(shown.length)}. Use a busca ou baixe a lista completa em Excel.</p>` : ''}`;
+  box.innerHTML = `<div class="kpis" style="grid-template-columns:repeat(${cards.length},minmax(0,1fr))">${cards.map(scard).join('')}</div>
+    ${!xs.length ? `<div class="panel mt ex-empty"><div class="ok-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3 style="margin:0 0 6px">Nenhum item de PPU passou do contratado</h3><p class="muted" style="margin:0">Quando a Previsão de medição passar do contratado de algum item, o excedente aparece aqui com quantidade${adm ? ' e valor' : ''}.</p></div>` : ''}
+    <div class="ex-hero">
+      <div class="panel"><div class="panel-h"><div><h2>Contrato × consumo</h2><p>Soma de todos os itens de PPU${adm && ppuMode === 'v' ? ' em R$' : ''}.</p></div>${adm ? `<div class="tools"><div class="jt-sw" role="group" aria-label="Unidade"><button type="button" data-exmode="q" aria-pressed="${ppuMode === 'q'}">${U}</button><button type="button" data-exmode="v" aria-pressed="${ppuMode === 'v'}">R$</button></div></div>` : ''}</div>${exDonut(rows, adm)}</div>
+      <div class="panel"><div class="panel-h"><div><h2>Termômetro do contrato</h2><p>Itens acima de 85%. A linha tracejada é o contratado; o vermelho é o excedente (escuro = já medido, hachurado = só previsto). Clique para abrir o extrato.</p></div></div><div class="ex-th">${exThermo(rows, adm)}</div>
+        <div class="ppu-leg"><span><i style="background:#5FA347"></i>Medido</span><span><i style="background:repeating-linear-gradient(45deg,#F2C14E 0 3px,#DDAA2E 3px 6px)"></i>Programado</span><span><i style="background:#9E2F2F"></i>Excedente medido</span><span><i style="background:repeating-linear-gradient(45deg,#C94848 0 3px,#E58A8A 3px 6px)"></i>Excedente previsto</span></div></div>
+    </div>
+    ${xs.length ? `<div class="panel mt"><div class="panel-h"><div><h2>Excedente por item de PPU</h2><p>Quantidade${adm ? ' e valor' : ''} que passou do contratado em cada item.</p></div></div>${itTbl}
+      ${closedX.length ? `<p class="muted" style="padding:8px 20px 14px;font-size:12.5px;margin:0">Já fechado acima do contratado (fechamento EAC ou mês fechado pelo painel, sem detalhe por linha): ${closedX.map(r => `${esc(ppuLb(r.code))} ${f2(C.alloc.closedExc.get(r.code))} ${esc(r.un)}`).join(', ')}.</p>` : ''}</div>` : ''}
+    <div class="panel mt"><div class="panel-h"><div><h2>Linhas e spools com excedente</h2><p>Na ordem de consumo do contrato, o que já foi tornado real e o que já está executado no físico entram primeiro; o excedente fica com os últimos itens da previsão.</p></div></div>${lnTbl}</div>`;
+}
+function exListXlsx() {
+  if (!ppuItems().length) return toast('Nenhum contrato de PPU carregado.', true);
+  const C = ppuCalc(), adm = isAdmin(), xs = C.rows.filter(r => r.exc > 0), ents = exEnts(C);
+  if (!xs.length) return toast('Nenhum item de PPU com excedente.', true);
+  const r3x = v => Math.round(v * 1000) / 1000, r2x = v => Math.round(v * 100) / 100;
+  const head = ['TIPO', 'MÊS', 'ITEM PPU', 'LINHA', 'SPOOL', 'UN', 'CONTRATADO', 'CONSUMO', 'DENTRO DO PPU', 'EXCEDENTE', 'SITUAÇÃO', ...(adm ? ['PREÇO UNIT. (R$)', 'VALOR EXCEDENTE (R$)'] : [])];
+  const rows = [
+    ...xs.map(r => ['ITEM', 'todos', ppuLb(r.code), '', '', r.un, r3x(r.tq), r3x(r.cqG), r3x(r.cq), r3x(r.exc), `programado ${f2(r.excP)} · medido ${f2(r.excM)}`, ...(adm ? [r2x(r.pu), r2x(r.excV)] : [])]),
+    ...ents.map(e => { const pu = ppuIt(e.code) ? ppuPU(e.code) : e.pr; return ['LINHA/SPOOL', perShort(e.per), ppuLb(e.code), e.x.line, e.o.it.isSp ? e.o.it.code : '(linha inteira)', ppuUn(e.code), null, r3x(e.rm + e.pm), r3x(e.ok), r3x(e.exc), e.excR > 0.0005 ? 'Medido além do contrato' : e.o.isReal ? 'Real' : 'Previsto', ...(adm ? [r2x(pu), r2x(e.exc * pu)] : [])]; })
+  ];
+  const fmt = { 6: 2, 7: 2, 8: 2, 9: 2 }; if (adm) { fmt[11] = 3; fmt[12] = 3; }
+  ppuDl(XL.book('Excedentes PPU', [13, 10, 16, 34, 22, 6, 13, 13, 14, 13, 30, ...(adm ? [16, 20] : [])], head, rows, fmt), `Excedentes_PPU_${exMes === 'all' ? 'todos' : exMes}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  toast(`Lista de excedentes exportada: ${xs.length} ${xs.length === 1 ? 'item' : 'itens'} e ${ents.length} ${ents.length === 1 ? 'linha/spool' : 'linhas/spools'}.`);
+}
+// Excel no modelo da medição, só com o excedente (do mês escolhido, ou de todos os meses em aberto)
+function exMedXlsx() {
+  if (!ppuItems().length) return toast('Nenhum contrato de PPU carregado.', true);
+  const C = ppuCalc(), opens = C.months.filter(m => m.src === 'aberto').map(m => m.k), pers = exMes === 'all' ? opens : [exMes];
+  const rows = [];
+  for (const per of pers) for (const r of pvXlsxRows(per, 'exc')) { if (pers.length > 1) r[8] = [r[8], perShort(per)].filter(Boolean).join(' · '); rows.push(r); }
+  if (!rows.length) return toast('Nenhum excedente de PPU para exportar.', true);
+  const blob = XL.book('Medição', [31.25, 16.83, 14.83, 12.83, 14.83, 24.83, 12.83, 9.83, 34.83],
+    ['TAG', 'Item PPU', 'Etapa Critério', 'Quantidade', 'Valor (R$)', 'Taxonomia do Relatório', 'Categoria', 'Semana', 'Observação'], rows, { 3: 2, 4: 3 });
+  ppuDl(blob, `Previsao_Medicao_${exMes === 'all' ? 'meses_abertos' : exMes}_${EQP ? 'equipamentos' : 'tubulacao'}_EXCEDENTE_PPU.xlsx`);
+  toast(`Excel do excedente exportado: ${rows.length} ${rows.length === 1 ? 'item' : 'itens'}.`);
+}
+$('#exMes').onchange = e => { exMes = e.target.value; renderExc(); };
+$('#exList').onclick = exListXlsx;
+$('#exXlsx').onclick = exMedXlsx;
+document.addEventListener('input', e => { if (e.target.id === 'exQ') { exQ = e.target.value; const pos = e.target.selectionStart; renderExc(); const i = $('#exQ'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) {} } } });
+document.addEventListener('change', e => { if (e.target.id === 'exCode') { exCode = e.target.value; renderExc(); } });
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-exgo]'))) { exCode = b.dataset.exgo; exQ = ''; closeDrawer && $('#drawer').classList.contains('on') && closeDrawer(); go('excedentes'); return; }
+  if ((b = e.target.closest('[data-exmode]'))) { ppuMode = b.dataset.exmode === 'v' && isAdmin() ? 'v' : 'q'; return renderExc(); }
+});
+
+function renderAll() { if (!BASE) return; ppuCache = null; if ($('#v-ppu').classList.contains('on')) renderPpu(); else if ($('#v-excedentes').classList.contains('on')) try { renderExc(); } catch (e) { console.error(e); } else ppuBadges(); renderWho(); renderPending(); renderPainel(); renderEstrutura(); renderLinhas(); renderVisual(); renderHist(); renderUsers(); renderBaseInfo(); renderSite(); renderProg(); renderLen(); renderPv(); renderRz(); if (isAdmin()) renderFin(); ['previsao', 'realizada', 'financeiro'].forEach(renderJt); renderScopeUi(); if ((!isAdmin() && (location.hash === '#usuarios' || location.hash === '#financeiro')) || (!canEdit() && location.hash === '#comprimentos')) go('painel'); }
 
 document.body.classList.add('locked');
 boot();
